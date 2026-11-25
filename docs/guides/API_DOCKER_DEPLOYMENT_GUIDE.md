@@ -636,6 +636,8 @@ All Docker and Docker Compose deployments can be configured via environment vari
 | `FLOW_API_BOOTSTRAP_PASS` | `-bootstrap-pass` | `""` (`Admin123!` in quickstarts) | Password for `FLOW_API_BOOTSTRAP_USER` (automatically bcrypt-hashed). |
 | `FLOW_API_BOOTSTRAP_PERM` | `-bootstrap-perm` | `all` | Permission scope for bootstrap user (`all`, `scoped`, `execution-only`, `read-only`, `write`, `upload`). |
 | `FLOW_API_STRICT_ACL` | `-strict-acl` | `true` | Default-strict pipeline ACL enforcement (`true` requires explicit `dbo.flow_pipeline_acl` `allow` rules for all non-admin accounts; set `false` only to opt into legacy global-role fallback). |
+| `FLOW_API_DATA_DIR` | `-data-dir` | `""` | Optional root directory for per-job `<user_login>/<pid>-<run_id>` sandboxed workspaces. Confines all script working directories and relative file inputs/outputs to the job directory and removes it when the job finishes. |
+| `FLOW_TABLES_CONFIG` | `-tables-config` | `""` | Optional path to a JSON/YAML database schema & table name mapping file (also used by `docker-entrypoint.sh` with `-print-ddl sqlite` for SQLite auto-init). |
 | `FLOW_SECURE_KEY` | `-secure-key` | `""` | Default AES-256-GCM passphrase for encrypting/decrypting artifacts (`FLOWENC:v1:`). |
 | `FLOW_API_DEBUG` | `-debug` | `false` | Enables verbose debug logging (`true` or `1`). |
 | `HOST_USERDOMAIN` | — | `""` | Optional Windows domain passed from host for Windows group/user identity fallback. |

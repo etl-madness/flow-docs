@@ -7,25 +7,61 @@ description: Complete 12-table DDL schema reference for go-flowAPI and FlowUI ac
 
 `go-flowAPI` (`v1.3.2`) does **not** auto-migrate tables at startup. Provision the **12 required tables** (7 core artifact/telemetry/user tables + 5 granular group & pipeline ACL tables) in your target database using the DDL scripts below before starting the API.
 
-## Adjustable Schema & Table Constants (`tables.go`)
+## Adjustable Schema & Table Names (Build-Time & Runtime Overrides)
 
-All table and schema paths are controlled via constants in [`tables.go`](https://github.com/etl-madness/go-flowAPI/blob/main/tables.go):
+All 12 database table names and the default schema are shared across **`flow`**, **`go-flow`** (CLI, `builder`, `db_importer`), and **`go-flowAPI`** via `flow.TableConfig` (`flow/tables.go`). **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires zero database changes.
 
-| Constant | Default Value | Description |
-| :--- | :--- | :--- |
-| `DefaultSchema` | `"dbo."` | Default schema prefix (adjusted or stripped automatically for SQLite/MySQL/Oracle) |
-| `TablePipelineContent` | `DefaultSchema + "flow_pipeline_content"` | Stores pipeline XML definitions (`Name`, `Description`, `PipelineXML`) |
-| `TableOptionsContent` | `DefaultSchema + "flow_options_content"` | Stores reusable CLI/execution option XML profiles (`Name`, `Description`, `OptionsXML`) |
-| `TableConfigContent` | `DefaultSchema + "flow_config_content"` | Stores reusable `<Configuration>` XML profiles (`Name`, `Description`, `ConfigXML`) |
-| `TablePipelineRuns` | `DefaultSchema + "pipeline_runs"` | Stores high-level pipeline execution run summaries |
-| `TablePipelineEvents` | `DefaultSchema + "pipeline_events"` | Stores per-node execution events and `node_output` |
-| `TableAPIAuditEvents` | `DefaultSchema + "flow_api_events"` | Stores API-level audit logs for all CRUD, upload, auth, and execution calls |
-| `TableAPIUsers` | `DefaultSchema + "flow_api_users"` | Stores BasicAuth credentials and role permissions (`scoped`, `execution-only`, `read-only`, `write`/`upload`, `all`) |
-| `TableAPIGroups` | `DefaultSchema + "flow_api_groups"` | Stores API user groups (`name`, `description`) |
-| `TableAPIUserGroups` | `DefaultSchema + "flow_api_user_groups"` | Many-to-many mapping of API users to API user groups (`group_name`, `username`) |
-| `TablePipelineGroups` | `DefaultSchema + "flow_pipeline_groups"` | Stores logical pipeline groups (`name`, `description`, optional `name_pattern` glob) |
-| `TablePipelineGroupMembers` | `DefaultSchema + "flow_pipeline_group_members"` | Many-to-many mapping of pipelines to pipeline groups (`group_name`, `pipeline_name`) |
-| `TablePipelineACL` | `DefaultSchema + "flow_pipeline_acl"` | Granular user/group allow/deny ACL rules (`create`, `read`, `update`, `delete`, `execute`, `all`) per pipeline, pipeline group, or `*` |
+### Option 1: Runtime JSON or YAML Mapping File (`-tables-config` / `FLOW_TABLES_CONFIG`)
+Create a `tables.json` (or `tables.yaml`) file overriding only the schema and/or specific table names you want to customize:
+
+```json
+{
+  "schema": "etl_flow",
+  "pipeline_runs": "etl_pipeline_runs",
+  "api_events": "audit_schema.api_log"
+}
+```
+
+Pass it to `go-flowAPI`, `go-flow`, or `db_importer` via `-tables-config` (or `FLOW_TABLES_CONFIG`):
+```sh
+go-flowAPI -tables-config /etc/go-flow-api/tables.json -addr :5180
+go-flow    -tables-config /etc/go-flow-api/tables.json -file my_pipeline.xml
+```
+
+### Option 2: Build-Time Overrides (`-ldflags "-X ..."`)
+For custom static enterprise binaries without external config files, override any `Default*` variable in `github.com/etl-madness/flow` at compile time:
+
+```sh
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w \
+  -X github.com/etl-madness/flow.DefaultSchema=etl_flow \
+  -X github.com/etl-madness/flow.DefaultTablePipelineRuns=custom_runs" \
+  -o go-flowAPI .
+```
+
+### Option 3: Generate Custom DDL (`-print-ddl <dialect>`)
+Generate ready-to-run `CREATE SCHEMA` / `CREATE TABLE` / `CREATE INDEX` SQL matching your active build-time or `-tables-config` names for `sqlserver`, `postgres`, `mysql`, `sqlite`, or `oracle`:
+
+```sh
+go-flowAPI -tables-config tables.json -print-ddl sqlserver > init-sqlserver.sql
+go-flowAPI -tables-config tables.json -print-ddl postgres  > init-postgres.sql
+go-flowAPI -tables-config tables.json -print-ddl sqlite    | sqlite3 flow_api.db
+```
+
+| JSON/YAML Key | Build-Time `-ldflags` Symbol (`github.com/etl-madness/flow.*`) | Default Value | Description |
+| :--- | :--- | :--- | :--- |
+| `schema` | `DefaultSchema` | `"dbo"` | Default schema prefix (stripped automatically for SQLite; `dbo.` stripped for MySQL) |
+| `pipeline_content` | `DefaultTablePipelineContent` | `"flow_pipeline_content"` | Stores pipeline XML definitions (`Name`, `Description`, `PipelineXML`) |
+| `options_content` | `DefaultTableOptionsContent` | `"flow_options_content"` | Stores reusable CLI/execution option XML profiles (`Name`, `Description`, `OptionsXML`) |
+| `config_content` | `DefaultTableConfigContent` | `"flow_config_content"` | Stores reusable `<Configuration>` XML profiles (`Name`, `Description`, `ConfigXML`) |
+| `pipeline_runs` | `DefaultTablePipelineRuns` | `"pipeline_runs"` | Stores high-level pipeline execution run summaries |
+| `pipeline_events` | `DefaultTablePipelineEvents` | `"pipeline_events"` | Stores per-node execution events and `node_output` |
+| `api_events` | `DefaultTableAPIAuditEvents` | `"flow_api_events"` | Stores API-level audit logs for all CRUD, upload, auth, and execution calls |
+| `api_users` | `DefaultTableAPIUsers` | `"flow_api_users"` | Stores BasicAuth credentials and role permissions (`scoped`, `execution-only`, `read-only`, `write`/`upload`, `all`) |
+| `api_groups` | `DefaultTableAPIGroups` | `"flow_api_groups"` | Stores API user groups (`name`, `description`) |
+| `api_user_groups` | `DefaultTableAPIUserGroups` | `"flow_api_user_groups"` | Many-to-many mapping of API users to API user groups (`group_name`, `username`) |
+| `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | Stores logical pipeline groups (`name`, `description`, optional `name_pattern` glob) |
+| `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | Many-to-many mapping of pipelines to pipeline groups (`group_name`, `pipeline_name`) |
+| `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | Granular user/group allow/deny ACL rules (`create`, `read`, `update`, `delete`, `execute`, `all`) per pipeline, pipeline group, or `*` |
 
 ---
 

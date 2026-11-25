@@ -292,6 +292,7 @@ When `go-flowAPI` executes or validates a pipeline, it resolves the target pipel
 
 - **Stored Pipeline Execution (`file: "db:<name>"`, `"<name>"`, `pipeline_id`, or `/execute/pipeline/{id}`)**: Evaluates `execute` permission for that specific pipeline across user/group ACLs (`pipeline`, matching `pipeline_group` memberships & `name_pattern` globs, and `*`) and global role.
 - **Inline / Ad-Hoc XML Execution (`file_xml` without a stored pipeline reference)**: Requires global `execution-only` / `all` (when `-strict-acl` is false) or an explicit wildcard (`target_type: "*"`) `execute` `allow` ACL rule with no wildcard `deny`.
+- **Per-Job Sandboxed Workspace (`-data-dir` / `FLOW_API_DATA_DIR`)**: When configured on the server, each execution automatically creates `<data-dir>/<user_login>/<pid>-<run_id>` for the duration of the job, confines all command working directories and file inputs/outputs strictly inside that directory and its subdirectories (rejecting `..` traversal or external absolute paths), and cleans it up immediately upon job completion.
 
 ```mermaid
 flowchart TD

@@ -156,6 +156,8 @@ flowchart TD
 | **Linux (ARM64)** | `linux` | `arm64` | `0` | `flow-runner-linux-arm64` | AWS Graviton, Ampere, Raspberry Pi, Apple Silicon Linux VMs |
 | **FreeBSD (x64)** | `freebsd` | `amd64` | `0` | `flow-runner-freebsd-amd64` | FreeBSD 13/14+ jails and servers (x86_64) |
 | **FreeBSD (ARM64)** | `freebsd` | `arm64` | `0` | `flow-runner-freebsd-arm64` | FreeBSD on AArch64 hardware & cloud instances |
+| **OpenBSD (x64)** | `openbsd` | `amd64` | `0` | `flow-runner-openbsd-amd64` | OpenBSD `amd64` servers and appliances |
+| **OpenBSD (ARM64)** | `openbsd` | `arm64` | `0` | `flow-runner-openbsd-arm64` | OpenBSD `arm64` hardware & cloud VMs |
 | **macOS (Intel)** | `darwin` | `amd64` | `0` | `flow-runner-darwin-amd64` | Intel-based Mac hardware |
 | **macOS (Apple Silicon)** | `darwin` | `arm64` | `0` | `flow-runner-darwin-arm64` | M1 / M2 / M3 / M4 Apple Silicon Macs |
 
@@ -430,14 +432,15 @@ classDiagram
 | **`InitDatabases` / `InitDatabasesWithContext`** | `func (r *Registry) InitDatabases(configs []DatabaseConfig) error`<br>`func (r *Registry) InitDatabasesWithContext(ctx context.Context, configs []DatabaseConfig) error` | Interpolates `{{Variable}}` placeholders in connection strings, opens SQL pools and KV stores (`bbolt`, `badger`, `etcd`, `redis`), applies connection pool tuning, and atomically rolls back/closes any opened handles if initialization fails partway through. |
 | **Database & KV Handle Getters** | `GetDB(name) (*sql.DB, error)`<br>`GetDBHandle(name) (DBHandle, error)`<br>`GetBoltDB(name) (*bbolt.DB, error)`<br>`GetBadgerDB(name) (*badger.DB, error)`<br>`GetEtcdDB(name) (*clientv3.Client, error)`<br>`GetRedisDB(name) (*redis.Client, error)` | Retrieve active SQL `*sql.DB` pools (or `DBHandle` with driver name) and specialized Key-Value store clients by logical name. |
 | **`CloseDatabases`** | `func (r *Registry) CloseDatabases()` | Cleanly closes and evicts all SQL pools, BBolt files, BadgerDB directories, etcd clients, and Redis clients tracked by the registry. |
+| **`SetWorkDir` / `WorkDir`** | `func (r *Registry) SetWorkDir(dir string)`<br>`func (r *Registry) WorkDir() string` | Configures an optional per-execution confined working directory for local file-backed databases and KV stores (`sqlite`, `bbolt`, `badger`). When empty (default), paths resolve unchanged. |
 
 ---
 
-### 2.6 Pipeline Execution Engine (`executor.go`)
+### 2.6 Pipeline Execution Engine (`executor.go` & `workdir.go`)
 
 | Endpoint | Signature | Description |
 | :--- | :--- | :--- |
-| **`NewExecutor`** | `func NewExecutor(r *Registry) *Executor` | Creates a new pipeline `Executor` bound to the given `Registry`. |
+| **`NewExecutor`** | `func NewExecutor(r *Registry) *Executor` | Creates a new pipeline `Executor` bound to the given `Registry` (inheriting `r.WorkDir()` if set). |
 | **`Execute`** | `func (e *Executor) Execute(ctx context.Context, nodes []PipelineNode) ([]ScriptResult, error)` | Executes a slice of `PipelineNode`s and returns a flat `[]ScriptResult` slice (each containing `ScriptID`, `ReturnCode`, `ResultsString`, and `Duration`) along with any execution error. |
 | **`ExecuteRun`** | `func (e *Executor) ExecuteRun(ctx context.Context, nodes []PipelineNode) (RunResult, error)` | Executes a slice of `PipelineNode`s and returns a structured `RunResult` containing run-level metadata, hierarchical `NodeResult`s, `RowCounts`, `ErrorClass`, and timing telemetry. |
 | **`SetEventSink` / `SetEventSinks` / `AddEventSink`** | `func (e *Executor) SetEventSink(sink EventSink)`<br>`func (e *Executor) SetEventSinks(sinks ...EventSink)`<br>`func (e *Executor) AddEventSink(sink EventSink)` | Configures one or more real-time `EventSink` listeners (such as `JSONLineSink`) to receive lifecycle events (`run.started`, `node.started`, `attempt.started`, `attempt.finished`, `node.finished`, `run.finished`). |
@@ -445,6 +448,9 @@ classDiagram
 | **`SetGoPath`** | `func (e *Executor) SetGoPath(goPath string)` | Configures `GOPATH` for embedded Yaegi `<script language="go">` evaluations. |
 | **`SetInterpreterHook` / `SetInterpHook`** | `func (e *Executor) SetInterpreterHook(hook func(*interp.Options))` | Registers a callback to customize Yaegi `interp.Options` (e.g., injecting custom symbols or environment variables) before Go script evaluation. |
 | **`SetOptionsPath`** | `func (e *Executor) SetOptionsPath(path string)` | Records the configuration/options file path on emitted `ExecutionEvent`s and `RunResult.OptionsPath`. |
+| **`SetWorkDir` / `WorkDir`** | `func (e *Executor) SetWorkDir(dir string)`<br>`func (e *Executor) WorkDir() string` | Confines all script subprocesses (`cmd.Dir`, `TMPDIR`/`TEMP`/`TMP`/`FLOW_JOB_DIR`) and file-based pipeline nodes (`<file_read>`, `<file_save>`, `<excel_read>`, `<excel_write>`, `<template>`, `<xml_xpath>`, `<json_path>`, `<yaml_path>`, and external `<script file_path="...">`) strictly inside `dir`, rejecting `..` traversal, symlink escapes, and external absolute paths. |
+| **`ResolveConfinedPath`** | `func ResolveConfinedPath(workDir, rawPath string) (string, error)` | Utility helper that resolves `rawPath` relative to `workDir` and rejects path traversal or symlink escapes outside `workDir` (pass-through when `workDir == ""`). |
+| **`TableConfig` & `DefaultTableConfig`** | `func DefaultTableConfig() TableConfig`<br>`func LoadTableConfigFile(path string) (TableConfig, error)`<br>`func ParseTableConfigBytes(data []byte) (TableConfig, error)` | Shared schema & table name configuration across `go-flow`, `db_importer`, `builder`, and `go-flowAPI` with build-time `-ldflags "-X github.com/etl-madness/flow.DefaultSchema=..."` defaults, runtime JSON/YAML loading, strict SQL identifier validation, dialect-aware `Resolve(dialect, table)`, and `RenderDDL(dialect)` (`sqlserver`, `postgres`, `mysql`, `sqlite`, `oracle`). |
 
 ---
 

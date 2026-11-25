@@ -175,6 +175,8 @@ flowchart TD
 | **Linux (ARM64)** | `linux` | `arm64` | `go-flowAPI` | AWS Graviton2/3/4, GCP Tau T2A, Docker `arm64` |
 | **FreeBSD (x64)** | `freebsd` | `amd64` | `go-flowAPI` | FreeBSD 13/14/15 `amd64` servers and FreeBSD Jails |
 | **FreeBSD (ARM64)** | `freebsd` | `arm64` | `go-flowAPI` | FreeBSD `arm64` cloud instances and edge appliances |
+| **OpenBSD (x64)** | `openbsd` | `amd64` | `go-flowAPI` | OpenBSD `amd64` servers (`rc.d` / `rcctl` `.tgz` package) |
+| **OpenBSD (ARM64)** | `openbsd` | `arm64` | `go-flowAPI` | OpenBSD `arm64` servers & appliances |
 | **macOS (Apple Silicon)** | `darwin` | `arm64` | `go-flowAPI` | Apple M1 / M2 / M3 / M4 workstations and build agents |
 | **macOS (Intel)** | `darwin` | `amd64` | `go-flowAPI` | Intel-based macOS systems |
 
@@ -200,12 +202,18 @@ go build -trimpath -ldflags="-s -w" -o dist/linux-amd64/go-flowAPI .
 $env:GOOS = "linux"; $env:GOARCH = "arm64"
 go build -trimpath -ldflags="-s -w" -o dist/linux-arm64/go-flowAPI .
 
-# 3. FreeBSD (x64 & ARM64)
+# 3. FreeBSD & OpenBSD (x64 & ARM64)
 $env:GOOS = "freebsd"; $env:GOARCH = "amd64"
 go build -trimpath -ldflags="-s -w" -o dist/freebsd-amd64/go-flowAPI .
 
 $env:GOOS = "freebsd"; $env:GOARCH = "arm64"
 go build -trimpath -ldflags="-s -w" -o dist/freebsd-arm64/go-flowAPI .
+
+$env:GOOS = "openbsd"; $env:GOARCH = "amd64"
+go build -trimpath -ldflags="-s -w" -o dist/openbsd-amd64/go-flowAPI .
+
+$env:GOOS = "openbsd"; $env:GOARCH = "arm64"
+go build -trimpath -ldflags="-s -w" -o dist/openbsd-arm64/go-flowAPI .
 
 # 4. macOS / Darwin (Apple Silicon ARM64 & Intel x64)
 $env:GOOS = "darwin"; $env:GOARCH = "arm64"
@@ -231,9 +239,11 @@ CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o d
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/linux-amd64/go-flowAPI .
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/linux-arm64/go-flowAPI .
 
-# 3. FreeBSD (x64 & ARM64)
+# 3. FreeBSD & OpenBSD (x64 & ARM64)
 CGO_ENABLED=0 GOOS=freebsd GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/freebsd-amd64/go-flowAPI .
 CGO_ENABLED=0 GOOS=freebsd GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/freebsd-arm64/go-flowAPI .
+CGO_ENABLED=0 GOOS=openbsd GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/openbsd-amd64/go-flowAPI .
+CGO_ENABLED=0 GOOS=openbsd GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/openbsd-arm64/go-flowAPI .
 
 # 4. macOS / Darwin (Apple Silicon ARM64 & Intel x64)
 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/darwin-arm64/go-flowAPI .
@@ -364,7 +374,17 @@ go test -v ./...
 
 # 4. Inspect embedded Go version and VCS metadata
 go version -m ./go-flowAPI
+
+# 5. Run with per-job sandboxed workspace isolation (-data-dir / FLOW_API_DATA_DIR)
+./go-flowAPI -addr :5180 -data-dir /var/lib/go-flow-api/jobs
+
+# 6. Override default database schema / table names at build time (-ldflags) or runtime (-tables-config)
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl_flow" -o go-flowAPI .
+./go-flowAPI -print-ddl sqlserver > init-etl-flow.sql
+./go-flowAPI -tables-config /etc/go-flow-api/tables.json -addr :5180
 ```
+
+> **Per-Job Workspace Isolation (`-data-dir` / `FLOW_API_DATA_DIR`):** When `-data-dir` (or `FLOW_API_DATA_DIR`) is configured, every pipeline execution creates an isolated `<data-dir>/<user_login>/<pid>-<run_id>` directory for the duration of the job. All script subprocess working directories (`cmd.Dir`, `TMPDIR`/`TEMP`/`TMP`) and file inputs/outputs are strictly confined to that directory and its subdirectories (rejecting `..` or external absolute path escapes), and the directory is deleted automatically when the job finishes.
 
 ---
 
