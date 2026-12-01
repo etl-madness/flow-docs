@@ -9,7 +9,7 @@ The ETL Madness Flow ecosystem uses up to **12 database tables** across artifact
 
 All schema and table definitions are centralized in **`github.com/etl-madness/flow` (`tables.go`)** so **`go-flow`** (CLI, `builder`, `db_importer`) and **`go-flowAPI`** stay 100% consistent. **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires **zero database configuration changes**.
 
-You can customize schema and table names in two waysâ€”and generate matching `CREATE TABLE` DDL for any supported database engine automatically:
+You can customize schema and table names in two ways — at build time and at runtime.
 
 1. **Build-Time Overrides (`-ldflags "-X ..."`)**: Bake custom defaults directly into compiled binaries and OS packages (`.deb`, `.rpm`, `.pkg`, `.tgz`, `.msi`).
 2. **Runtime Overrides (`-tables-config` / `FLOW_TABLES_CONFIG`)**: Supply a JSON or YAML mapping file at startup without recompiling.
@@ -34,12 +34,13 @@ You can customize schema and table names in two waysâ€”and generate matchin
 | `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | `go-flowAPI` | Logical pipeline groups & glob patterns |
 | `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | `go-flowAPI` | Pipeline-to-group memberships |
 | `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | `go-flowAPI` | Granular user/group `allow`/`deny` ACLs |
+| *(API-only)* | `main.DefaultTableTemplateContent` *(in `go-flowAPI`)* | `"flow_template_content"` | `go-flowAPI` | Reusable non-runnable `pipeline`, `options`, and `config` templates with authorship (`CreatedBy`, `UpdatedBy`) and timestamps |
 
 ### 1.1 Component Usage Matrix (`go-flowAPI`, `go-flow`, `db_importer`, `builder`, `FlowUI`)
 
 | Table (JSON / YAML Key) | Default Name | `go-flowAPI` | `go-flow` CLI | `go-flow` `builder` | `db_importer` | `FlowUI` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `schema` | `dbo` | âœ… All 12 tables | âœ… All 5 tables | âœ… Telemetry tables | âœ… All 3 artifact tables | *(via `go-flowAPI` HTTP)* |
+| `schema` | `dbo` | ✅ All 13 tables | ✅ All 5 tables | ✅ Telemetry tables | ✅ All 3 artifact tables | *(via `go-flowAPI` HTTP)* |
 | `pipeline_content` | `flow_pipeline_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
 | `options_content` | `flow_options_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
 | `config_content` | `flow_config_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
@@ -51,7 +52,8 @@ You can customize schema and table names in two waysâ€”and generate matchin
 | `api_user_groups` | `flow_api_user_groups` | âœ… User-to-group memberships | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
 | `pipeline_groups` | `flow_pipeline_groups` | âœ… `/api/v1/pipeline-groups` | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
 | `pipeline_group_members` | `flow_pipeline_group_members` | âœ… Pipeline-to-group memberships | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `pipeline_acl` | `flow_pipeline_acl` | âœ… `/api/v1/acls` & RBAC enforcement | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
+| `pipeline_acl` | `flow_pipeline_acl` | ✅ `/api/v1/acls` & RBAC enforcement | — | — | — | *(via `go-flowAPI` HTTP)* |
+| *(API-only)* | `flow_template_content` | ✅ `/api/v1/templates` CRUD & instantiate (`go-flowAPI v1.4.1+`) | — | — | — | *(via `go-flowAPI` HTTP)* |
 
 ---
 
@@ -104,13 +106,41 @@ $env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flow.DefaultSchema=etl_flow
 .\packaging\scripts\Build-Packages.ps1 -Target windows -Arch amd64
 ```
 
+### 2.4 Baking Custom Defaults into `go-flowAPI` Docker Images
+
+`go-flowAPI/Dockerfile` accepts `ARG FLOW_EXTRA_LDFLAGS=""`, and all `docker-compose*.yml` files forward `FLOW_EXTRA_LDFLAGS` under `build.args`:
+
+```sh
+# Standalone docker build
+docker build \
+  --build-arg FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl_flow" \
+  -t go-flow-api:latest .
+
+# Docker Compose (Bash / Linux / macOS / FreeBSD)
+FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl_flow" \
+  docker compose up -d --build
+```
+
+```powershell
+# Docker Compose (PowerShell)
+$env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flow.DefaultSchema=etl_flow"
+docker compose up -d --build
+```
+
+Generate matching SQL DDL directly from the built container image:
+```sh
+docker run --rm --entrypoint /app/go-flowAPI go-flow-api:latest -print-ddl sqlserver > init-etl.sql
+```
+
+*(For SQLite containers, `docker/docker-entrypoint.sh` automatically runs `/app/go-flowAPI -print-ddl sqlite` at startup, so build-time table overrides are applied automatically.)*
+
 ---
 
 ## 3. Method 2: Changing Schema & Table Names at Runtime (`-tables-config`)
 
 To override schema or table names without recompiling, create a JSON or YAML file containing only the entries you want to change. Any omitted fields automatically inherit the build-time defaults (with your `schema` applied).
 
-### 3.1 Complete JSON Configuration (`tables.json` â€” All 12 Tables)
+### 3.1 Complete JSON Configuration (`tables.json` All 12 Tables)
 
 You may include all 12 tables or omit any field to inherit the build-time default (with your `schema` applied automatically):
 
@@ -132,7 +162,7 @@ You may include all 12 tables or omit any field to inherit the build-time defaul
 }
 ```
 
-### 3.2 Complete YAML Configuration (`tables.yaml` â€” All 12 Tables)
+### 3.2 Complete YAML Configuration (`tables.yaml` All 12 Tables)
 
 ```yaml
 schema: etl_flow
@@ -383,6 +413,7 @@ CREATE TABLE dbo.pipeline_runs (
     user_name        NVARCHAR(255) NULL,
     os_user_name     NVARCHAR(255) NULL,
     db_user_name     NVARCHAR(255) NULL,
+    db_server        NVARCHAR(255) NULL,
     spid             BIGINT        NULL,
     application_name NVARCHAR(255) NULL,
     hostname         NVARCHAR(255) NULL,
@@ -406,6 +437,7 @@ CREATE TABLE dbo.pipeline_events (
     user_name        NVARCHAR(255) NULL,
     os_user_name     NVARCHAR(255) NULL,
     db_user_name     NVARCHAR(255) NULL,
+    db_server        NVARCHAR(255) NULL,
     spid             NVARCHAR(64)  NULL,
     application_name NVARCHAR(255) NULL,
     hostname         NVARCHAR(255) NULL,
@@ -523,6 +555,25 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_flow_pipeline_acl_principal' AND object_id = OBJECT_ID('dbo.flow_pipeline_acl'))
 CREATE NONCLUSTERED INDEX IX_flow_pipeline_acl_principal ON dbo.flow_pipeline_acl (principal_type, principal_name);
 GO
+
+-- 13. Reusable Pipeline / Options / Config Templates Table (go-flowAPI v1.4.1+)
+IF OBJECT_ID('dbo.flow_template_content', 'U') IS NULL
+CREATE TABLE dbo.flow_template_content (
+    ID          INT IDENTITY(1,1) PRIMARY KEY,
+    Type        NVARCHAR(32)      NOT NULL,
+    Name        NVARCHAR(255)     NOT NULL,
+    Description NVARCHAR(MAX)     NULL,
+    TemplateXML NVARCHAR(MAX)     NULL,
+    CreatedBy   NVARCHAR(255)     NOT NULL DEFAULT N'',
+    UpdatedBy   NVARCHAR(255)     NOT NULL DEFAULT N'',
+    CreatedAt   DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt   DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT UQ_flow_template_type_name_owner UNIQUE (Type, Name, CreatedBy)
+);
+GO
+CREATE NONCLUSTERED INDEX IX_flow_template_content_owner
+    ON dbo.flow_template_content (CreatedBy, Type);
+GO
 ```
 
 ### 7.2 PostgreSQL (postgres)
@@ -570,6 +621,7 @@ CREATE TABLE IF NOT EXISTS dbo.pipeline_runs (
     user_name        VARCHAR(255),
     os_user_name     VARCHAR(255),
     db_user_name     VARCHAR(255),
+    db_server        VARCHAR(255),
     spid             BIGINT,
     application_name VARCHAR(255),
     hostname         VARCHAR(255),
@@ -591,6 +643,7 @@ CREATE TABLE IF NOT EXISTS dbo.pipeline_events (
     user_name        VARCHAR(255),
     os_user_name     VARCHAR(255),
     db_user_name     VARCHAR(255),
+    db_server        VARCHAR(255),
     spid             VARCHAR(64),
     application_name VARCHAR(255),
     hostname         VARCHAR(255),
@@ -678,6 +731,20 @@ CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_acl (
 );
 CREATE INDEX IF NOT EXISTS ix_flow_pipeline_acl_target ON dbo.flow_pipeline_acl (target_type, target_name);
 CREATE INDEX IF NOT EXISTS ix_flow_pipeline_acl_principal ON dbo.flow_pipeline_acl (principal_type, principal_name);
+
+CREATE TABLE IF NOT EXISTS dbo.flow_template_content (
+    ID          SERIAL       PRIMARY KEY,
+    Type        VARCHAR(32)  NOT NULL,
+    Name        VARCHAR(255) NOT NULL,
+    Description TEXT,
+    TemplateXML TEXT,
+    CreatedBy   VARCHAR(255) NOT NULL DEFAULT '',
+    UpdatedBy   VARCHAR(255) NOT NULL DEFAULT '',
+    CreatedAt   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UpdatedAt   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (Type, Name, CreatedBy)
+);
+CREATE INDEX IF NOT EXISTS ix_flow_template_content_owner ON dbo.flow_template_content (CreatedBy, Type);
 ```
 
 ### 7.3 MySQL / MariaDB (mysql)
@@ -723,6 +790,7 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     user_name        VARCHAR(255),
     os_user_name     VARCHAR(255),
     db_user_name     VARCHAR(255),
+    db_server        VARCHAR(255),
     spid             BIGINT,
     application_name VARCHAR(255),
     hostname         VARCHAR(255),
@@ -744,6 +812,7 @@ CREATE TABLE IF NOT EXISTS pipeline_events (
     user_name        VARCHAR(255),
     os_user_name     VARCHAR(255),
     db_user_name     VARCHAR(255),
+    db_server        VARCHAR(255),
     spid             VARCHAR(64),
     application_name VARCHAR(255),
     hostname         VARCHAR(255),
@@ -831,6 +900,20 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_acl (
     INDEX ix_flow_pipeline_acl_target (target_type, target_name),
     INDEX ix_flow_pipeline_acl_principal (principal_type, principal_name)
 );
+
+CREATE TABLE IF NOT EXISTS flow_template_content (
+    ID          INT AUTO_INCREMENT PRIMARY KEY,
+    Type        VARCHAR(32)  NOT NULL,
+    Name        VARCHAR(255) NOT NULL,
+    Description LONGTEXT,
+    TemplateXML LONGTEXT,
+    CreatedBy   VARCHAR(255) NOT NULL DEFAULT '',
+    UpdatedBy   VARCHAR(255) NOT NULL DEFAULT '',
+    CreatedAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UpdatedAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_flow_template_type_name_owner (Type, Name, CreatedBy),
+    KEY ix_flow_template_content_owner (CreatedBy, Type)
+);
 ```
 
 ### 7.4 SQLite (sqlite)
@@ -876,6 +959,7 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     user_name        TEXT,
     os_user_name     TEXT,
     db_user_name     TEXT,
+    db_server        TEXT,
     spid             INTEGER,
     application_name TEXT,
     hostname         TEXT,
@@ -897,6 +981,7 @@ CREATE TABLE IF NOT EXISTS pipeline_events (
     user_name        TEXT,
     os_user_name     TEXT,
     db_user_name     TEXT,
+    db_server        TEXT,
     spid             TEXT,
     application_name TEXT,
     hostname         TEXT,
@@ -984,6 +1069,20 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_acl (
 );
 CREATE INDEX IF NOT EXISTS ix_flow_pipeline_acl_target ON flow_pipeline_acl (target_type, target_name);
 CREATE INDEX IF NOT EXISTS ix_flow_pipeline_acl_principal ON flow_pipeline_acl (principal_type, principal_name);
+
+CREATE TABLE IF NOT EXISTS flow_template_content (
+    ID          INTEGER PRIMARY KEY AUTOINCREMENT,
+    Type        TEXT     NOT NULL,
+    Name        TEXT     NOT NULL,
+    Description TEXT,
+    TemplateXML TEXT,
+    CreatedBy   TEXT     NOT NULL DEFAULT '',
+    UpdatedBy   TEXT     NOT NULL DEFAULT '',
+    CreatedAt   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UpdatedAt   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (Type, Name, CreatedBy)
+);
+CREATE INDEX IF NOT EXISTS ix_flow_template_content_owner ON flow_template_content (CreatedBy, Type);
 ```
 
 ### 7.5 Oracle Database (oracle)
@@ -1029,6 +1128,7 @@ CREATE TABLE dbo.pipeline_runs (
     user_name        VARCHAR2(255),
     os_user_name     VARCHAR2(255),
     db_user_name     VARCHAR2(255),
+    db_server        VARCHAR2(255),
     spid             NUMBER(19),
     application_name VARCHAR2(255),
     hostname         VARCHAR2(255),
@@ -1050,6 +1150,7 @@ CREATE TABLE dbo.pipeline_events (
     user_name        VARCHAR2(255),
     os_user_name     VARCHAR2(255),
     db_user_name     VARCHAR2(255),
+    db_server        VARCHAR2(255),
     spid             VARCHAR2(64),
     application_name VARCHAR2(255),
     hostname         VARCHAR2(255),
@@ -1133,6 +1234,20 @@ CREATE TABLE dbo.flow_pipeline_acl (
     updated_at     TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT uq_flow_pipeline_acl_rule UNIQUE (principal_type, principal_name, target_type, target_name, effect)
 );
+
+CREATE TABLE dbo.flow_template_content (
+    ID          NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    Type        VARCHAR2(32)  NOT NULL,
+    Name        VARCHAR2(255) NOT NULL,
+    Description CLOB,
+    TemplateXML CLOB,
+    CreatedBy   VARCHAR2(255) DEFAULT '' NOT NULL,
+    UpdatedBy   VARCHAR2(255) DEFAULT '' NOT NULL,
+    CreatedAt   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    UpdatedAt   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    CONSTRAINT UQ_FLOW_TEMPLATE_OWNER UNIQUE (Type, Name, CreatedBy)
+);
+CREATE INDEX IX_FLOW_TEMPLATE_OWNER ON dbo.flow_template_content (CreatedBy, Type);
 ```
 
 ---

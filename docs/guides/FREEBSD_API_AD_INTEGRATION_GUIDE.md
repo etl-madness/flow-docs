@@ -107,6 +107,9 @@ Create or update `/etc/krb5.conf` (matching `docker/private-krb5.conf`). Ensure 
    export HOST_USERNAME="SVC_FLOW_API"
    export FLOW_API_DSN="sqlserver://DB.EXAMPLE.COM:1433?database=EXAMPLEDB&integrated+security=true&authenticator=krb5&trustServerCertificate=true&app+name=goflow-api-connector"
 
+   # Tables configuration file for runtime schema and table overrides. Only use this if you need to override the build-time defaults.
+   export FLOW_TABLES_CONFIG="/usr/local/etc/go-flow-api/tables.json"
+
    # Optional: confine per-job script working directories and relative file inputs/outputs under -data-dir
    /opt/flow-api/bin/go-flowAPI -addr :5180 -data-dir "/tmp/go-flow-api-jobs"
    ```
@@ -140,6 +143,8 @@ FLOW_WINDOWS_USER="EXAMPLE\SVC_FLOW_API"
 FLOW_WINDOWS_GROUPS_FILE="/var/db/go-flow-api/ad-groups.txt"
 HOST_USERDOMAIN="EXAMPLE"
 HOST_USERNAME="SVC_FLOW_API"
+# Tables configuration file for runtime schema and table overrides. Only use this if you need to override the build-time defaults.
+export FLOW_TABLES_CONFIG="/usr/local/etc/go-flow-api/tables.json"
 ```
 
 > **Important `go-flow-api.env` Rules (`loadEnvFile` in `config.go`):**

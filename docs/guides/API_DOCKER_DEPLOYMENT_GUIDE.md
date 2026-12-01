@@ -129,7 +129,8 @@ RUN go mod download
 
 # Copy go-flowAPI source and compile static binary
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/go-flowAPI .
+ARG FLOW_EXTRA_LDFLAGS=""
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS}" -o /out/go-flowAPI .
 
 # Stage 2: Runtime image with .NET SDK and PowerShell
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.24
@@ -189,7 +190,15 @@ if [ -n "$FLOW_API_DSN" ] && [ -f "/app/docker/init/sqlite-init.sql" ]; then
     if [ -n "$DB_PATH" ] && [ "$DB_PATH" != ":memory:" ]; then
         mkdir -p "$(dirname "$DB_PATH")"
         echo "[entrypoint] Ensuring SQLite schema is initialized in $DB_PATH..."
-        sqlite3 "$DB_PATH" < /app/docker/init/sqlite-init.sql
+        if [ -x /app/go-flowAPI ]; then
+            if [ -n "${FLOW_TABLES_CONFIG:-}" ]; then
+                /app/go-flowAPI -tables-config "$FLOW_TABLES_CONFIG" -print-ddl sqlite | sqlite3 "$DB_PATH"
+            else
+                /app/go-flowAPI -print-ddl sqlite | sqlite3 "$DB_PATH"
+            fi
+        else
+            sqlite3 "$DB_PATH" < /app/docker/init/sqlite-init.sql
+        fi
     fi
 fi
 
@@ -242,6 +251,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
     image: go-flow-api:latest
     container_name: go-flow-api-sqlite
     restart: unless-stopped
@@ -319,6 +330,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
     image: go-flow-api:latest
     container_name: go-flow-api-postgres
     restart: unless-stopped
@@ -421,6 +434,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
     image: go-flow-api:latest
     container_name: go-flow-api-sqlserver
     restart: unless-stopped
@@ -478,6 +493,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
     image: go-flow-api:latest
     container_name: go-flow-api
     restart: unless-stopped
@@ -581,6 +598,14 @@ If you prefer using the `docker` CLI directly without Docker Compose, build from
 ```bash
 docker build \
   -t go-flow-api:latest .
+
+# Optional: bake a custom default schema or table names into the image
+docker build \
+  --build-arg FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl" \
+  -t go-flow-api:latest .
+
+# Generate matching SQL DDL directly from the built image
+docker run --rm --entrypoint /app/go-flowAPI go-flow-api:latest -print-ddl sqlserver > init-etl.sql
 ```
 
 ### 9.2 Build a Multi-Architecture Image (`linux/amd64` + `linux/arm64`)
@@ -638,6 +663,7 @@ All Docker and Docker Compose deployments can be configured via environment vari
 | `FLOW_API_STRICT_ACL` | `-strict-acl` | `true` | Default-strict pipeline ACL enforcement (`true` requires explicit `dbo.flow_pipeline_acl` `allow` rules for all non-admin accounts; set `false` only to opt into legacy global-role fallback). |
 | `FLOW_API_DATA_DIR` | `-data-dir` | `""` | Optional root directory for per-job `<user_login>/<pid>-<run_id>` sandboxed workspaces. Confines all script working directories and relative file inputs/outputs to the job directory and removes it when the job finishes. |
 | `FLOW_TABLES_CONFIG` | `-tables-config` | `""` | Optional path to a JSON/YAML database schema & table name mapping file (also used by `docker-entrypoint.sh` with `-print-ddl sqlite` for SQLite auto-init). |
+| `FLOW_EXTRA_LDFLAGS` | *(Docker build arg)* | `""` | Optional Go `-ldflags` passed via `--build-arg` or Compose `build.args` to bake custom default schema/table names into the image (e.g., `-X github.com/etl-madness/flow.DefaultSchema=etl`). |
 | `FLOW_SECURE_KEY` | `-secure-key` | `""` | Default AES-256-GCM passphrase for encrypting/decrypting artifacts (`FLOWENC:v1:`). |
 | `FLOW_API_DEBUG` | `-debug` | `false` | Enables verbose debug logging (`true` or `1`). |
 | `HOST_USERDOMAIN` | — | `""` | Optional Windows domain passed from host for Windows group/user identity fallback. |
