@@ -1,6 +1,6 @@
 # Running `FlowUI` on FreeBSD with `go-flowAPI` & Active Directory Integration
 
-This guide explains how to run **`FlowUI` (Flow Builder Studio)** natively on FreeBSD alongside **`go-flowAPI`** configured per [`go-flowAPI/docs/FREEBSD_API_AD_INTEGRATION_GUIDE.md`](../go-flowAPI/docs/FREEBSD_API_AD_INTEGRATION_GUIDE.md), both interactively in a shell and as the FreeBSD `rc.d` background service (`flow_ui`).
+This guide explains how to run **`FlowUI` (Flow Builder Studio)** natively on FreeBSD alongside **`go-flowAPI`** configured per [`go-flowAPI/docs/FREEBSD_API_AD_INTEGRATION_GUIDE.md`](./FREEBSD_API_AD_INTEGRATION_GUIDE.md), both interactively in a shell and as the FreeBSD `rc.d` background service (`flow_ui`).
 
 Testing was performed on FreeBSD 15.x (`amd64`).
 
