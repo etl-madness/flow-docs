@@ -47,7 +47,7 @@ Then restart `go_flow_api`:
 sudo service go_flow_api restart
 ```
 
-> **Note:** `FlowUI` does **not** need `AD_USER`, `AD_PASSWORD`, `KRB5CCNAME`, or `KRB5_KTNAME` — Kerberos SQL Server authentication is handled exclusively by `go-flowAPI`. See [`ENVIRONMENT_VARIABLES.md`](../ENVIRONMENT_VARIABLES.md) for the full variable breakdown.
+> **Note:** `FlowUI` does **not** need `AD_USER`, `AD_PASSWORD`, `KRB5CCNAME`, or `KRB5_KTNAME` — Kerberos SQL Server authentication is handled exclusively by `go-flowAPI`. See [`ENVIRONMENT_VARIABLES.md`](./ENVIRONMENT_VARIABLES.md) for the full variable breakdown.
 
 ---
 
