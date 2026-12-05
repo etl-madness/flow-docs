@@ -14,8 +14,11 @@ This document details how failure propagation, cooperative cancellation, transac
 | **Parallel (`<parallel>`)** | **Cooperative Cancel** | Queued tasks skipped; in-flight workers receive `ctx.Done()` | Skipped after `wg.Wait()` | Worker variables only merged after barrier |
 | **Loops (`<foreach>`, `<while>`)** | **Abort Loop** | Remaining children in current iteration & future iterations skipped | Skipped | Active DB cursor closed immediately |
 | **Transactional Group (`<group transaction="true">`)** | **Rollback & Halt** | Skipped immediately | Skipped | Automatic `ROLLBACK` (or `ROLLBACK TO SAVEPOINT` if nested) |
+| **Distributed Lock (`<lock db="..." key="...">`)** | **Release Lock & Halt** | Skipped immediately | Skipped | Guaranteed `defer` unlock across Redis, etcd, and SQL backends |
+| **Hadoop Cluster Job (`<hadoop_job>`, `<livy>`, `<yarn_job>`)** | **Kill Remote Job & Halt** | Skipped immediately | Skipped | Sends `DELETE /batches/{id}` (Livy) or `{"state":"KILLED"}` (YARN) on timeout/cancel |
+| **Node-Level Retries (`retries="N"`)** | **Backoff & Retry** | Waits until all attempts finish | Continues if an attempt succeeds | Exponential/linear/fixed backoff with ±20% jitter (skips validation/config/canceled errors) |
 | **Assertion (`<assert on_failure="halt">`)** | **Run Fallback, Then Halt** | Skipped | Skipped | Executes nested `<on_failure>` child nodes before halting |
-| **Assertion (`<assert on_failure="warn">` / `"continue"`)** | **Warn & Continue** | **Executed normally** | **Executed normally** | Sets `fail_var`/`fail_val` and runs `<on_failure>` children |
+| **Assertion (`<assert on_failure="warn">` / `"continue"`)** | **Warn & Continue** | **Executed normally** | **Executed normally** | Sets `output_variable`/`fail_val` and runs `<on_failure>` children |
 
 ---
 
@@ -147,8 +150,8 @@ flowchart TD
     StartAssert(["Evaluate <assert> Condition"]) --> Eval{"Condition Passed?"}
     Eval -- "Yes" --> Pass(["ReturnCode = 0<br/>Continue Pipeline"])
 
-    Eval -- "No (Assertion Failed)" --> CheckFailVar{"fail_var specified?"}
-    CheckFailVar -- "Yes" --> SetVar["Set fail_var = fail_val<br/>(default 'true')"]
+    Eval -- "No (Assertion Failed)" --> CheckFailVar{"output_variable specified?"}
+    CheckFailVar -- "Yes" --> SetVar["Set output_variable = fail_val<br/>(default 'true')"]
     CheckFailVar -- "No" --> CheckBlock{"Has <on_failure><br/>child nodes?"}
     SetVar --> CheckBlock
 
@@ -161,19 +164,19 @@ flowchart TD
 ```
 
 ### Option A: Continue Execution on Failure (`on_failure="warn"` or `"continue"`)
-Setting `on_failure="warn"` or `on_failure="continue"` logs a warning message, optionally sets a flag variable (`fail_var` / `fail_val`), executes any nested `<on_failure>` child nodes, and **allows all subsequent pipeline nodes to continue**.
+Setting `on_failure="warn"` or `on_failure="continue"` logs a warning message, optionally sets a flag variable (`output_variable` / `fail_val`), executes any nested `<on_failure>` child nodes, and **allows all subsequent pipeline nodes to continue**.
 
 ```xml
 <assert id="check_optional_feed"
-        var="FEED_STATUS"
+        input_variable="FEED_STATUS"
         equals="200"
         on_failure="warn"
-        fail_var="USING_CACHED_FEED"
+        output_variable="USING_CACHED_FEED"
         fail_val="true"
         message="External feed unavailable; falling back to cache." />
 
 <!-- Remaining nodes WILL continue executing -->
-<if var="USING_CACHED_FEED" equals="true">
+<if input_variable="USING_CACHED_FEED" equals="true">
     <then>
         <sql id="load_from_cache" db="staging_db">
             INSERT INTO active_rates SELECT * FROM cached_rates;
@@ -187,7 +190,7 @@ Even when `on_failure="halt"` (the default), any child nodes nested inside `<on_
 
 ```xml
 <assert id="verify_row_threshold"
-        var="ROW_COUNT"
+        input_variable="ROW_COUNT"
         equals="1000"
         on_failure="halt"
         message="Row count mismatch!">

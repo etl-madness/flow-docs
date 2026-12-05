@@ -61,7 +61,9 @@ crypto_tool [flags]
 
 | Flag | Alias | Type | Default | Description |
 | :--- | :---: | :---: | :---: | :--- |
-| `-action` | — | `string` | `encrypt` | Operation to execute: `encrypt`, `decrypt`, `gen-key`, `gen-keypair`, `sign`, or `verify`. |
+| `-action` | — | `string` | `encrypt` | Operation to execute: `encrypt`, `decrypt`, `gen-key`, `gen-keypair`, `sign`, `verify`, or `help`. |
+| `-help` | `-h`, `-?`, `--help` | `bool` | `false` | Prints comprehensive command-line usage, supported actions, security precedence, and examples, then exits (`0`). Also triggered by `crypto_tool help`. |
+| `-version` | `-v` | `bool` | `false` | Prints `crypto_tool` product title, version, and description, then exits (`0`). |
 | `-gen-key` | — | `bool` | `false` | Shortcut flag for `-action gen-key`. Generates a 256-bit (32-byte) cryptographically secure symmetric key. |
 | `-in` | — | `string` | `""` | Input file path. Omit or pass `"-"` to read from standard input (`stdin`). |
 | `-out` | — | `string` | `""` | Output file path. Omit or pass `"-"` to write to standard output (`stdout`). Secret key files are automatically written with `0600` permissions. |

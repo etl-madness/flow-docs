@@ -1,6 +1,6 @@
 # `<databases>` — Database Connection Container & Pipeline Lifecycle
 
-The `<databases>` element is the top-level container in a Flow XML pipeline (`<pipeline>`) that declares all relational SQL connection pools and Key-Value (KV) store handles used by the pipeline. Every child [`<database>`](database.md) defined inside `<databases>` is registered by its unique `name` in Flow's thread-safe `Registry` and shared across `<preflight>` and `<flow>` steps.
+The `<databases>` element is the top-level container in a Flow XML pipeline (`<pipeline>`) that declares all relational SQL connection pools, Key-Value (KV) store handles, **Hadoop HDFS / WebHDFS filesystems**, and **SQL-on-Hadoop analytical engines** (Hive, Spark SQL, Impala, Trino) used by the pipeline. Every child [`<database>`](database.md) defined inside `<databases>` is registered by its unique `name` in Flow's thread-safe `Registry` and shared across `<preflight>` and `<flow>` steps.
 
 ---
 
@@ -51,7 +51,7 @@ In the Flow XML Schema (`pipeline.xsd`), `<databases>` is the **second** top-lev
     <!-- STAGE 4: <flow> — Executes SQL, Bulk ETL, Transactions, and KV steps using registered names -->
     <flow>
         <sql_bulk id="replicate_orders"
-                  source_db="source_pg"
+                  db="source_pg"
                   target_db="warehouse_mssql"
                   target_table="dbo.Orders_Staging"
                   batch_size="5000">
@@ -114,14 +114,14 @@ For comprehensive pool-tuning guidelines and driver specifics, see **[`<database
 
 | Attribute | Mandatory | Default | Description |
 | :--- | :---: | :---: | :--- |
-| `name` | **Yes** | — | Unique logical handle referenced by pipeline steps (`db="name"`, `source_db="name"`, `target_db="name"`). |
-| `driver` *(or `type`)* | No | `sqlserver` | Storage engine driver: relational SQL (`sqlserver`/`mssql`, `postgres`/`postgresql`, `mysql`, `sqlite`/`sqlite3`, `oracle`) or Key-Value (`bbolt`/`bolt`, `badger`/`badgerdb`, `redis`/`valkey`, `etcd`/`etcdv3`). |
-| `connection_string` | **Yes** | — | Driver DSN, URI, or local file/directory path. Supports `{{VarName}}` interpolation (including nested variables up to 3 levels deep). |
+| `name` | **Yes** | — | Unique logical handle referenced by pipeline steps (`db="name"`, `target_db="name"`, `stage_store="name"`). |
+| `driver` *(or `type`)* | No | `sqlserver` | Storage engine driver: relational SQL (`sqlserver`/`mssql`, `azuresql`, `postgres`/`postgresql`, `mysql`, `sqlite`/`sqlite3`, `oracle`), Key-Value (`bbolt`/`bolt`, `badger`/`badgerdb`, `redis`/`valkey`, `etcd`/`etcdv3`), Hadoop FS (`hdfs`, `webhdfs`, `swebhdfs`, `httpfs`), or SQL-on-Hadoop (`hive`, `hive2`, `impala`, `sparksql`, `trino`). |
+| `connection_string` | **Yes** | — | Driver DSN, URI, local file/directory path, HDFS NameNode/Knox URL, or Hive/Trino endpoint. Supports `{{VarName}}` interpolation (including nested variables up to 3 levels deep). |
 | `max_open_conns` | No | `25` (or workload default) | Maximum concurrent open connections in the `*sql.DB` pool. |
 | `max_idle_conns` | No | `10` (or workload default) | Maximum idle connections retained in the `*sql.DB` pool (clamped to `max_open_conns`). |
 | `conn_max_lifetime_seconds` | No | `300` (`5m`, or workload default) | Maximum lifetime of a pooled SQL connection before recycling (accepts integer seconds or duration strings like `5m`). |
 | `conn_max_idle_time_seconds` *(or `conn_max_idle_time`)* | No | `120` (`2m`, or workload default) | Maximum duration a connection may remain idle in the `*sql.DB` pool before closing (clamped to `conn_max_lifetime_seconds`). |
-| `workload` | No | `""` (`oltp` defaults) | Operational profile (`oltp`, `bulk`, `analytics`, `batch`) that automatically tunes unconfigured pool limits. |
+| `workload` | No | `""` (`oltp` defaults) | Operational profile (`oltp`, `bulk`, `analytics`, `batch`, `hadoop`, `warehouse`) that automatically tunes unconfigured pool limits. |
 | `id` | No | `""` | Optional element identifier. |
 | `description` | No | `""` | Human-readable description of the database target. |
 
@@ -133,14 +133,16 @@ Once initialized inside the `Registry`, named handles from `<databases>` are con
 
 | Pipeline Component | Attribute / API | Supported Engine Types | How It Uses the Registered Handle |
 | :--- | :--- | :--- | :--- |
-| **[`<sql>`](sql.md)** | `db="name"` *(or `database="name"`)* | Relational SQL | Executes DDL, DML, or `SELECT` statements using the named `*sql.DB` pool (or active transaction if nested inside `<group transaction="true">`). |
-| **[`<sql_bulk>`](sql_bulk.md)** | `source_db="src"` (`db="src"`), `target_db="dst"` | Relational SQL | Streams rows in $O(1)$ memory from `source_db` into `target_db` (using native TDS `CopyIn` for SQL Server or batched multi-row inserts). |
-| **[`<foreach>` / `<loop>`](foreach.md)** | `db="name"` *(or `database="name"`)* | Relational SQL | Executes the driver `SELECT` query against `db` and iterates over the result cursor in streaming or buffered mode. |
+| **[`<sql>`](sql.md)** | `db="name"` *(or `database="name"`)* | Relational SQL & SQL-on-Hadoop (`hive`, `impala`, `sparksql`, `trino`) | Executes DDL, DML, or `SELECT` statements using the named `*sql.DB` pool (or active transaction if nested inside `<group transaction="true">`). |
+| **[`<sql_bulk>`](sql_bulk.md)** | `db="src"`, `target_db="dst"`, `stage_store="hdfs"` | Relational SQL, SQL-on-Hadoop & HDFS | Streams rows in `O(1)` memory from `db` into `target_db` (native TDS `CopyIn` on SQL Server, batched multi-row inserts on RDBMS, or HDFS-staged `LOAD DATA INPATH` on Hive/Impala via `stage_store`). |
+| **[`<hdfs>`](hadoop.md)** | `db="name"` *(or `store="name"`)* | Hadoop FS (`hdfs`, `webhdfs`, `swebhdfs`, `httpfs`) | Executes pure-Go HDFS / WebHDFS / Apache Knox operations (`list`, `stat`, `mkdir`, `get`, `put`, `move`, `delete`) with Kerberos/SPNEGO auth inherited from `<database>`. |
+| **[`<lock>`](lock.md)** | `db="name"` | `redis`, `etcd`, `postgres`, `sqlserver`/`azuresql`, `mysql`, `sqlite`, `oracle` | Acquires a distributed mutual-exclusion lock before executing nested child steps and releases it automatically on exit. |
+| **[`<foreach>` / `<loop>`](foreach.md)** | `db="name"` *(or `database="name"`)* | Relational SQL & SQL-on-Hadoop | Executes the driver `SELECT` query against `db` and iterates over the result cursor in streaming or buffered mode. |
 | **[`<group transaction="true">`](group.md)** | `db="name"` | Relational SQL | Begins an atomic SQL transaction (`*sql.Tx`) or nested savepoint on `db` for all child SQL steps inside the group. |
-| **[`<group session="true">`](group.md)** | `db="name"` | Relational SQL | Pins a dedicated physical connection (`*sql.Conn`) from the `db` pool across all child steps so session-scoped temporary tables (`#Temp`, `CREATE TEMP TABLE`) persist without holding an open transaction. |
-| **[`<excel_write>`](excel_write.md)** | `db="name"` | Relational SQL | Streams query results from `db` directly into a formatted `.xlsx` worksheet. |
-| **[`<kv>`](kv.md)** | `db="name"` | Key-Value (`bbolt`, `badger`, `redis`, `etcd`) | Performs atomic `get`, `put`, `delete`, `exists`, or `scan` operations against the named KV store handle. |
-| **[`<kv_bulk>`](kv.md)** | `source_db="sql_db"`, `target_db="kv_db"` | Relational SQL → Key-Value | Streams rows from a relational `source_db` query directly into a target Key-Value store (`target_db`) in batches. |
+| **[`<group session="true">`](group.md)** | `db="name"` | Relational SQL & SQL-on-Hadoop | Pins a dedicated physical connection (`*sql.Conn`) from the `db` pool across all child steps so session-scoped temporary tables (`#Temp`, `CREATE TEMP TABLE`) or `SET` options persist without holding an open transaction. |
+| **[`<excel_write>`](excel_write.md)** | `db="name"` | Relational SQL & SQL-on-Hadoop | Streams query results from `db` directly into a formatted `.xlsx` worksheet. |
+| **[`<kv>`](kv.md)** | `db="name"` | Key-Value (`bbolt`, `badger`, `redis`, `etcd`) | Performs atomic `get`, `put`, `delete`, or `scan` operations against the named KV store handle. |
+| **[`<kv_bulk>`](kv.md)** | `db="sql_db"`, `target_db="kv_db"` | SQL ↔ Key-Value | Streams rows between a SQL `<database>` and a Key-Value `<database>` store in batches. |
 | **[`<script language="go">`](golang.md)** | `db.Get("name")`, `db.StreamETL(...)` | Relational SQL (`"host/db"`) | Provides direct `*sql.DB` pool access and programmatic bulk streaming inside embedded Yaegi Go scripts. |
 | **Observability Sink** | `<database name="log_db" ... />` | Relational SQL | Reserved handle name: when `name="log_db"` is present in `<databases>`, Flow automatically logs run summaries (`pipeline_runs`) and step events (`pipeline_events`) to that database. |
 
@@ -204,7 +206,7 @@ When `-config` is passed on the CLI (`flow -file pipeline.xml -config config.pro
         </preflight>
 
         <flow>
-            <sql id="aggregate_active_customers" db="crm_db" output_var="ActiveCustomerCount">
+            <sql id="aggregate_active_customers" db="crm_db" output_variable="ActiveCustomerCount">
                 SELECT COUNT(*) FROM customers WHERE active = 1;
             </sql>
         </flow>

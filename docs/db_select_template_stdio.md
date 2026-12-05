@@ -12,13 +12,13 @@ The **Query → Template → Stdio** pattern decouples data extraction, presenta
 flowchart LR
     DB[(Database)] -->|Streaming Cursor| Foreach["&lt;foreach&gt;<br/>Row Iteration"]
     Foreach -->|Exposes Row Columns as Variables| Template["&lt;template&gt;<br/>Go text/template Engine"]
-    Template -->|Writes to output_var| Script["&lt;script language='go'&gt;<br/>host/vars &amp; os.Stdout"]
+    Template -->|Writes to output_variable| Script["&lt;script language='go'&gt;<br/>host/vars &amp; os.Stdout"]
     Script -->|Direct Stream| Stdio["Standard Output<br/>(os.stdio / Console)"]
 ```
 
 1. **Database Cursor (`<foreach>`)**: Executes the SQL query and processes rows iteratively with constant $O(1)$ RAM usage.
 2. **Variable Binding**: In each loop iteration, all columns in the row (e.g. `id`, `name`, `salary`) are automatically exposed as in-scope pipeline variables.
-3. **Template Formatting (`<template>`)**: The row variables are interpolated into custom text formats using Go's `text/template` engine and saved to a target variable (`output_var`).
+3. **Template Formatting (`<template>`)**: The row variables are interpolated into custom text formats using Go's `text/template` engine and saved to a target variable (`output_variable`).
 4. **Standard I/O Writing (`<script>`)**: An embedded Go script imports `"host/vars"` and `"os"` to write the formatted string directly to `os.Stdout`.
 
 ---
@@ -73,7 +73,7 @@ The pipeline below is available in the repository at [`examples/db_select_templa
             ]]>
 
             <!-- 5. Render Row Data into a Variable Using Go text/template -->
-            <template id="FormatEmployeeRow" output_var="FormattedRow">
+            <template id="FormatEmployeeRow" output_variable="FormattedRow">
 ==================================================
 Employee ID: {{.id}}
 Name:        {{.name}}
@@ -147,7 +147,7 @@ The `<template>` node leverages Go's standard `text/template` library:
 
 * **Variable Access**: Row columns are accessed using dot notation (`{{.id}}`, `{{.name}}`, `{{.department}}`, `{{.salary}}`).
 * **Conditionals & Logic**: Native Go template directives such as `{{if .department}}...{{else}}...{{end}}` can be used.
-* **`output_var`**: Defines the pipeline variable where the rendered text string is stored.
+* **`output_variable`**: Defines the pipeline variable where the rendered text string is stored.
 
 ### 4. Printing to `os.stdio` (`<script language="go">`)
 

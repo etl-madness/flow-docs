@@ -28,7 +28,7 @@ flowchart LR
     end
 
     subgraph ShellProcess ["3. Subprocess Execution"]
-        Exec["bash / sh / git-bash<br/>-c <codeToEval>"] --> Capture["Capture CombinedOutput<br/>Trim & Store in LAST_OUTPUT + output_var"]
+        Exec["bash / sh / git-bash<br/>-c <codeToEval>"] --> Capture["Capture CombinedOutput<br/>Trim & Store in LAST_OUTPUT + output_variable"]
     end
 
     Decode --> RegVars
@@ -37,13 +37,13 @@ flowchart LR
 
 1. **Source Resolution**: Flow resolves the shell script source in the following order:
    - If `file_path` (or `file` / `path`) is set, Flow expands any `{{VarName}}` placeholders in the path, reads the external `.sh` file from disk, and automatically decodes UTF-8, UTF-16LE, or UTF-16BE encodings.
-   - If `var` (or `variable`) is set, Flow retrieves the shell script text from that pipeline variable.
+   - If `input_variable` is set, Flow retrieves the shell script text from that pipeline variable.
    - Otherwise, Flow uses the inline `<script>` body and strips any outer `<![CDATA[ ... ]]>` wrapper.
 2. **Dual Variable Bridge**:
    - Flow snapshots all variables in the active `Registry` (`e.registry.CopyVariables()`) and injects them as environment variables (`NAME=VALUE`) into the child shell process (`$VarName` / `"${VarName}"`).
    - Flow also expands any `{{VarName}}` placeholders in the script text before execution.
 3. **Executable Resolution & Context Binding**: Flow spawns the requested shell with `-c <codeToEval>` bound to the step's `context.Context` (`timeout` and pipeline cancellation). For `language="git-bash"`, Flow checks `LookPath("git-bash")`, `LookPath("bash")`, and `C:\Program Files\Git\bin\bash.exe`.
-4. **Output Capture**: Combined standard output and standard error (`echo`, `printf`) are captured, trimmed of trailing newlines, and stored in `LAST_OUTPUT` and `output_var`.
+4. **Output Capture**: Combined standard output and standard error (`echo`, `printf`) are captured, trimmed of trailing newlines, and stored in `LAST_OUTPUT` and `output_variable`.
 
 ---
 
@@ -71,8 +71,8 @@ $env:PATH += ";C:\Program Files\Git\bin;C:\Program Files\Git\usr\bin"
 | `language` / `type` | **Yes** | — | Set to `"bash"`, `"git-bash"` (`"gitbash"`), `"sh"`, `"shell"`, or `"zsh"`. |
 | `id` | No | — | Unique step identifier for logging, auditing, and telemetry. |
 | `file_path` | No | — | Path to an external `.sh` file on disk. Supports `{{VarName}}` interpolation and UTF-8/UTF-16 BOM decoding. Aliases: `file`, `path`. |
-| `var` | No | — | Name of a pipeline variable containing the shell script to execute. Alias: `variable`. |
-| `output_var` | No | — | Pipeline variable name to store the captured `echo` / `printf` output. Aliases: `output`, `output_variable`, `out_var`. Always also populates `LAST_OUTPUT`. |
+| `input_variable` | No | — | Name of a pipeline variable containing the shell script to execute. |
+| `output_variable` | No | — | Pipeline variable name to store the captured `echo` / `printf` output. Always also populates `LAST_OUTPUT`. |
 | `timeout` | No | No limit | Maximum execution duration (e.g., `"30s"`, `"5m"`). Terminates the shell process on expiration. |
 | `retry_count` | No | `0` | Number of automatic retries if the script exits with a non-zero status code. |
 | `retry_delay` | No | `1s` | Delay between retry attempts (e.g., `"2s"`, `"5s"`). |
@@ -90,7 +90,7 @@ $env:PATH += ";C:\Program Files\Git\bin;C:\Program Files\Git\usr\bin"
 2. **Double-Quote Environment Variables (`"${VarName}"`)**:
    Because Flow exports all pipeline variables into the child process environment, reference them as `"${VarName}"` instead of unquoted `{{VarName}}` to prevent word splitting or glob expansion on spaces and special characters.
 3. **Use `printf` Instead of `echo` for Exact Output**:
-   When populating `output_var` with a precise value or JSON payload, use `printf '%s' "${result}"` to avoid inconsistent flag handling (`echo -n` / `echo -e`) across shells.
+   When populating `output_variable` with a precise value or JSON payload, use `printf '%s' "${result}"` to avoid inconsistent flag handling (`echo -n` / `echo -e`) across shells.
 4. **Normalize `CRLF` Line Endings When Needed**:
    If an external `.sh` file was saved on Windows with `CRLF` (`\r\n`) line endings, Bash may report `$'\r': command not found`. Configure Git with `git config --global core.autocrlf input` or save `.sh` files with `LF` line endings.
 
@@ -115,7 +115,7 @@ Processes a multi-line log payload stored in a pipeline variable using `awk`, co
         <script id="AnalyzeLogSeverities"
                 language="bash"
                 timeout="10s"
-                output_var="LogStatsJson">
+                output_variable="LogStatsJson">
             <![CDATA[
             set -euo pipefail
 
@@ -133,10 +133,10 @@ Processes a multi-line log payload stored in a pipeline variable using `awk`, co
         <json_path id="ExtractErrorCount"
                    input_var="LogStatsJson"
                    query="$.error"
-                   output_var="ErrorCount" />
+                   output_variable="ErrorCount" />
 
         <assert id="VerifyErrorCount"
-                var="ErrorCount"
+                input_variable="ErrorCount"
                 equals="2"
                 message="Expected exactly 2 ERROR log entries" />
     </flow>
@@ -162,7 +162,7 @@ Uses `language="git-bash"` (which works on Windows via Git for Windows as well a
         <script id="CreateTarGzAndHash"
                 language="git-bash"
                 timeout="30s"
-                output_var="ArchiveSHA256">
+                output_variable="ArchiveSHA256">
             <![CDATA[
             set -euo pipefail
 
@@ -204,7 +204,7 @@ Ideal for minimal Linux container environments (`alpine` / `busybox`) where `/bi
         <script id="VerifyConfigExistsPOSIX"
                 language="sh"
                 timeout="5s"
-                output_var="ProbeResult">
+                output_variable="ProbeResult">
             <![CDATA[
             set -eu
 
@@ -249,7 +249,7 @@ Store complex shell workflows in external `.sh` files and invoke them via `file_
                 language="bash"
                 file_path="{{SCRIPTS_DIR}}/cleanup_staging.sh"
                 timeout="30s"
-                output_var="CleanupSummary" />
+                output_variable="CleanupSummary" />
     </flow>
 </pipeline>
 ```

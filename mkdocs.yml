@@ -69,8 +69,8 @@ nav:
   - Pipeline Setup:
       - "&lt;variables&gt; — Container for initial pipeline variable declarations, override hierarchy, and runtime scoping.": variables.md
       - "&lt;variable&gt; — Initializes a named pipeline variable with explicit type conversion and variable interpolation support.": variable.md
-      - "&lt;databases&gt; — Container for relational SQL and Key-Value database connection pools and pipeline lifecycle integration.": databases.md
-      - "&lt;database&gt; — Defines a named database connection pool (MSSQL, PostgreSQL, MySQL, SQLite, Oracle, KV).": database.md
+      - "&lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.": databases.md
+      - "&lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).": database.md
       - "&lt;preflight&gt; — A container for pre-execution quality gates, environment readiness checks, and assertions.": preflight.md
       - "&lt;flow&gt; — Main execution container for sequential, conditional, iterative, and concurrent pipeline steps.": flow.md
   - Control Flow:
@@ -79,6 +79,7 @@ nav:
       - "&lt;foreach&gt; — Iterates over rows returned by a SQL query with constant-memory streaming or optional buffering.": foreach.md
       - "&lt;while&gt; — Executes inner steps repeatedly while a condition expression remains true.": while.md
       - "&lt;parallel&gt; — Executes child branches or tasks concurrently across multiple goroutines with synchronization.": parallel.md
+      - "&lt;lock&gt; — Distributed mutual-exclusion lock container backed by Redis, etcd, or relational SQL databases.": lock.md
   - Quality & Validation:
       - "&lt;assert&gt; — Enforces data quality rules and halts or warns if an expression fails.": assert.md
   - Scripting:
@@ -90,11 +91,15 @@ nav:
       - "📚 bash — Bash & POSIX Shell Scripting Guide": bash.md
   - Database & SQL:
       - "&lt;sql&gt; — Executes a SQL statement or query with variable binding and optional result mapping.": sql.md
-      - "&lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query directly into a destination table.": sql_bulk.md
+      - "&lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query into a destination table (including HDFS-staged Hive/Impala loads).": sql_bulk.md
       - "📚 sql + sql_bulk — SQL & SQL Bulk Deep Dive": sql_and_sql_bulk.md
       - "📚 os.stdio — DB Query to Template & Standard I/O": db_select_template_stdio.md
   - Key-Value & Cache:
       - "&lt;kv&gt; / &lt;kv_bulk&gt; — Executes atomic and batch key-value operations against embedded or remote KV stores.": kv.md
+  - Hadoop & Big Data:
+      - "&lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.": hadoop.md
+      - "&lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.": hadoop_job.md
+      - "&lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.": yarn_job.md
   - Template & Transform:
       - "📚 template + html — Template & HTML Overview": template_and_template_html.md
       - "&lt;template&gt; — Renders text, SQL queries, or configurations using Go text/template with custom pipeline helpers.": template.md
@@ -108,7 +113,7 @@ nav:
       - "&lt;json_path&gt; — Queries JSON strings or documents using JSONPath expressions.": json_path.md
       - "📚 json_path — JSON Path Deep Dive": json_path_guide.md
       - "&lt;yaml_path&gt; — Extracts scalar or complex structures from YAML strings and manifests.": yaml_path.md
-      - "&lt;xml_path&gt; — Evaluates XPath expressions against XML documents.": xml_path.md
+      - "&lt;xml_xpath&gt; / &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.": xml_path.md
   - Integration & Web:
       - "&lt;http_client&gt; — Executes HTTP GET/POST/PUT/DELETE requests with headers and payload handling.": http_client.md
   - CLI & Configuration:
@@ -134,6 +139,7 @@ nav:
       - "📚 db_xml — Database XML Storage": guides/README_DATABASE_XML.md
       - "📚 db_importer — DB Importer Utility": guides/README_DB_IMPORTER.md
       - "📚 failure — Failure Response & Retries": guides/FAILURE_RESPONSE.md
+      - "📚 prometheus — Prometheus & OpenTelemetry Metrics": guides/prometheus.md
       - "📚 debugging — Pipeline Debugging Guide": guides/DEBUGGING_GUIDE.md
   - Developer & Examples:
       - "📚 build_guide — Compilation & Build Guide": guides/COMPILATION_AND_BUILD_GUIDE.md

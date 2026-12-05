@@ -10,8 +10,8 @@ Choosing the right node and tuning configuration is critical for achieving optim
 
 | Workload Scenario | Recommended Node | Key Options & Attributes | Rationale & Performance Impact |
 | :--- | :--- | :--- | :--- |
-| **Schema Initialization (DDL) & Basic Queries** | `<sql>` | `db="db_name"`<br>`output_var="MY_VAR"` | Direct execution. Statements returning rows (`SELECT`, `SHOW`, `WITH`) format outputs into `output_var`. |
-| **Complex In-Database ETL / Multi-Stage Transformations** | `<sql>` | `db="db_name"`<br>`output_var="ROW_COUNT"` | Ideal for heavy in-database processing (CTEs, `MERGE`, temp tables, indexing). Keeps data inside the database engine; ends with `SELECT @@ROWCOUNT` or summary scalar. |
+| **Schema Initialization (DDL) & Basic Queries** | `<sql>` | `db="db_name"`<br>`output_variable="MY_VAR"` | Direct execution. Statements returning rows (`SELECT`, `SHOW`, `WITH`) format outputs into `output_variable`. |
+| **Complex In-Database ETL / Multi-Stage Transformations** | `<sql>` | `db="db_name"`<br>`output_variable="ROW_COUNT"` | Ideal for heavy in-database processing (CTEs, `MERGE`, temp tables, indexing). Keeps data inside the database engine; ends with `SELECT @@ROWCOUNT` or summary scalar. |
 | **Cross-Database Table Replication (e.g. Postgres → SQL Server)** | `<sql_bulk>` | `db="src_db"`<br>`target_db="dst_db"`<br>`target_table="fact_table"`<br>`batch_size="10000"` | Streams rows across disparate engines with constant $O(1)$ memory. Eliminates intermediate CSV/JSON files and memory bloat. |
 | **High-Throughput SQL Server Ingestion** | `<sql_bulk>` | `tablock="true"`<br>`check_constraints="false"`<br>`batch_size="25000"` | Activates SQL Server minimal logging (`TABLOCK`) and disables constraint checking during bulk insertion for maximum MB/sec throughput. |
 | **Preserving Identity & Explicit NULLs during Bulk Copies** | `<sql_bulk>` | `keep_nulls="true"`<br>`fire_triggers="false"` | Prevents default column constraints from replacing explicit `NULL` values during bulk ingestion. |
@@ -47,15 +47,15 @@ The `<sql>` node executes native SQL scripts directly on a registered database h
 | :--- | :---: | :---: | :--- |
 | `id` | **Yes** | — | Unique step identifier across the pipeline. |
 | `db` / `database` | **Yes** | — | Name of the database configured in `<databases>`. |
-| `output_var` / `var` | No | — | Name of pipeline variable to capture the returned query result set or affected row count. |
+| `output_variable` | No | — | Name of pipeline variable to capture the returned query result set or affected row count. |
 | `timeout` | No | — | Execution deadline duration (e.g., `30s`, `5m`). |
 
 #### Intelligent Query vs. DML Classification (`isDMLQuery`)
 Flow features a built-in token-aware SQL analyzer:
 - **Comments & CDATA Stripping**: Comments (`-- ...`, `/* ... */`) and XML CDATA sections are cleanly stripped prior to token inspection.
 - **Column Name Safety**: Queries selecting columns named `deleted_at`, `is_deleted`, `insert_ts`, or `update_count` are recognized as standard queries and are **not** misclassified as DML statements.
-- **Row-Returning Mutations**: Statements utilizing clauses like `RETURNING` (Postgres, SQLite, Oracle) or `OUTPUT` (SQL Server) are executed as queries so returned rows are preserved in `output_var`.
-- **Summary Selects**: Complex multi-statement DML batches that conclude with a scalar summary (such as `SELECT @@ROWCOUNT;`) return that scalar result directly to `output_var`.
+- **Row-Returning Mutations**: Statements utilizing clauses like `RETURNING` (Postgres, SQLite, Oracle) or `OUTPUT` (SQL Server) are executed as queries so returned rows are preserved in `output_variable`.
+- **Summary Selects**: Complex multi-statement DML batches that conclude with a scalar summary (such as `SELECT @@ROWCOUNT;`) return that scalar result directly to `output_variable`.
 
 ---
 
@@ -72,11 +72,15 @@ The `<sql_bulk>` node is an optimized streaming pipeline primitive that pipes ro
 | `target_db` | No | Source `db` | Destination database connection handle. |
 | `target_table` | **Yes** | — | Destination table name receiving bulk inserts. |
 | `batch_size` | No | `10000` | Number of rows committed per network chunk. |
+| `input_variable` | No | — | Optional variable providing the source SQL query dynamically. |
+| `output_variable` | No | — | Stores total number of rows streamed to destination. |
+| `stage_store` | No | — | *(Hive / Impala)* Registered `hdfs` / `webhdfs` `<database>` handle for constant-memory HDFS staging + `LOAD DATA INPATH` (see [Hadoop Ecosystem Guide](hadoop.md)). |
+| `stage_prefix` | No | `/tmp/flow_stage` | *(Hive / Impala)* HDFS directory prefix for temporary staged files. |
+| `stage_format` | No | `tsv` | *(Hive / Impala)* Delimited staging format (`tsv` or `csv`). |
 | `tablock` | No | `true` | *(SQL Server)* Acquires table-level lock for minimal transaction logging. |
 | `check_constraints` | No | `false` | *(SQL Server)* Validates foreign keys/check constraints during bulk load. |
 | `fire_triggers` | No | `false` | *(SQL Server)* Fires insert triggers on the target table during bulk load. |
 | `keep_nulls` | No | `false` | *(SQL Server)* Preserves incoming `NULL` values instead of replacing with column defaults. |
-| `output_var` | No | — | Stores total number of rows streamed to destination. |
 
 #### Dialect-Aware Parameter Limits & Prepared Batch Reuse
 For SQL Server (`sqlserver` / `mssql`), `<sql_bulk>` streams batches via native TDS `CopyIn`. For all other SQL engines, `<sql_bulk>` constructs multi-row parameterized `INSERT` statements using a pre-allocated buffer arena, automatically reuses a prepared statement across full-sized batches, and caps `batch_size` to respect each driver's maximum bind parameter limit (`max_params / column_count`):
@@ -117,7 +121,7 @@ A clean, minimal example demonstrating table setup, standard `<sql>` querying in
                   target_db="reporting_db"
                   target_table="customer_daily_spend"
                   batch_size="5000"
-                  output_var="RECORDS_SYNCED">
+                  output_variable="RECORDS_SYNCED">
             SELECT 
                 customer_id, 
                 SUM(amount) AS total_amount, 
@@ -128,7 +132,7 @@ A clean, minimal example demonstrating table setup, standard `<sql>` querying in
         </sql_bulk>
 
         <!-- 3. Simple SQL: Query the row count from the destination table -->
-        <sql id="verify_sync" db="reporting_db" output_var="VERIFY_COUNT">
+        <sql id="verify_sync" db="reporting_db" output_variable="VERIFY_COUNT">
             SELECT COUNT(*) AS total_synced_customers FROM customer_daily_spend;
         </sql>
     </flow>
@@ -164,7 +168,7 @@ This production-grade script executes a high-volume data warehouse consolidation
         <sql id="execute_nightly_warehouse_consolidation" 
              db="dw_sqlserver" 
              timeout="45m"
-             output_var="TOTAL_ROWS_AFFECTED">
+             output_variable="TOTAL_ROWS_AFFECTED">
             <![CDATA[
             SET NOCOUNT ON;
             SET XACT_ABORT ON;
@@ -329,7 +333,7 @@ This example replicates 20 million rows from a PostgreSQL transaction log into a
                   check_constraints="false"
                   fire_triggers="false"
                   keep_nulls="true"
-                  output_var="REPLICATED_ROW_COUNT">
+                  output_variable="REPLICATED_ROW_COUNT">
             SELECT 
                 tx_id,
                 account_id,

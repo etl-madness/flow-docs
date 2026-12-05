@@ -1,9 +1,9 @@
-# Run FlowUI (`v1.3.1`) and go-flowAPI (`v1.3.2`) from Docker Hub with Docker Compose
+# Run FlowUI (`v1.5.0`) and go-flowAPI (`v1.5.0`) from Docker Hub with Docker Compose
 
 This guide uses the published images (`latest` or pinned release tags) instead of building either application from source:
 
-- FlowUI: `etlmadness/flowui:latest` (or pinned `etlmadness/flowui:1.3.1`)
-- API: `etlmadness/go-flow-api:latest` (or pinned `etlmadness/go-flow-api:1.3.2`)
+- FlowUI: `etlmadness/flowui:latest` (or pinned `etlmadness/flowui:1.5.0`)
+- API: `etlmadness/go-flow-api:latest` (or pinned `etlmadness/go-flow-api:1.5.0`)
 - Optional if you need SQL Server: `mcr.microsoft.com/mssql/server:2022-latest`
 
 Once you have the necessary images pulled from Docker Hub, you can use Docker Compose to start the services.

@@ -1,8 +1,14 @@
-# FlowUI (Flow Builder Studio `v1.3.1`)
+# FlowUI (Flow Builder Studio `v1.5.0`)
 
-> **Version:** `1.3.1` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `go-flowAPI v1.3.2`
+> **Version:** `1.5.0` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `go-flowAPI v1.5.0`
 
 **FlowUI** is an interactive .NET 10 Blazor Server web application (**Flow Builder Studio**) for visually designing, configuring, signing, encrypting, validating, executing, and monitoring XML ETL pipelines powered by **`go-flow`** and **`go-flowAPI`**.
+
+## What's New in `v1.5.0`
+
+- **Flow `v1.5.0` Schema & Variable Contract**: Full visual designer, XML generator (`<xml_xpath>`), and bundled `FlowUI/xsd/pipeline.xsd` support for explicit `input_variable` / `output_variable` attributes and node-level retry policies (`retries`, `retry_delay`, `retry_backoff`, `retry_max_delay`, `retry_on`).
+- **Hadoop & Big Data Category (31 Components Across 10 Categories)**: Added `<hdfs>`, `<hadoop_job>`, `<livy>`, and `<yarn_job>`, HDFS-staged bulk loading (`stage_store`, `stage_prefix`, `stage_format`) on `<sql_bulk>`, and Hadoop/Hive/Impala/SparkSQL/Trino drivers + `hadoop`/`warehouse` workloads on `<database>` and the Settings DB Connection Tester.
+- **Distributed `<lock>` Container & Templates Tab**: Visual container card and nested child editing for `<lock db="..." key="...">`, plus template library management (`dbo.flow_template_content`) and `dbo.flow_locks` initialization.
 
 ## What's New in `v1.3.1`
 

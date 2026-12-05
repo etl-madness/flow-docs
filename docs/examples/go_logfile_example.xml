@@ -18,7 +18,7 @@
 
     <flow>
         <!-- Step 1: Script A runs and stores its output ('true' or 'false') into 'ScriptAResult' -->
-        <sql id="is_data_uptodate" db="database1" output_var="DATA_UPTODATE"
+        <sql id="is_data_uptodate" db="database1" output_variable="DATA_UPTODATE"
             description="Check if GCP billing data is up to date for the current UTC date">
             <![CDATA[
             SELECT CASE 
@@ -31,7 +31,7 @@
             END AS [DATA_UPTODATE];
         ]]>
         </sql>
-        <if var="DATA_UPTODATE" equals="false">
+        <if input_variable="DATA_UPTODATE" equals="false">
             <then>
                 <script id="parse_jil_command" language="go"
                     description="Parse JIL content and extract the command path"

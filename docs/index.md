@@ -15,10 +15,10 @@ Each option and feature is covered in detail in the left navigation pane of this
 
 | Project | Path | Language / Stack | Primary Role |
 | :--- | :--- | :--- | :--- |
-| **`flow`** | [`flow/`](https://github.com/etl-madness/flow) | Go (`1.26.5`) Library | Core embeddable pipeline AST parser, XSD/semantic validator, thread-isolated state [`Registry`](https://github.com/etl-madness/flow/registry.go), polyglot script & control-flow [`Executor`](https://github.com/etl-madness/flow/executor.go), and cross-database streaming ETL engine. |
-| **`flow.exe`** | [`go-flow/`](https://github.com/etl-madness/go-flow) | Go (`1.26.5`) CLI & Packages (`v1.2.2`) | Standalone single-binary CLI engine (`flow.exe` / `go-flow.exe`), cryptographic security via [`flow/flowcrypto`](https://github.com/etl-madness/flow/tree/main/flowcrypto), embedded local HTMX builder ([`builder/`](https://github.com/etl-madness/go-flow/blob/main/builder)), Mermaid diagram generator, XSLT 3.0 processor, and helper tools (`crypto_tool`, `db_importer`). |
-| **`go-flowAPI`** | [`go-flowAPI/`](https://github.com/etl-madness/go-flowAPI) | Go (`1.26.5`) HTTP Server (`v1.3.2`) | Unified REST & Server-Sent Events (SSE) API wrapping `flow` and `go-flow`. Provides multi-dialect database artifact CRUD (`pipelines`, `options`, `configs`), synchronous and live-streamed execution, cryptographic endpoints, RBAC + default-strict granular pipeline/group ACLs (BasicAuth & Windows/AD), OpenAPI/Swagger UI, and full API/pipeline audit telemetry. |
-| **`flowUI`** | [`flowUI/`](https://github.com/etl-madness/flowUI) | .NET 10 / Blazor Server (`v1.3.1`) | Rich web-based visual IDE ("Flow Builder Studio") built with Radzen Blazor. Communicates **strictly via `go-flowAPI`** (zero direct DB dependencies) to design pipelines, assign pipeline groups, manage users/groups/ACLs, sign/encrypt payloads, run & stream jobs, and inspect telemetry logs. |
+| **`flow`** | [`flow/`](https://github.com/etl-madness/flow) | Go (`1.27`) Library (`v1.5.0`) | Core embeddable pipeline AST parser, XSD/semantic validator, thread-isolated state [`Registry`](https://github.com/etl-madness/flow/registry.go), polyglot script & control-flow [`Executor`](https://github.com/etl-madness/flow/executor.go), distributed `<lock>`, pure-Go Hadoop/HDFS/Hive/Trino integration, and cross-database streaming ETL engine. |
+| **`flow.exe`** | [`go-flow/`](https://github.com/etl-madness/go-flow) | Go (`1.27`) CLI & Packages (`v1.3.0`) | Standalone single-binary CLI engine (`flow.exe` / `go-flow.exe`), cryptographic security via [`flow/flowcrypto`](https://github.com/etl-madness/flow/tree/main/flowcrypto), embedded local HTMX builder ([`builder/`](https://github.com/etl-madness/go-flow/blob/main/builder)), Mermaid diagram generator, XSLT 3.0 processor, and helper tools (`crypto_tool`, `db_importer`). |
+| **`go-flowAPI`** | [`go-flowAPI/`](https://github.com/etl-madness/go-flowAPI) | Go (`1.27`) HTTP Server (`v1.5.0`) | Unified REST & Server-Sent Events (SSE) API wrapping `flow` and `go-flow`. Provides multi-dialect database artifact & template CRUD (`pipelines`, `options`, `configs`, `templates`), synchronous and live-streamed execution with per-run cancellation, cryptographic endpoints, RBAC + default-strict granular pipeline/group ACLs (BasicAuth & Windows/AD), OpenAPI/Swagger UI, and full API/pipeline audit telemetry. |
+| **`flowUI`** | [`flowUI/`](https://github.com/etl-madness/flowUI) | .NET 10 / Blazor Server (`v1.5.0`) | Rich web-based visual IDE ("Flow Builder Studio") built with Radzen Blazor. Communicates **strictly via `go-flowAPI`** (zero direct DB dependencies) to design pipelines (all 31 `v1.5.0` components), manage templates, assign pipeline groups, manage users/groups/ACLs, sign/encrypt payloads, run & stream jobs, and inspect telemetry logs. |
 
 ---
  
@@ -68,9 +68,9 @@ flowchart TD
     end
 
     subgraph Storage["Storage & Target Data Engines"]
-        META[("<b>Central Metadata & Audit DB (12 Tables)</b><br/>flow_pipeline_content, flow_options_content,<br/>flow_config_content, pipeline_runs,<br/>pipeline_events, flow_api_events,<br/>flow_api_users, flow_api_groups,<br/>flow_api_user_groups, flow_pipeline_groups,<br/>flow_pipeline_group_members, flow_pipeline_acl")]
+        META[("<b>Central Metadata & Audit DB (14 Tables)</b><br/>flow_pipeline_content, flow_options_content,<br/>flow_config_content, flow_template_content,<br/>pipeline_runs, pipeline_events, flow_api_events,<br/>flow_api_users, flow_api_groups,<br/>flow_api_user_groups, flow_pipeline_groups,<br/>flow_pipeline_group_members, flow_pipeline_acl,<br/>flow_locks")]
         LOCALDB[("<b>Local SQLite</b><br/>flow_builder.db")]
-        TARGETS[("<b>Target Relational & KV Stores</b><br/>SQL Server, Postgres, MySQL,<br/> Oracle, SQLite,<br/>Redis/Valkey, etcd,<br/> BadgerDB, bbolt")]
+        TARGETS[("<b>Target SQL, KV & Hadoop Engines</b><br/>SQL Server/Azure SQL, Postgres, MySQL,<br/>Oracle, SQLite, Redis/Valkey, etcd,<br/>BadgerDB, bbolt, HDFS/WebHDFS/Knox,<br/>Hive/Impala/SparkSQL, Trino, Livy/YARN")]
     end
 
     FUI -->|"HTTP REST / SSE (FlowApiClient)"| FAPI
@@ -146,19 +146,21 @@ flowchart TB
   * [`ParseXMLConfig`](https://github.com/etl-madness/flow/blob/main/config.go) decodes UTF-8 and UTF-16 XML configurations into `<variables>`, `<databases>`, `<preflight>`, and `<flow>` AST nodes.
   * [`ValidateXSD`](https://github.com/etl-madness/flow/blob/main/validator.go) validates XML structure against the embedded [`xsd/pipeline.xsd`](https://github.com/etl-madness/flow/blob/main/xsd/pipeline.xsd) schema.
   * [`ValidateAST`](https://github.com/etl-madness/flow/blob/main/validator.go) performs semantic validation (ID uniqueness, database handle reference integrity, loop bounds).
-* **Multi-Dialect Relational & Key-Value Support ([`etl.go`](https://github.com/etl-madness/flow/blob/main/etl.go), [`executor.go`](https://github.com/etl-madness/flow/blob/main/executor.go)):**
-  * **Relational Engines:** Microsoft SQL Server (`sqlserver`/`mssql`), PostgreSQL (`postgres`), MySQL/MariaDB (`mysql`), Oracle (`oracle`), and SQLite (`sqlite`). Automatically translates parameter placeholders (`$1`, `@p1`, `:1`, `?`) across dialects.
-  * **High-Speed Streaming Bulk Copy (`<sql_bulk>`):** Uses native TDS `mssql.CopyIn` streaming when targeting SQL Server (supporting `tablock`, `check_constraints`, `fire_triggers`, `keep_nulls`), and constructs multi-row parameterized `INSERT` statements with prepared statement reuse and a pre-allocated 1D batch arena for other engines while respecting dialect-specific parameter limits (`65,535` for PostgreSQL/MySQL, `32,767` for Oracle, `32,766` for SQLite, `2,100` fallback).
+* **Multi-Dialect Relational, Key-Value & Hadoop Support ([`etl.go`](https://github.com/etl-madness/flow/blob/main/etl.go), [`hdfs.go`](https://github.com/etl-madness/flow/blob/main/hdfs.go), [`hive_driver.go`](https://github.com/etl-madness/flow/blob/main/hive_driver.go), [`executor.go`](https://github.com/etl-madness/flow/blob/main/executor.go)):**
+  * **Relational & SQL-on-Hadoop Engines:** Microsoft SQL Server (`sqlserver`/`mssql`), Azure SQL / Entra (`azuresql`), PostgreSQL (`postgres`), MySQL/MariaDB (`mysql`), Oracle (`oracle`), SQLite (`sqlite`), Apache Hive / Spark SQL / Impala (`hive`/`hive2`/`impala`/`sparksql`), and Trino (`trino`). Automatically translates parameter placeholders (`$1`, `@p1`, `:1`, `?`) across dialects.
+  * **High-Speed Streaming Bulk Copy (`<sql_bulk>`):** Uses native TDS `mssql.CopyIn` streaming when targeting SQL Server (supporting `tablock`, `check_constraints`, `fire_triggers`, `keep_nulls`), constant-memory HDFS staging + `LOAD DATA INPATH` (`stage_store`) when targeting Hive/Impala, and multi-row parameterized `INSERT` statements with prepared statement reuse and a pre-allocated 1D batch arena for other engines while respecting dialect-specific parameter limits (`65,535` for PostgreSQL/MySQL, `32,767` for Oracle, `32,766` for SQLite, `2,100` fallback).
   * **Key-Value Engines (`<kv>`, `<kv_bulk>`):** Native support for `bbolt`, `badger`, `redis`/`valkey`, and `etcd` for rapid state lookups, caching, and SQL-to-KV bulk streaming.
+  * **Pure-Go Hadoop & Cluster Compute (`<hdfs>`, `<hadoop_job>`, `<livy>`, `<yarn_job>`):** Native HDFS RPC (NameNode HA + Kerberos SASL) and WebHDFS / Apache Knox (HTTP/HTTPS + SPNEGO) file operations, plus Apache Livy Spark batch and YARN ResourceManager REST submission, polling, and automatic cancellation cleanup.
 * **Control Flow & Task Primitives ([`executor.go`](https://github.com/etl-madness/flow/blob/main/executor.go)):**
-  * **Control Flow:** `<preflight>`, `<flow>`, `<parallel>` (semaphore-throttled via `max_threads`, cloned worker registries, dirty-variable tracking, and `WORKER_<id>_<var>` collision namespacing), `<if>`/`<then>`/`<else>`, `<foreach>` (SQL-driven row iteration), `<while>` (bounded condition loops), `<group>` (optional database transaction wrapping with automatic commit/rollback), and `<assert>` (with `<on_failure>` fallback nodes).
+  * **Control Flow:** `<preflight>`, `<flow>`, `<parallel>` (semaphore-throttled via `max_threads`, cloned worker registries, dirty-variable tracking, and `WORKER_<id>_<var>` collision namespacing), `<lock>` (distributed mutual exclusion backed by Redis, etcd, PostgreSQL, SQL Server, MySQL, SQLite, or Oracle), `<if>`/`<then>`/`<else>`, `<foreach>` (SQL-driven row iteration), `<while>` (bounded condition loops), `<group>` (optional database transaction wrapping with nested savepoints or `session="true"` connection pinning), and `<assert>` (with `<on_failure>` fallback nodes).
+  * **Node-Level Retries (`RetryPolicy`):** Built-in `retries`, `retry_delay`, `retry_backoff` (`exponential`, `linear`, `fixed`), `retry_max_delay`, and `retry_on` across SQL, KV, HTTP, script, HDFS, and Hadoop job steps.
   * **Polyglot `<script>` Execution:**
-    * **Embedded Go (`language="go"`):** Powered by [Yaegi](https://github.com/traefik/yaegi) with injected `host/vars` and `host/db` bridges.
+    * **Embedded Go (`language="go"`):** Powered by [Yaegi](https://github.com/traefik/yaegi) with injected `host/vars` and `host/db` bridges and optional `WorkDir` sandbox confinement.
     * **Embedded Lua (`language="lua"`):** Powered by [Gopher-Lua](https://github.com/yuin/gopher-lua) with a global `vars` table (`vars.Get`, `vars.Set`, etc.) and stdout capture.
     * **C# Scripts (`language="csx"` / `dotnet-script`):** Inline or file-sourced C# execution with NuGet package support.
     * **OS Shells:** `shell`, `cmd`, `powershell`/`pwsh`, `bash`, `git-bash`, `zsh`, `ksh`, `csh`, `tcsh`, `dash`, `fish`, `sh`.
   * **Data & File Nodes:** `<http_client>` (full TLS, proxy, redirect, cookie jar, and header/status capture), `<file_read>`, `<file_save>`, `<excel_read>`, `<excel_write>` (via `excelize`), `<template>` (`text/template`), `<template_html>` (`html/template`), `<json_path>` (`ajson`), `<yaml_path>` (`yaml.v3`), and `<xml_xpath>` (`xmlquery`).
-* **Observability & Event Sinks ([`observability.go`](https://github.com/etl-madness/flow/blob/main/observability.go)):** Emits structured [`ExecutionEvent`](https://github.com/etl-madness/flow/blob/main/observability.go) and [`RunResult`](https://github.com/etl-madness/flow/blob/main/observability.go) telemetry (tracking sequence numbers, durations, `rows_read`, `rows_written`, `rows_affected`, and `node_output`) to pluggable `EventSink` implementations.
+* **Observability & Event Sinks ([`observability.go`](https://github.com/etl-madness/flow/blob/main/observability.go)):** Emits structured [`ExecutionEvent`](https://github.com/etl-madness/flow/blob/main/observability.go) (including live `node.progress` throughput heartbeats) and [`RunResult`](https://github.com/etl-madness/flow/blob/main/observability.go) telemetry to pluggable `EventSink` implementations, including `DatabaseSink`, `JSONLineSink`, zero-dependency `PrometheusSink` ([`guides/prometheus.md`](guides/prometheus.md)), and `OTelTraceSink`.
 
 ---
 
@@ -189,7 +191,7 @@ flowchart TB
 
 ---
 
-### 2.3 `go-flowAPI` (`v1.3.2`) — Unified REST, Execution, Security & Audit API
+### 2.3 `go-flowAPI` (`v1.5.0`) — Unified REST, Execution, Security & Audit API
 **Location:** [`go-flowAPI/`](https://github.com/etl-madness/go-flowAPI) | **Module:** `github.com/etl-madness/go-flowAPI`
 
 `go-flowAPI` exposes the full capabilities of `flow` and `go-flow` as a centralized, multi-tenant HTTP service and acts as the sole backend for `flowUI`.
@@ -223,7 +225,7 @@ flowchart TB
 
 ---
 
-### 2.4 `FlowUI` (`v1.3.1`) — Enterprise Blazor Visual Studio
+### 2.4 `FlowUI` (`v1.5.0`) — Enterprise Blazor Visual Studio
 **Location:** [`flowUI/`](https://github.com/etl-madness/flowUI) | **Solution:** [`FlowUI.sln`](https://github.com/etl-madness/flowUI/blob/main/FlowUI.sln) (.NET 10 / Blazor Interactive Server)
 
 `flowUI` is a modern, stateless web IDE ("Flow Builder Studio") built with ASP.NET Core 10 Razor Components and Radzen Blazor.
@@ -248,22 +250,24 @@ flowchart TB
 
 ## 3. Shared Database Schema & Storage Model
 
-Across `flow.exe`, `go-flowAPI`, and `flowUI`, a defined **12-table schema** (defaulting to schema `dbo.` on SQL Server and PostgreSQL; full multi-dialect DDL in the [API Database Schema Reference](guides/API_DATABASE_SCHEMA.md)) powers artifact storage, granular security, and observability:
+Across `flow.exe`, `go-flowAPI`, and `flowUI`, a defined **14-table schema** (defaulting to schema `dbo.` on SQL Server and PostgreSQL; full multi-dialect DDL in the [API Database Schema Reference](guides/API_DATABASE_SCHEMA.md)) powers artifact & template storage, distributed locking, granular security, and observability:
 
 | Table Name | Used By | Purpose |
 | :--- | :--- | :--- |
 | `flow_pipeline_content` | `flow.exe`, `go-flowAPI`, `flowUI` | Stores named `<pipeline>` XML definitions (plaintext, `FLOWENC:v1:` encrypted, or `FLOWSIGNED:v1:` signed). |
 | `flow_options_content` | `flow.exe`, `go-flowAPI`, `flowUI` | Stores reusable `<cli_options>` execution profiles. |
 | `flow_config_content` | `flow.exe`, `go-flowAPI`, `flowUI` | Stores environment-specific `<Configuration>` override profiles (variables & database connections). |
-| `pipeline_runs` | `flow.exe`, `go-flow.exe`, `go-flowAPI`, `flowUI` | Run-level execution summary (`run_id`, `status`, `started_at`, `finished_at`, `duration_ms`, `task_count`, `user_name`, `hostname`, `error_class`, `error_message`). |
-| `pipeline_events` | `flow.exe`, `go-flow.exe`, `go-flowAPI`, `flowUI` | Granular step-level audit trail (`sequence_num`, `node_kind`, `node_id`, `status`, `rows_read`, `rows_written`, `rows_affected`, `node_output`). |
+| `flow_template_content` | `go-flowAPI`, `flowUI` | Stores reusable non-runnable `pipeline`, `options`, and `config` XML starter templates with authorship metadata. |
+| `pipeline_runs` | `flow.exe`, `go-flow.exe`, `go-flowAPI`, `flowUI` | Run-level execution summary (`run_id`, `status`, `started_at`, `finished_at`, `duration_ms`, `task_count`, `user_name`, `hostname`, `db_server`, `spid`, `error_class`, `error_message`). |
+| `pipeline_events` | `flow.exe`, `go-flow.exe`, `go-flowAPI`, `flowUI` | Granular step-level audit trail (`sequence_num`, `node_kind`, `node_id`, `status`, `rows_read`, `rows_written`, `rows_affected`, `db_server`, `spid`, `node_output`). |
 | `flow_api_events` | `go-flowAPI`, `flowUI` | HTTP API audit trail recording every REST operation, authenticated user, status code, duration, and JSON details. |
-| `flow_api_users` | `go-flowAPI`, `flowUI` | Users, Active Directory groups, password hashes (bcrypt/SHA-256), and global role permissions (`scoped`, `read-only`, `execution-only`, `write`, `upload`, `all`). |
+| `flow_api_users` | `go-flowAPI`, `flowUI` | Users, Active Directory groups, password hashes (bcrypt/SHA-256), and global role permissions (`scoped`, `read-only`, `execution-only`, `write`, `upload`, `template-viewer`, `template-admin`, `all`). |
 | `flow_api_groups` | `go-flowAPI`, `flowUI` | Named API user groups (`name`, `description`) for group-based pipeline ACL management. |
 | `flow_api_user_groups` | `go-flowAPI`, `flowUI` | Many-to-many membership mapping between `flow_api_users` and `flow_api_groups`. |
 | `flow_pipeline_groups` | `go-flowAPI`, `flowUI` | Logical pipeline groups supporting both explicit pipeline memberships and case-insensitive `name_pattern` globs (e.g., `fin_*`). |
 | `flow_pipeline_group_members` | `go-flowAPI`, `flowUI` | Explicit many-to-many mapping of stored pipelines into `flow_pipeline_groups`. |
 | `flow_pipeline_acl` | `go-flowAPI`, `flowUI` | Granular `allow` / `deny` ACL rules granting or denying `create`, `read`, `update`, `delete`, `execute`, or `all` to users/groups on pipelines, pipeline groups, or `*`. |
+| `flow_locks` | `flow.exe`, `go-flowAPI`, `flowUI` | Lease-backed distributed mutual-exclusion lock table used by `<lock>` when targeting `sqlite` or `oracle` databases. |
 
 ---
 

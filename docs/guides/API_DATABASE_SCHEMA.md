@@ -1,15 +1,15 @@
 ---
-title: go-flowAPI Database Schema Reference (v1.4.1)
-description: Complete 13-table DDL schema reference for go-flowAPI and FlowUI across SQL Server, PostgreSQL, MySQL/MariaDB, SQLite, and Oracle
+title: go-flowAPI Database Schema Reference (v1.5.0)
+description: Complete 14-table DDL schema reference for go-flowAPI and FlowUI across SQL Server, PostgreSQL, MySQL/MariaDB, SQLite, and Oracle
 ---
 
-# Database Schema Reference (`go-flowAPI v1.4.1`)
+# Database Schema Reference (`go-flowAPI v1.5.0`)
 
-`go-flowAPI` (`v1.4.1`) does **not** auto-migrate tables at startup. Provision the **13 required tables** (8 core artifact/template/telemetry/user tables + 5 granular group & pipeline ACL tables) in your target database using the DDL scripts below (or generate them via `go-flowAPI -print-ddl <dialect>`) before starting the API.
+`go-flowAPI` (`v1.5.0`) does **not** auto-migrate tables at startup. Provision the **14 required tables** (9 core artifact/template/lock/telemetry/user tables + 5 granular group & pipeline ACL tables) in your target database using the DDL scripts below (or generate them via `go-flowAPI -print-ddl <dialect>`) before starting the API.
 
 ## Adjustable Schema & Table Names (Build-Time & Runtime Overrides)
 
-All 12 database table names and the default schema are shared across **`flow`**, **`go-flow`** (CLI, `builder`, `db_importer`), and **`go-flowAPI`** via `flow.TableConfig` (`flow/tables.go`). **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires zero database changes.
+All 13 shared database table names and the default schema are shared across **`flow`**, **`go-flow`** (CLI, `builder`, `db_importer`), and **`go-flowAPI`** via `flow.TableConfig` (`flow/tables.go`). **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires zero database changes.
 
 ### Option 1: Runtime JSON or YAML Mapping File (`-tables-config` / `FLOW_TABLES_CONFIG`)
 Create a `tables.json` (or `tables.yaml`) file overriding only the schema and/or specific table names you want to customize:
@@ -63,6 +63,7 @@ go-flowAPI -tables-config tables.json -print-ddl sqlite    | sqlite3 flow_api.db
 | `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | Stores logical pipeline groups (`name`, `description`, optional `name_pattern` glob) |
 | `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | Many-to-many mapping of pipelines to pipeline groups (`group_name`, `pipeline_name`) |
 | `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | Granular user/group allow/deny ACL rules (`create`, `read`, `update`, `delete`, `execute`, `all`) per pipeline, pipeline group, or `*` |
+| `locks` | `DefaultTableLocks` | `"flow_locks"` | Distributed lease locks (`lock_key`, `owner_id`, `acquired_at`, `expires_at`) for `<lock>` pipeline blocks |
 
 ---
 
@@ -187,11 +188,11 @@ CREATE TABLE dbo.flow_api_users (
 -- 8. API User Groups Table
 IF OBJECT_ID('dbo.flow_api_groups', 'U') IS NULL
 CREATE TABLE dbo.flow_api_groups (
-    id          INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    name        NVARCHAR(128)     NOT NULL CONSTRAINT UQ_flow_api_groups_name UNIQUE,
-    description NVARCHAR(512)     NULL,
-    created_at  DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
-    updated_at  DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME()
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    name        NVARCHAR(128) NOT NULL UNIQUE,
+    description NVARCHAR(512) NULL,
+    created_at  DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at  DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
 -- 9. API User <-> Group Membership Table
@@ -199,19 +200,19 @@ IF OBJECT_ID('dbo.flow_api_user_groups', 'U') IS NULL
 CREATE TABLE dbo.flow_api_user_groups (
     group_name NVARCHAR(128) NOT NULL,
     username   NVARCHAR(255) NOT NULL,
-    created_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT PK_flow_api_user_groups PRIMARY KEY CLUSTERED (group_name, username)
+    added_at   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_flow_api_user_groups PRIMARY KEY (group_name, username)
 );
 
 -- 10. Pipeline Groups Table
 IF OBJECT_ID('dbo.flow_pipeline_groups', 'U') IS NULL
 CREATE TABLE dbo.flow_pipeline_groups (
-    id           INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    name         NVARCHAR(128)     NOT NULL CONSTRAINT UQ_flow_pipeline_groups_name UNIQUE,
-    description  NVARCHAR(512)     NULL,
-    name_pattern NVARCHAR(255)     NULL,
-    created_at   DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
-    updated_at   DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME()
+    id           INT IDENTITY(1,1) PRIMARY KEY,
+    name         NVARCHAR(128) NOT NULL UNIQUE,
+    description  NVARCHAR(512) NULL,
+    name_pattern NVARCHAR(255) NULL,
+    created_at   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
 -- 11. Pipeline <-> Pipeline Group Membership Table
@@ -219,30 +220,41 @@ IF OBJECT_ID('dbo.flow_pipeline_group_members', 'U') IS NULL
 CREATE TABLE dbo.flow_pipeline_group_members (
     group_name    NVARCHAR(128) NOT NULL,
     pipeline_name NVARCHAR(255) NOT NULL,
-    created_at    DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT PK_flow_pipeline_group_members PRIMARY KEY CLUSTERED (group_name, pipeline_name)
+    added_at      DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_flow_pipeline_group_members PRIMARY KEY (group_name, pipeline_name)
 );
 
 -- 12. Granular Pipeline & Pipeline-Group ACL Rules Table
 IF OBJECT_ID('dbo.flow_pipeline_acl', 'U') IS NULL
 CREATE TABLE dbo.flow_pipeline_acl (
-    id             INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    principal_type NVARCHAR(32)      NOT NULL, -- 'user' | 'group'
-    principal_name NVARCHAR(255)     NOT NULL,
-    target_type    NVARCHAR(32)      NOT NULL, -- 'pipeline' | 'pipeline_group' | '*'
-    target_name    NVARCHAR(255)     NOT NULL,
-    permissions    NVARCHAR(128)     NOT NULL, -- 'create,read,update,delete,execute' or 'all'
-    effect         NVARCHAR(16)      NOT NULL CONSTRAINT DF_flow_pipeline_acl_effect DEFAULT N'allow',
-    description    NVARCHAR(512)     NULL,
-    created_at     DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
-    updated_at     DATETIME2         NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT CK_flow_pipeline_acl_principal_type CHECK (principal_type IN (N'user', N'group')),
-    CONSTRAINT CK_flow_pipeline_acl_target_type    CHECK (target_type IN (N'pipeline', N'pipeline_group', N'*')),
-    CONSTRAINT CK_flow_pipeline_acl_effect         CHECK (effect IN (N'allow', N'deny')),
-    CONSTRAINT UQ_flow_pipeline_acl_rule           UNIQUE NONCLUSTERED (principal_type, principal_name, target_type, target_name, effect)
+    id             INT IDENTITY(1,1) PRIMARY KEY,
+    principal_type NVARCHAR(16)  NOT NULL, -- 'user' | 'group'
+    principal_name NVARCHAR(255) NOT NULL,
+    target_type    NVARCHAR(32)  NOT NULL, -- 'pipeline' | 'pipeline_group' | '*'
+    target_name    NVARCHAR(255) NOT NULL,
+    permissions    NVARCHAR(128) NOT NULL, -- 'create,read,update,delete,execute' or 'all'
+    effect         NVARCHAR(16)  NOT NULL DEFAULT 'allow', -- 'allow' | 'deny'
+    description    NVARCHAR(512) NULL,
+    created_at     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT UQ_flow_pipeline_acl_rule UNIQUE NONCLUSTERED (
+        principal_type, principal_name, target_type, target_name, effect
+    ),
+    CONSTRAINT CK_flow_pipeline_acl_principal_type CHECK (principal_type IN ('user', 'group')),
+    CONSTRAINT CK_flow_pipeline_acl_target_type    CHECK (target_type IN ('pipeline', 'pipeline_group', '*')),
+    CONSTRAINT CK_flow_pipeline_acl_effect         CHECK (effect IN ('allow', 'deny'))
 );
 
--- 13. Reusable Pipeline / Options / Config Templates Table (go-flowAPI v1.4.1+)
+-- 13. Distributed Pipeline Execution Locks Table (flow v1.4.8+)
+IF OBJECT_ID('dbo.flow_locks', 'U') IS NULL
+CREATE TABLE dbo.flow_locks (
+    lock_key    NVARCHAR(255) NOT NULL PRIMARY KEY,
+    owner_id    NVARCHAR(128) NOT NULL,
+    acquired_at DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    expires_at  DATETIME2     NOT NULL
+);
+
+-- 14. Reusable Pipeline / Options / Config Templates Table (go-flowAPI v1.4.1+)
 IF OBJECT_ID('dbo.flow_template_content', 'U') IS NULL
 CREATE TABLE dbo.flow_template_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -379,7 +391,7 @@ CREATE TABLE IF NOT EXISTS dbo.flow_api_groups (
 CREATE TABLE IF NOT EXISTS dbo.flow_api_user_groups (
     group_name VARCHAR(128) NOT NULL,
     username   VARCHAR(255) NOT NULL,
-    created_at TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    added_at   TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (group_name, username)
 );
 
@@ -395,13 +407,13 @@ CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_groups (
 CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_group_members (
     group_name    VARCHAR(128) NOT NULL,
     pipeline_name VARCHAR(255) NOT NULL,
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    added_at      TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (group_name, pipeline_name)
 );
 
 CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_acl (
     id             SERIAL       PRIMARY KEY,
-    principal_type VARCHAR(32)  NOT NULL CHECK (principal_type IN ('user', 'group')),
+    principal_type VARCHAR(16)  NOT NULL CHECK (principal_type IN ('user', 'group')),
     principal_name VARCHAR(255) NOT NULL,
     target_type    VARCHAR(32)  NOT NULL CHECK (target_type IN ('pipeline', 'pipeline_group', '*')),
     target_name    VARCHAR(255) NOT NULL,
@@ -411,6 +423,13 @@ CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_acl (
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (principal_type, principal_name, target_type, target_name, effect)
+);
+
+CREATE TABLE IF NOT EXISTS dbo.flow_locks (
+    lock_key    VARCHAR(255) PRIMARY KEY,
+    owner_id    VARCHAR(128) NOT NULL,
+    acquired_at TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at  TIMESTAMPTZ  NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS dbo.flow_template_content (
@@ -547,7 +566,7 @@ CREATE TABLE IF NOT EXISTS flow_api_groups (
 CREATE TABLE IF NOT EXISTS flow_api_user_groups (
     group_name VARCHAR(128) NOT NULL,
     username   VARCHAR(255) NOT NULL,
-    created_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    added_at   DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (group_name, username)
 );
 
@@ -563,13 +582,13 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_groups (
 CREATE TABLE IF NOT EXISTS flow_pipeline_group_members (
     group_name    VARCHAR(128) NOT NULL,
     pipeline_name VARCHAR(255) NOT NULL,
-    created_at    DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    added_at      DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (group_name, pipeline_name)
 );
 
 CREATE TABLE IF NOT EXISTS flow_pipeline_acl (
     id             INT AUTO_INCREMENT PRIMARY KEY,
-    principal_type VARCHAR(32)  NOT NULL,
+    principal_type VARCHAR(16)  NOT NULL,
     principal_name VARCHAR(255) NOT NULL,
     target_type    VARCHAR(32)  NOT NULL,
     target_name    VARCHAR(255) NOT NULL,
@@ -579,6 +598,13 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_acl (
     created_at     DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at     DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     UNIQUE KEY UQ_flow_pipeline_acl_rule (principal_type, principal_name, target_type, target_name, effect)
+);
+
+CREATE TABLE IF NOT EXISTS flow_locks (
+    lock_key    VARCHAR(255) PRIMARY KEY,
+    owner_id    VARCHAR(128) NOT NULL,
+    acquired_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    expires_at  DATETIME(6)  NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS flow_template_content (
@@ -715,7 +741,7 @@ CREATE TABLE IF NOT EXISTS flow_api_groups (
 CREATE TABLE IF NOT EXISTS flow_api_user_groups (
     group_name TEXT NOT NULL COLLATE NOCASE,
     username   TEXT NOT NULL COLLATE NOCASE,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    added_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (group_name, username)
 );
 
@@ -731,7 +757,7 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_groups (
 CREATE TABLE IF NOT EXISTS flow_pipeline_group_members (
     group_name    TEXT NOT NULL COLLATE NOCASE,
     pipeline_name TEXT NOT NULL COLLATE NOCASE,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    added_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (group_name, pipeline_name)
 );
 
@@ -747,6 +773,13 @@ CREATE TABLE IF NOT EXISTS flow_pipeline_acl (
     created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (principal_type, principal_name, target_type, target_name, effect)
+);
+
+CREATE TABLE IF NOT EXISTS flow_locks (
+    lock_key    TEXT PRIMARY KEY,
+    owner_id    TEXT NOT NULL,
+    acquired_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at  DATETIME NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS flow_template_content (
@@ -881,7 +914,7 @@ CREATE TABLE flow_api_groups (
 CREATE TABLE flow_api_user_groups (
     group_name VARCHAR2(128) NOT NULL,
     username   VARCHAR2(255) NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    added_at   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT PK_flow_api_user_groups PRIMARY KEY (group_name, username)
 );
 
@@ -897,13 +930,13 @@ CREATE TABLE flow_pipeline_groups (
 CREATE TABLE flow_pipeline_group_members (
     group_name    VARCHAR2(128) NOT NULL,
     pipeline_name VARCHAR2(255) NOT NULL,
-    created_at    TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    added_at      TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT PK_flow_pipeline_group_members PRIMARY KEY (group_name, pipeline_name)
 );
 
 CREATE TABLE flow_pipeline_acl (
     id             NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    principal_type VARCHAR2(32)  NOT NULL CHECK (principal_type IN ('user', 'group')),
+    principal_type VARCHAR2(16)  NOT NULL CHECK (principal_type IN ('user', 'group')),
     principal_name VARCHAR2(255) NOT NULL,
     target_type    VARCHAR2(32)  NOT NULL CHECK (target_type IN ('pipeline', 'pipeline_group', '*')),
     target_name    VARCHAR2(255) NOT NULL,
@@ -913,6 +946,13 @@ CREATE TABLE flow_pipeline_acl (
     created_at     TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
     updated_at     TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT UQ_flow_pipeline_acl_rule UNIQUE (principal_type, principal_name, target_type, target_name, effect)
+);
+
+CREATE TABLE flow_locks (
+    lock_key    VARCHAR2(255) PRIMARY KEY,
+    owner_id    VARCHAR2(128) NOT NULL,
+    acquired_at TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    expires_at  TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 CREATE TABLE flow_template_content (
@@ -943,15 +983,15 @@ CREATE INDEX IX_FLOW_TEMPLATE_OWNER ON flow_template_content (CreatedBy, Type);
 
 | Permission Value | Allowed Operations |
 | :--- | :--- |
-| `scoped` *(Recommended default)* | Zero global permissions — strictly governed by granular `allow` / `deny` rules in `flow_pipeline_acl` (user-level or group-level across individual pipelines, pipeline groups, or `*`) |
-| `execution-only` | Non-pipeline read/crypto/logs (`options`, `configs`, `/runs`, `/events`, `/audit`, `/crypto/*`), plus pipeline `read` & `execute` when granted via `flow_pipeline_acl` (or globally only if `-strict-acl=false`) |
-| `read-only` | Non-pipeline read/crypto/logs, plus pipeline `read` when granted via `flow_pipeline_acl` (or globally only if `-strict-acl=false`) |
-| `write` or `upload` | `options` & `configs` CRUD/upload, create/edit/delete own templates (`/api/v1/templates`), plus pipeline `create`/`read`/`update`/`delete` when granted via `flow_pipeline_acl` (or globally only if `-strict-acl=false`) |
+| `scoped` | Zero global permissions — strictly governed by granular `allow` / `deny` rules in `flow_pipeline_acl` (user-level or group-level across individual pipelines, pipeline groups, or `*`) |
+| `execution-only` | `POST /api/v1/execute`, `POST /api/v1/execute/stream`, `POST /api/v1/validate`, plus all `read-only` operations (subject to explicit ACL `deny` rules or `-strict-acl`) |
+| `read-only` | `GET /api/v1/artifacts/...`, `GET /api/v1/logs/runs`, `GET /api/v1/logs/events`, `GET /api/v1/logs/api-events` |
+| `write` or `upload` | `POST /api/v1/artifacts/{type}/upload`, `POST/PUT/DELETE/GET /api/v1/artifacts/{type}...`, plus create/edit/delete own templates (`/api/v1/templates`) |
 | `template-viewer` | View and instantiate templates authored by **any** user (combinable with other roles, e.g. `write,template-viewer` or `read-only,template-viewer`) |
 | `template-admin` | View, create, edit, delete, and instantiate templates authored by **any** user (combinable with other roles, e.g. `write,template-admin`) |
-| `all` | Full administrator access to all endpoints (Read, Write/Upload, Execute, all Templates, `/api/v1/db/test`, `/api/v1/users`, `/api/v1/groups`, `/api/v1/pipeline-groups`, `/api/v1/acls`, `/api/v1/permissions/effective`) |
+| `all` | Full access to all endpoints (Read, Write/Upload, Execute, all Templates, `/api/v1/databases/test`, `/api/v1/users`, `/api/v1/groups`, `/api/v1/pipeline-groups`, `/api/v1/acls`) |
 
-> **Default Strict Pipeline ACLs (`-strict-acl=true` / `FLOW_API_STRICT_ACL=true` by default):** By default in `v1.3.1`, all non-admin (`non-"all"`) accounts have **no access to pipelines** unless granted via explicit `allow` rules in `flow_pipeline_acl` (with explicit `deny` overriding `allow`). Set `-strict-acl=false` (`FLOW_API_STRICT_ACL=false`) only if you want legacy global-role fallback on pipelines without ACLs.
+> You can also combine permissions with a comma, e.g. `read-only,execution-only`. Pass `-strict-acl` (or `FLOW_API_STRICT_ACL=true`) at startup to disable legacy global pipeline permissions for all non-`all` roles so every pipeline operation requires an explicit `allow` entry in `flow_pipeline_acl`.
 
 ### Example Seed SQL
 
@@ -960,7 +1000,19 @@ CREATE INDEX IX_FLOW_TEMPLATE_OWNER ON flow_template_content (CreatedBy, Type);
 INSERT INTO dbo.flow_api_users (username, password_hash, permission, is_active, description)
 VALUES ('admin', 'admin-secret-pass', 'all', 1, 'Full administrator account');
 
--- 2. Scoped Finance operator ('scoped' — governed strictly by ACLs)
+-- 2. Execution-only service account ('execution-only')
+INSERT INTO dbo.flow_api_users (username, password_hash, permission, is_active, description)
+VALUES ('runner_svc', 'runner-secret-pass', 'execution-only', 1, 'Pipeline execution service account');
+
+-- 3. Read-only auditor/viewer account ('read-only')
+INSERT INTO dbo.flow_api_users (username, password_hash, permission, is_active, description)
+VALUES ('auditor', 'auditor-secret-pass', 'read-only', 1, 'Read-only artifact and telemetry viewer');
+
+-- 4. Publisher / uploader account ('upload' or 'write')
+INSERT INTO dbo.flow_api_users (username, password_hash, permission, is_active, description)
+VALUES ('publisher', 'publisher-secret-pass', 'upload', 1, 'CI/CD artifact uploader account');
+
+-- 5. Granular ACL-scoped user & group example ('scoped')
 INSERT INTO dbo.flow_api_users (username, password_hash, permission, is_active, description)
 VALUES ('alice', 'alice-secret-pass', 'scoped', 1, 'Finance ETL operator');
 
@@ -974,14 +1026,5 @@ INSERT INTO dbo.flow_pipeline_groups (name, description, name_pattern)
 VALUES ('finance_pipelines', 'All Finance ETL pipelines', 'fin_*');
 
 INSERT INTO dbo.flow_pipeline_acl (principal_type, principal_name, target_type, target_name, permissions, effect, description)
-VALUES ('group', 'finance_ops', 'pipeline_group', 'finance_pipelines', 'create,read,update,execute', 'allow', 'Allow finance_ops to manage & execute fin_* pipelines');
+VALUES ('group', 'finance_ops', 'pipeline_group', 'finance_pipelines', 'read,execute', 'allow', 'Allow finance_ops to read & execute fin_* pipelines');
 ```
-
----
-
-## Related Documentation
-
-- [**Flow Ecosystem Documentation Hub**](../index.md)
-- [**Complete API Endpoints, RBAC & Granular ACL Reference**](API_ENDPOINTS_REFERENCE.md)
-- [**API Docker & Container Deployment Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
-- [**Run FlowUI and go-flowAPI from Docker Hub**](DOCKERHUB-COMPOSE.md)

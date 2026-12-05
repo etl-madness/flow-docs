@@ -20,7 +20,7 @@
             Loop continues while JobStatus == "RUNNING".
             Limits execution to a maximum of 20 passes to prevent infinite deadlocks.
         -->
-        <while id="poll_async_job" var="JobStatus" equals="RUNNING" max_iterations="20"
+        <while id="poll_async_job" input_variable="JobStatus" equals="RUNNING" max_iterations="20"
             description="Poll the PostgreSQL job status until it is no longer RUNNING or until max iterations are reached">
 
             <!-- Step 1: Pause execution via embedded Go script -->
@@ -33,7 +33,7 @@
             </script>
 
             <!-- Step 2: Query DB and update output_var (JobStatus) -->
-            <sql id="check_job_status" db="postgres_db" output_var="JobStatus"
+            <sql id="check_job_status" db="postgres_db" output_variable="JobStatus"
                 description="Query PostgreSQL database to fetch the current status of the target job">
                 SELECT status 
                 FROM async_tasks 
@@ -58,7 +58,7 @@
         </while>
 
         <!-- Post-loop evaluation using <if> block -->
-        <if var="JobStatus" equals="COMPLETED"
+        <if input_variable="JobStatus" equals="COMPLETED"
             description="Check if the PostgreSQL job has completed successfully">
             <then>
                 <script id="on_success" language="go"

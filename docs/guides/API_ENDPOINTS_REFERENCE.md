@@ -3,9 +3,9 @@ title: go-flowAPI Complete Endpoints & RBAC Reference
 description: Comprehensive overview of all go-flowAPI REST and Server-Sent Events (SSE) endpoints, RBAC & granular pipeline ACL permissions, request/response schemas, and telemetry behavior
 ---
 
-# `go-flowAPI` — Complete API Endpoints, RBAC & Granular ACL Reference (`v1.3.2`)
+# `go-flowAPI` — Complete API Endpoints, RBAC & Granular ACL Reference (`v1.5.0`)
 
-> **Version:** `1.3.2` | **Unified REST & Server-Sent Events (SSE) API Reference**  
+> **Version:** `1.5.0` | **Unified REST & Server-Sent Events (SSE) API Reference**  
 > **OpenAPI 3.0.3 Spec:** `/api/v1/openapi.json` | **Interactive Swagger UI:** `/swagger/` (or `/docs`)  
 > **Authentication & Authorization:** Database-Backed HTTP BasicAuth, Windows/AD Group Resolution (`dbo.flow_api_users`), API User Groups (`dbo.flow_api_groups`), Pipeline Groups (`dbo.flow_pipeline_groups`), and Default-Strict Granular Pipeline ACLs (`dbo.flow_pipeline_acl`, `-strict-acl=true` by default)
 

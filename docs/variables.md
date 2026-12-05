@@ -33,13 +33,13 @@ In the Flow XML Schema (`pipeline.xsd`), `<variables>` is **Stage 1** of the fou
 
     <!-- STAGE 3: <preflight> — Validates variable constraints and database reachability -->
     <preflight>
-        <assert id="check_region" var="RegionCode" equals="" operator="!=" message="RegionCode must not be empty" />
+        <assert id="check_region" input_variable="RegionCode" equals="" operator="!=" message="RegionCode must not be empty" />
         <sql id="ping_sales_db" db="sales_pg">SELECT 1;</sql>
     </preflight>
 
     <!-- STAGE 4: <flow> — Reads and mutates variables across SQL, scripts, templates, and assertions -->
     <flow>
-        <sql id="count_regional_orders" db="sales_pg" output_var="ExportCount" format="text">
+        <sql id="count_regional_orders" db="sales_pg" output_variable="ExportCount">
             SELECT COUNT(*)
             FROM orders
             WHERE region = '{{RegionCode}}' AND total_amount >= {{MinOrderAmount}};
@@ -66,7 +66,7 @@ flowchart TD
     end
 
     subgraph Stage3["3. Execution (&lt;preflight&gt; or &lt;flow&gt;)"]
-        SEQ["Sequential Nodes<br/>• Shared Registry reads &amp; writes<br/>• Updates LAST_OUTPUT &amp; output_var"]
+        SEQ["Sequential Nodes<br/>• Shared Registry reads &amp; writes<br/>• Updates LAST_OUTPUT &amp; output_variable"]
         PAR["&lt;parallel&gt; Worker Goroutines<br/>• Cloned per-worker variable snapshot + _THREAD_ID<br/>• Dirty-variable merge &amp; WORKER_&lt;id&gt;_&lt;key&gt; conflict safety"]
     end
 
@@ -76,7 +76,7 @@ flowchart TD
 Because `<variables>` is evaluated before `<databases>`, `<preflight>`, and `<flow>`:
 1. **Dynamic Connection Strings**: Every `<database connection_string="...">` inside [`<databases>`](databases.md) can embed `{{VarName}}` placeholders declared in `<variables>` (or injected via `-config` / `-vars`).
 2. **Fail-Fast Type Validation**: `registry.InitVariables` validates and converts every `<variable>` according to its declared `type` (`int`, `float`, `bool`, `date`, `datetime`, `string`) before any database connection or execution step is attempted.
-3. **Single Source of Truth for Defaults**: Pipeline authors declare sensible default variables and accumulator placeholders (`output_var` targets) in `<variables>` at the top of the file, making the pipeline self-documenting.
+3. **Single Source of Truth for Defaults**: Pipeline authors declare sensible default variables and accumulator placeholders (`output_variable` targets) in `<variables>` at the top of the file, making the pipeline self-documenting.
 
 ---
 
@@ -101,7 +101,7 @@ When Flow runs a pipeline, variables can be supplied or mutated at four levels (
 | **1 (Lowest)** | **Base `<variables>`** (`-file pipeline.xml`) | Startup (Step 1) | Sets baseline default values and types for all declared variables. |
 | **2** | **Overlay `<variables>`** (`-config config.xml`) | Startup (Step 2) | Appends new variables and overwrites any base `<variable>` with the same `name`. |
 | **3** | **CLI `-vars` Flag** (`-vars "K1=V1,K2=V2"`) | Startup (Step 3) | Highest startup precedence; overrides both `-file` and `-config` values and supports recursive `{{Var}}` expansion up to 3 levels deep. |
-| **4 (Highest)** | **Runtime Node Mutations** (`<preflight>` / `<flow>`) | During Execution | Nodes dynamically create or update variables via `output_var`, `status_var`, `fail_var`, `vars.Set(...)` (Go/Lua), or `<foreach>` column bindings. |
+| **4 (Highest)** | **Runtime Node Mutations** (`<preflight>` / `<flow>`) | During Execution | Nodes dynamically create or update variables via `output_variable`, `status_code_var`, `job_id_var`, `vars.Set(...)` (Go/Lua), or `<foreach>` column bindings. |
 
 ---
 
@@ -156,7 +156,7 @@ Inside [Embedded Go (`Yaegi`) scripts](golang.md), import `"host/vars"` to read 
 * **Typed Setters**: `vars.Set(name, val)`, `vars.SetString(name, val)`, `vars.SetInt(name, val)`, `vars.SetBool(name, val)`, `vars.SetFloat(name, val)`, `vars.SetTime(name, val)`
 
 ```xml
-<script id="GoVarBridge" language="go" output_var="StepSummary">
+<script id="GoVarBridge" language="go" output_variable="StepSummary">
     <![CDATA[
     package main
 
@@ -173,7 +173,7 @@ Inside [Embedded Go (`Yaegi`) scripts](golang.md), import `"host/vars"` to read 
         vars.SetInt("NextThreshold", threshold*2)
         vars.SetBool("ValidationPassed", true)
 
-        // Anything printed to stdout is also captured into LAST_OUTPUT and output_var ("StepSummary")
+        // Anything printed to stdout is also captured into LAST_OUTPUT and output_variable ("StepSummary")
         fmt.Printf("Processed %s with threshold %d", table, threshold)
     }
     ]]>
@@ -194,15 +194,17 @@ Inside [Embedded Lua scripts](lua.md), the global `vars` table provides direct b
 ```
 
 ### 4.4 C# (`csx`), PowerShell (`pwsh` / `powershell`), and Bash (`bash` / `sh`)
-For external process runtimes, Flow automatically injects all current `Registry` variables into the child process environment (`cmd.Env`) and captures `stdout` into `output_var`:
+For external process runtimes, Flow automatically injects all current `Registry` variables into the child process environment (`cmd.Env`) and captures `stdout` into `output_variable`:
 
-* **[C# (`csx`)](csx.md)**: Read via `Environment.GetEnvironmentVariable("TargetTable")` and write to `output_var` via `Console.Write(...)`.
-* **[PowerShell (`pwsh` / `powershell`)](powershell.md)**: Read via `$env:TargetTable` and write to `output_var` via `Write-Output` / `ConvertTo-Json -Compress`.
-* **[Bash & POSIX Shells (`bash` / `git-bash` / `sh`)](bash.md)**: Read via `"${TargetTable}"` and write to `output_var` via `printf` / `echo`.
+* **[C# (`csx`)](csx.md)**: Read via `Environment.GetEnvironmentVariable("TargetTable")` and write to `output_variable` via `Console.Write(...)`.
+* **[PowerShell (`pwsh` / `powershell`)](powershell.md)**: Read via `$env:TargetTable` and write to `output_variable` via `Write-Output` / `ConvertTo-Json -Compress`.
+* **[Bash & POSIX Shells (`bash` / `git-bash` / `sh`)](bash.md)**: Read via `"${TargetTable}"` and write to `output_variable` via `printf` / `echo`.
 
-### 4.5 SQL Queries & Structured Extractors (`output_var`)
-* **[`<sql output_var="...">`](sql.md)**: Captures a scalar value (for single-row, single-column queries) or formatted result set (`text`, `csv`, `json`, `markdown`) into the named variable.
-* **[`<json_path>`](json_path.md), [`<xml_xpath>`](xml_path.md), [`<yaml_path>`](yaml_path.md)**: Extract nested properties from JSON, XML, or YAML payloads directly into pipeline variables.
+### 4.5 SQL Queries, Hadoop & Structured Extractors (`output_variable`)
+* **[`<sql output_variable="...">`](sql.md)**: Captures a scalar value (for single-row, single-column queries) or formatted result set (`text`, `csv`, `json`, `markdown`) into the named variable.
+* **[`<json_path>`](json_path.md), [`<xml_xpath>`](xml_path.md), [`<yaml_path>`](yaml_path.md)**: Extract nested properties from JSON, XML, or YAML payloads (`input_variable` or `file`) directly into `output_variable`.
+* **[`<hdfs output_variable="...">`](hadoop.md)**: Captures JSON directory listings (`list`), file metadata (`stat`), or byte counts (`put`/`get`).
+* **[`<hadoop_job>` / `<livy>` / `<yarn_job>`](hadoop_job.md)**: Captures the remote Livy batch ID or YARN `application-id` in `job_id_var` and final status JSON in `output_variable`.
 
 ---
 
@@ -233,7 +235,7 @@ When iterating over records using a [`<foreach>`](foreach.md) block, the loop dr
 ## 6. Advanced Inter-Step Variable Patterns
 
 ### Example A: Passing Structured JSON Between Steps
-For multi-field objects, declare a JSON holder variable in `<variables>`, emit JSON into `output_var`, and consume it in downstream steps via Go structs or [`<json_path>`](json_path.md):
+For multi-field objects, declare a JSON holder variable in `<variables>`, emit JSON into `output_variable`, and consume it in downstream steps via Go structs or [`<json_path>`](json_path.md):
 
 ```xml
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -244,7 +246,7 @@ For multi-field objects, declare a JSON holder variable in `<variables>`, emit J
 
     <flow>
         <!-- Step 1: Produce JSON payload into ServiceJSON -->
-        <script id="FetchServiceConfig" language="go" output_var="ServiceJSON">
+        <script id="FetchServiceConfig" language="go" output_variable="ServiceJSON">
             <![CDATA[
             package main
             import (
@@ -309,7 +311,7 @@ Variables stored in `<variables>` flow seamlessly between external process scrip
 
     <flow>
         <!-- Step 1: Read Threshold variable in C#, run calculations, and store output -->
-        <script id="CsharpStep" language="csx" output_var="CS_Result">
+        <script id="CsharpStep" language="csx" output_variable="CS_Result">
             <![CDATA[
             using System;
             string rawThreshold = Environment.GetEnvironmentVariable("Threshold");

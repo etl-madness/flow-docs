@@ -46,7 +46,10 @@ The run status is one of:
 
 Each `RunResult` and `ExecutionEvent` also includes process-level runtime identity metadata (`UserName` and FQDN `Hostname`), which Flow resolves once per OS process via `sync.Once` (with a 250ms DNS lookup timeout in `fqdnHostname()`) so repeated runs do not block on network or OS user lookups.
 
-Each `NodeResult` currently has exactly one `AttemptResult`. The attempts collection is present so retry support can add future attempts without changing the result format.
+Each `NodeResult` records one or more `AttemptResult` entries in `NodeResult.Attempts` (recording initial execution plus any automatic retries configured via `retries` / `retry_backoff`). During bulk transfers (`<sql_bulk>`, `<kv_bulk>`), Flow also emits live `node.progress` (`flow.EventNodeProgress`) heartbeats carrying `RowsRead`, `RowsWritten`, `RowsPerSec`, and `ElapsedMs`.
+
+> [!TIP]
+> For built-in Prometheus `/metrics` exposition (`flow.NewPrometheusSink()`) and OpenTelemetry distributed tracing (`flow.NewOTelTraceSink(tracer)`), see the [Prometheus & OpenTelemetry Metrics Guide](prometheus.md).
 
 ## Configure `SetEventSink`
 
