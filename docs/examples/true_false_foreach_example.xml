@@ -28,7 +28,7 @@
 
     <flow>
         <!-- 1. Script checks DB_NAME() and saves 'true' or 'false' into 'IsMasterDB' -->
-        <sql id="CheckIfMaster" db="primary_db" output_var="IsMasterDB"
+        <sql id="CheckIfMaster" db="primary_db" output_variable="IsMasterDB"
             description="Check if the currently connected database is the master database">
             <![CDATA[
             SELECT CASE WHEN DB_NAME() = 'master' THEN 'true' ELSE 'false' END AS is_master;
@@ -36,7 +36,7 @@
         </sql>
 
         <!-- 2. Conditional check using the dynamically populated 'IsMasterDB' variable -->
-        <if var="IsMasterDB" equals="true"
+        <if input_variable="IsMasterDB" equals="true"
             description="Check if the current database is the master database">
             <then>
                 <sql id="LogMasterNotice" db="primary_db"
@@ -46,7 +46,7 @@
                     ]]>
                 </sql>
 
-                <foreach id="RegionLoop" language="sql" db="primary_db" var="GetActiveRegionsQuery"
+                <foreach id="RegionLoop" language="sql" db="primary_db" input_variable="GetActiveRegionsQuery"
                     description="Iterate over each active region returned by GetActiveRegionsQuery">
                     <group id="ProcessRegionGroup"
                         description="Group of tasks processing each active region in the iteration">

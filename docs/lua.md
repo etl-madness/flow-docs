@@ -7,7 +7,7 @@ Flow includes a built-in, zero-dependency **Lua 5.1 Virtual Machine** powered by
 Key capabilities of Flow's embedded Lua runtime include:
 - **Zero External Dependencies**: Runs identically in minimal container images (`scratch` / `alpine`), air-gapped servers, and developer workstations.
 - **Direct Pipeline Registry Bridge (`vars`)**: Read and write strongly-typed values, sequential arrays (`[]any`), and key-value maps (`map[string]any`) directly to and from the Flow variable registry via the global `vars` table.
-- **Flexible Code Sourcing**: Execute inline `<![CDATA[ ... ]]>` code blocks, external `.lua` files (`file_path`, `file`, or `path` with automatic UTF-8 / UTF-16 BOM decoding), or dynamic code stored in a pipeline variable (`var` / `variable`).
+- **Flexible Code Sourcing**: Execute inline `<![CDATA[ ... ]]>` code blocks, external `.lua` files (`file_path`, `file`, or `path` with automatic UTF-8 / UTF-16 BOM decoding), or dynamic code stored in a pipeline variable (`input_variable`).
 - **Pre-Execution Template Interpolation**: `{{VariableName}}` placeholders in the script source or `file_path` are expanded before the VM compiles the Lua chunk.
 - **Context-Aware Timeouts & Cancellation**: The Lua VM (`*lua.LState`) is bound directly to the step's `context.Context` (`L.SetContext(ctx)`), ensuring immediate termination when `timeout="5s"` expires or the pipeline is cancelled.
 - **Thread-Safe Parallel Isolation**: Each `<script language="lua">` invocation creates a fresh, isolated `*lua.LState` VM instance while synchronizing variable reads and writes through Flow's thread-safe `Registry`.
@@ -33,18 +33,18 @@ flowchart LR
 
     LoadSource --> InitVM
     DoString <-->|"vars.Get / vars.Set<br/>Type Marshaling"| Registry
-    DoString -->|"print() stdout"| OutputCapture["Store in LAST_OUTPUT<br/>& output_var"]
+    DoString -->|"print() stdout"| OutputCapture["Store in LAST_OUTPUT<br/>& output_variable"]
     OutputCapture --> Registry
 ```
 
 1. **Source Resolution**: Flow resolves the Lua script code in the following order:
    - If `file_path`, `file`, or `path` is set, Flow interpolates any `{{VarName}}` expressions in the path and loads the external `.lua` file from disk (automatically handling UTF-8, UTF-16LE, and UTF-16BE encodings).
    - Otherwise, if the `<script>` element contains an inline XML body (or `<![CDATA[ ... ]]>`), Flow uses the inline content.
-   - Otherwise, if `var` or `variable` is set, Flow retrieves the Lua source code from that pipeline variable.
+   - Otherwise, if `input_variable` is set, Flow retrieves the Lua source code from that pipeline variable.
 2. **Template Interpolation**: Flow replaces any `{{VarName}}` placeholders in the resolved Lua source text with their current values from the registry.
 3. **VM Initialization**: A dedicated `*lua.LState` is created and bound to the step's `context.Context` (respecting `timeout` and pipeline cancellation).
 4. **Host Bridge Injection**: Flow registers the global `vars` table and overrides global `print(...)` to write to an in-memory output buffer.
-5. **Execution & Output Capture**: `L.DoString(code)` executes the script. Any `print(...)` output (trimmed of trailing `\r\n`) is written to `LAST_OUTPUT` and the variable specified by `output_var` (or `output`).
+5. **Execution & Output Capture**: `L.DoString(code)` executes the script. Any `print(...)` output (trimmed of trailing `\r\n`) is written to `LAST_OUTPUT` and the variable specified by `output_variable`.
 
 ---
 
@@ -55,8 +55,8 @@ flowchart LR
 | `language` / `type` | **Yes** | — | Must be set to `"lua"` (case-insensitive). |
 | `id` | No | — | Unique identifier for logging, auditing, and telemetry. |
 | `file_path` | No | — | Path to an external `.lua` script file. Supports `{{VarName}}` interpolation. Aliases: `file`, `path`. |
-| `var` | No | — | Name of a pipeline variable containing the Lua source code to execute when no inline body or `file_path` is provided. Alias: `variable`. |
-| `output_var` | No | — | Pipeline variable name to store the captured `print(...)` output. Alias: `output`. Always also populates `LAST_OUTPUT`. |
+| `input_variable` | No | — | Name of a pipeline variable containing the Lua source code to execute when no inline body or `file_path` is provided. |
+| `output_variable` | No | — | Pipeline variable name to store the captured `print(...)` output. Always also populates `LAST_OUTPUT`. |
 | `timeout` | No | No limit | Maximum execution time (e.g., `"5s"`, `"1m"`, `"500ms"`). Cancels the Lua VM immediately on expiration. |
 | `retry_count` | No | `0` | Number of automatic retries if the Lua script raises an `error(...)` or times out. |
 | `retry_delay` | No | `1s` | Delay between retry attempts (e.g., `"2s"`). |
@@ -82,7 +82,7 @@ Every `<script language="lua">` step has built-in access to the global `vars` ta
 | `vars.GetBool(key)`<br/>`vars:GetBool(key)` | `boolean` | Retrieves variable `key` coerced to a Lua `boolean` (`true` / `false`). |
 | `vars.GetAll()`<br/>`vars:GetAll()` | `table` | Returns a Lua key-value `table` containing a snapshot of all current variables in the pipeline registry. |
 | `vars.Set(key, value)`<br/>`vars:Set(key, value)` | *(none)* | Converts `value` from a Lua value (`nil`, `boolean`, `number`, `string`, or `table`) into its native Go representation and stores it in the pipeline variable `key`. |
-| `print(...)` | *(none)* | Writes all arguments (separated by tabs `\t` and terminated by `\n`) to Flow's internal script output buffer. Stored in `LAST_OUTPUT` and `output_var`. |
+| `print(...)` | *(none)* | Writes all arguments (separated by tabs `\t` and terminated by `\n`) to Flow's internal script output buffer. Stored in `LAST_OUTPUT` and `output_variable`. |
 
 ---
 
@@ -135,7 +135,7 @@ Uses `vars.GetNumber`, `vars.GetString`, and `vars.Set` to calculate order total
         <script id="CalculateOrderQuote"
                 language="lua"
                 timeout="5s"
-                output_var="OrderQuoteLog">
+                output_variable="OrderQuoteLog">
             <![CDATA[
             local subtotal = vars.GetNumber("Subtotal")
             local region   = vars.GetString("Region")
@@ -160,7 +160,7 @@ Uses `vars.GetNumber`, `vars.GetString`, and `vars.Set` to calculate order total
             ]]>
         </script>
 
-        <if id="CheckApprovalGate" var="RequiresManagerApproval" equals="true">
+        <if id="CheckApprovalGate" input_variable="RequiresManagerApproval" equals="true">
             <then>
                 <echo message="High-value order ({{GrandTotal}}): routing to approval queue. Log: {{OrderQuoteLog}}" />
             </then>
@@ -235,10 +235,10 @@ For larger transformations or shared business rule libraries, store your Lua log
                 language="lua"
                 file_path="{{SCRIPTS_DIR}}/validate_batch.lua"
                 timeout="10s"
-                output_var="ValidationSummary" />
+                output_variable="ValidationSummary" />
 
         <assert id="EnsureBatchValid"
-                var="BatchValid"
+                input_variable="BatchValid"
                 equals="true"
                 message="Lua batch validation failed: {{ValidationSummary}}" />
     </flow>

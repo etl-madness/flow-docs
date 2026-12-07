@@ -31,7 +31,7 @@ Flow builds an Abstract Syntax Tree (AST) from XML definitions, supporting compl
 | `<sql>` / `<sql_bulk>` | Executes single or bulk SQL operations against registered relational or K/V database connections. |
 | `<group>` | Groups related execution steps into a logical sequential unit. |
 | `<parallel>` | Executes child pipeline nodes concurrently across threads and joins them at completion. |
-| `<if>` | Evaluates dynamic conditions (`condition` string or `var == equals`) to branch into `<then>` or `<else>` blocks. |
+| `<if>` | Evaluates dynamic conditions (`condition` string or `input_variable == equals`) to branch into `<then>` or `<else>` blocks. |
 | `<foreach>` / `<loop>` / `<while>` | Iterates over dataset records or variable criteria, executing child nodes per row until completion. |
 | `<preflight>` | Dedicated execution phase intended for schema sanity checks, target table truncations, and prerequisite validation. |
 

@@ -24,22 +24,22 @@
 
     <preflight>
         <sql id="preflight_check" db="database1" description="Preflight check for GCP billing data"
-            output_var="PRELIGHT_CHECK_1_RESULT">
+            output_variable="PRELIGHT_CHECK_1_RESULT">
             <![CDATA[
                 SELECT 1
             ]]>
         </sql>
         <sql id="preflight_check_2" db="database1"
             description="Another preflight check for GCP billing data"
-            output_var="PRELIGHT_CHECK_2_RESULT">
+            output_variable="PRELIGHT_CHECK_2_RESULT">
             <![CDATA[
                 SELECT CURRENT_USER;
             ]]>
         </sql>
-        <assert id="database_check" var="PRELIGHT_CHECK_1_RESULT" equals="1"
+        <assert id="database_check" input_variable="PRELIGHT_CHECK_1_RESULT" equals="1"
             description="Check database connectivity"
             message="Pipeline must be able to connect to database!" on_failure="halt" />
-        <assert id="user_check" var="PRELIGHT_CHECK_2_RESULT" equals="dbo"
+        <assert id="user_check" input_variable="PRELIGHT_CHECK_2_RESULT" equals="dbo"
             description="Check connected user is dbo" message="Pipeline must be connected as dbo!"
             on_failure="halt" />
     </preflight>
@@ -50,7 +50,7 @@
         <!-- Driver Loop using CDATA block for the SQL query -->
 
         <script id="ExtractData" language="bash"
-            description="Extract GCP billing data from BigQuery" output_var="GCLOUD_BILLING_JSON">  
+            description="Extract GCP billing data from BigQuery" output_variable="GCLOUD_BILLING_JSON">  
         # see examples/bqBilling for the Go program that fetches the billing data from BigQuery and outputs it as JSON  
         # required schema and structure of the BigQuery billing export table can be found there as well.
         ./bqBilling.exe -GCP_PROJECT_ID="{{GCP_PROJECT_ID}}" -BQ_BILLING_TABLE="{{BQ_BILLING_TABLE}}" -GOOGLE_APPLICATION_CREDENTIALS="{{GOOGLE_APPLICATION_CREDENTIALS}}"

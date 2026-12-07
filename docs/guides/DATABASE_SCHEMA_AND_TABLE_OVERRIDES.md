@@ -5,7 +5,7 @@ description: Complete guide to customizing database schema and table names at bu
 
 # Database Schema & Table Name Overrides Guide
 
-The ETL Madness Flow ecosystem uses up to **12 database tables** across artifact storage, execution telemetry, API audit logging, authentication, and granular RBAC/ACLs. By default, tables use the `dbo` schema on SQL Server, PostgreSQL, and Oracle (and unqualified names on SQLite and MySQL).
+The ETL Madness Flow ecosystem uses up to **14 database tables** across artifact storage, execution telemetry, API audit logging, authentication, and granular RBAC/ACLs. By default, tables use the `dbo` schema on SQL Server, PostgreSQL, and Oracle (and unqualified names on SQLite and MySQL).
 
 All schema and table definitions are centralized in **`github.com/etl-madness/flow` (`tables.go`)** so **`go-flow`** (CLI, `builder`, `db_importer`) and **`go-flowAPI`** stay 100% consistent. **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires **zero database configuration changes**.
 
@@ -34,32 +34,34 @@ You can customize schema and table names in two ways — at build time and at ru
 | `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | `go-flowAPI` | Logical pipeline groups & glob patterns |
 | `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | `go-flowAPI` | Pipeline-to-group memberships |
 | `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | `go-flowAPI` | Granular user/group `allow`/`deny` ACLs |
+| `locks` | `DefaultTableLocks` | `"flow_locks"` | `flow`, `go-flow`, `go-flowAPI` | Distributed `<lock>` lease table (`sqlite` / `oracle` & custom lock stores) |
 | *(API-only)* | `main.DefaultTableTemplateContent` *(in `go-flowAPI`)* | `"flow_template_content"` | `go-flowAPI` | Reusable non-runnable `pipeline`, `options`, and `config` templates with authorship (`CreatedBy`, `UpdatedBy`) and timestamps |
 
 ### 1.1 Component Usage Matrix (`go-flowAPI`, `go-flow`, `db_importer`, `builder`, `FlowUI`)
 
 | Table (JSON / YAML Key) | Default Name | `go-flowAPI` | `go-flow` CLI | `go-flow` `builder` | `db_importer` | `FlowUI` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `schema` | `dbo` | ✅ All 13 tables | ✅ All 5 tables | ✅ Telemetry tables | ✅ All 3 artifact tables | *(via `go-flowAPI` HTTP)* |
-| `pipeline_content` | `flow_pipeline_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
-| `options_content` | `flow_options_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
-| `config_content` | `flow_config_content` | âœ… CRUD, upload, execute | âœ… `-import-file`, `-export`, `resource_loader` | â€” | âœ… Import / export | *(via `go-flowAPI` HTTP)* |
-| `pipeline_runs` | `pipeline_runs` | âœ… Run logging & `/api/v1/runs` | âœ… Run summary logging (`log_db`) | âœ… Run log viewer | â€” | *(via `go-flowAPI` HTTP)* |
-| `pipeline_events` | `pipeline_events` | âœ… Event logging & `/api/v1/events` | âœ… Step event logging (`log_db`) | âœ… Step event viewer | â€” | *(via `go-flowAPI` HTTP)* |
-| `api_events` | `flow_api_events` | âœ… Audit logging & `/api/v1/audit` | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `api_users` | `flow_api_users` | âœ… Auth & `/api/v1/users` | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `api_groups` | `flow_api_groups` | âœ… `/api/v1/groups` | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `api_user_groups` | `flow_api_user_groups` | âœ… User-to-group memberships | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `pipeline_groups` | `flow_pipeline_groups` | âœ… `/api/v1/pipeline-groups` | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
-| `pipeline_group_members` | `flow_pipeline_group_members` | âœ… Pipeline-to-group memberships | â€” | â€” | â€” | *(via `go-flowAPI` HTTP)* |
+| `schema` | `dbo` | ✅ All 14 tables | ✅ All 6 tables | ✅ Telemetry tables | ✅ All 3 artifact tables | *(via `go-flowAPI` HTTP)* |
+| `pipeline_content` | `flow_pipeline_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
+| `options_content` | `flow_options_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
+| `config_content` | `flow_config_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
+| `pipeline_runs` | `pipeline_runs` | ✅ Run logging & `/api/v1/runs` | ✅ Run summary logging (`log_db`) | ✅ Run log viewer | — | *(via `go-flowAPI` HTTP)* |
+| `pipeline_events` | `pipeline_events` | ✅ Event logging & `/api/v1/events` | ✅ Step event logging (`log_db`) | ✅ Step event viewer | — | *(via `go-flowAPI` HTTP)* |
+| `api_events` | `flow_api_events` | ✅ Audit logging & `/api/v1/audit` | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `api_users` | `flow_api_users` | ✅ Auth & `/api/v1/users` | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `api_groups` | `flow_api_groups` | ✅ `/api/v1/groups` | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `api_user_groups` | `flow_api_user_groups` | ✅ User-to-group memberships | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `pipeline_groups` | `flow_pipeline_groups` | ✅ `/api/v1/pipeline-groups` | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `pipeline_group_members` | `flow_pipeline_group_members` | ✅ Pipeline-to-group memberships | — | — | — | *(via `go-flowAPI` HTTP)* |
 | `pipeline_acl` | `flow_pipeline_acl` | ✅ `/api/v1/acls` & RBAC enforcement | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `locks` | `flow_locks` | ✅ Distributed `<lock>` & `/api/v1/health` | ✅ Distributed `<lock>` | ✅ Distributed `<lock>` | — | *(via `go-flowAPI` HTTP)* |
 | *(API-only)* | `flow_template_content` | ✅ `/api/v1/templates` CRUD & instantiate (`go-flowAPI v1.4.1+`) | — | — | — | *(via `go-flowAPI` HTTP)* |
 
 ---
 
 ## 2. Method 1: Changing Schema & Table Names at Build Time (`-ldflags`)
 
-Because all 13 defaults in `github.com/etl-madness/flow` are package-level `var` strings, you can override any of them at compile time using Go's `-ldflags "-X ..."` flagâ€”with **no source code edits required**.
+Because all 14 defaults (`DefaultSchema` + 13 `DefaultTable*` symbols) in `github.com/etl-madness/flow` are package-level `var` strings, you can override any of them at compile time using Go's `-ldflags "-X ..."` flag—with **no source code edits required**.
 
 ### 2.1 Compiling `go-flowAPI` with a Custom Schema & Table Names
 

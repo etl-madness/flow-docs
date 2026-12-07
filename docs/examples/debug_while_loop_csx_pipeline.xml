@@ -20,7 +20,7 @@
             While Loop: Continues while JobStatus == "RUNNING" up to max_iterations.
             Flow automatically injects the zero-based iteration index {{WHILE_INDEX}}.
         -->
-        <while id="MonitorWhileLoop" var="JobStatus" equals="RUNNING" max_iterations="5"
+        <while id="MonitorWhileLoop" input_variable="JobStatus" equals="RUNNING" max_iterations="5"
                description="Executes iteratively, dumping all variables at each WHILE_INDEX pass">
 
             <!-- Step 1: Dump all variables at current WHILE_INDEX -->
@@ -58,7 +58,7 @@
             </script>
 
             <!-- Step 2: Simulate processing & increment ProcessedCount -->
-            <script id="IncrementProcessedCount" language="csx" output_var="ProcessedCount">
+            <script id="IncrementProcessedCount" language="csx" output_variable="ProcessedCount">
                 <![CDATA[
                     using System;
 
@@ -69,7 +69,7 @@
             </script>
 
             <!-- Step 3: Update loop condition (JobStatus) after 3 iterations (WHILE_INDEX: 0, 1, 2) -->
-            <script id="UpdateLoopStatus" language="csx" output_var="JobStatus">
+            <script id="UpdateLoopStatus" language="csx" output_variable="JobStatus">
                 <![CDATA[
                     using System;
 

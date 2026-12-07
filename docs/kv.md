@@ -68,7 +68,7 @@ Executes point reads, writes, deletions, or range scans against a target bucket/
 |key|No|*|Target record key.|
 |value|No|*|Record value payload for write operations.|
 |var|No|—|Environment variable containing a dynamic DSL string.|
-|output_var|No|LAST_OUTPUT|Variable that receives the command output or value.|
+|output_variable|No|LAST_OUTPUT|Variable that receives the command output or value.|
 * Note: Operations, keys, and values can be defined via XML attributes or inline body DSL text.
   
 ### Result Formatting
@@ -86,7 +86,7 @@ Streams data sets directly between relational SQL queries and Key-Value buckets.
 |target_db|No|db|Destination database connection handle (KV or SQL).|
 |target_bucket|No|—|Target KV bucket or namespace receiving streamed records.|
 |batch_size|No|10000|Number of key-value pairs written per commit chunk.|
-|output_var|No|—|Variable receiving the total count of transferred records.|
+|output_variable|No|—|Variable receiving the total count of transferred records.|
 
 * Note: Bulk operations are optimized for high-throughput data transfer between SQL and KV stores.
 * Note: The `target_db` and `target_bucket` attributes must be correctly specified to ensure successful data transfer.
@@ -123,10 +123,10 @@ Streams data sets directly between relational SQL queries and Key-Value buckets.
             bucket="user_sessions" 
             op="get" 
             key="{{USER_ID}}" 
-            output_var="RETRIEVED_SESSION" />
+            output_variable="RETRIEVED_SESSION" />
 
         <!-- Output assertion -->
-        <assert id="check_session" var="RETRIEVED_SESSION" operator="ne" value="" />
+        <assert id="check_session" input_variable="RETRIEVED_SESSION" operator="ne" value="" />
     </flow>
 </pipeline>
 ```
@@ -143,7 +143,7 @@ You can supply key-value commands using inline text body instead of XML attribut
     </kv>
 
     <!-- Inline GET command -->
-    <kv id="inline_read" db="embedded_store" bucket="config" output_var="SYS_STATUS">
+    <kv id="inline_read" db="embedded_store" bucket="config" output_variable="SYS_STATUS">
         GET system_status
     </kv>
     </flow>
@@ -162,7 +162,7 @@ You can supply key-value commands using inline text body instead of XML attribut
             bucket="accounts" 
             op="scan" 
             key="usr_" 
-            output_var="USER_LIST" />
+            output_variable="USER_LIST" />
     </flow>
 </pipeline>
 ```
@@ -186,7 +186,7 @@ Stream 100,000+ user records directly from PostgreSQL into a local bbolt embedde
                  target_db="cache_db" 
                  target_bucket="tokens" 
                  batch_size="5000" 
-                 output_var="COPIED_COUNT">
+                 output_variable="COPIED_COUNT">
             SELECT 
                 user_id AS key, 
                 auth_token AS value 
@@ -194,7 +194,7 @@ Stream 100,000+ user records directly from PostgreSQL into a local bbolt embedde
             WHERE is_valid = true
         </kv_bulk>
 
-        <assert id="verify_bulk_transfer" var="COPIED_COUNT" operator="ne" value="0" />
+        <assert id="verify_bulk_transfer" input_variable="COPIED_COUNT" operator="ne" value="0" />
     </flow>
 </pipeline>
 ```

@@ -2,7 +2,7 @@
 
 The `<group>` element organizes child pipeline nodes into a sequential, cohesive execution block. In addition to logical step organization, `<group>` supports four core capabilities:
 
-1. **Conditional Execution** (`var` / `if_var` / `condition` + `equals` / `if_equals`)
+1. **Conditional Execution** (`input_variable` / `condition` + `equals` / `if_equals`)
 2. **Atomic Database Transactions** (`transaction="true"` / `tx="true"`) with automatic dialect-aware nested savepoint support
 3. **Session Connection Pinning** (`session="true"` / `pin_connection="true"` / `pin_conn="true"` / `sticky="true"`) for sharing temporary tables (`#Temp`, `TEMP TABLE`) and session state across steps without holding long-lived transaction locks
 4. **Scoped Execution Timeouts** (`timeout="30s"`, `timeout="5m"`, etc.)
@@ -13,7 +13,7 @@ The `<group>` element organizes child pipeline nodes into a sequential, cohesive
 
 ```mermaid
 flowchart TD
-    Start(["Enter &lt;group&gt;"]) --> CondCheck{"Has Condition?<br/>(var / if_var / condition)"}
+    Start(["Enter &lt;group&gt;"]) --> CondCheck{"Has Condition?<br/>(input_variable / condition)"}
     
     CondCheck -- "Condition Fails" --> Skipped(["Skip Group &amp; Children"])
     CondCheck -- "Passes or None" --> TimeoutCheck{"timeout Set with<br/>session or transaction?"}
@@ -62,7 +62,7 @@ flowchart TD
 
 ```xml
 <group id="staged_order_settlement"
-       var="ENABLE_SETTLEMENT"
+       input_variable="ENABLE_SETTLEMENT"
        equals="true"
        session="true"
        transaction="false"
@@ -76,9 +76,9 @@ flowchart TD
 | Attribute | Aliases | Type | Mandatory | Default | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | `name` | `string` | No | — | Unique identifier for the group node in execution results, observability events, and diagnostics. |
-| `var` | `if_var` | `string` | No | — | Name of the pipeline variable evaluated before executing the group. If the condition does not match, the group and all child nodes are skipped. |
-| `condition` | `cond` | `string` | No | — | Inline condition expression or variable name evaluated when `var` / `if_var` is not set. Supports `{{Var}} == 'val'` and `{{Var}} != 'val'` expressions. |
-| `equals` | `val`, `value`, `if_val`, `if_equals` | `string` | No | `"true"` (when `var` is set without `==`/`!=`) | Expected value required for the group to execute when `var` or `if_var` is specified. Supports `{{Variable}}` interpolation. |
+| `input_variable` | — | `string` | No | — | Name of the pipeline variable evaluated before executing the group. If the condition does not match, the group and all child nodes are skipped. |
+| `condition` | `cond` | `string` | No | — | Inline condition expression or variable name evaluated when `input_variable` is not set. Supports `{{Var}} == 'val'` and `{{Var}} != 'val'` expressions. |
+| `equals` | `val`, `value`, `if_val`, `if_equals` | `string` | No | `"true"` (when `input_variable` is set without `==`/`!=`) | Expected value required for the group to execute when `input_variable` is specified. Supports `{{Variable}}` interpolation. |
 | `transaction` | `tx` | `boolean` | No | `false` | Wraps all child database operations on `db` in an atomic database transaction (`*sql.Tx`). Commits when all children succeed; rolls back automatically on error or context cancellation. |
 | `session` | `pin_connection`, `pin_conn`, `sticky` | `boolean` | No | `false` | Pins a single physical database connection (`*sql.Conn`) from the pool for `db` across all child steps so session-scoped temporary tables and session settings persist. |
 | `db` | `database` | `string` | Conditional | — | Name of the registered `<database>` connection. **Required** when `transaction="true"` or `session="true"`. |
@@ -94,14 +94,14 @@ flowchart TD
 Use `<group>` to organize related steps and optionally gate their execution on a pipeline variable or inline condition expression without needing a separate `<if><then>...</then></if>` wrapper.
 
 ```xml
-<group id="run_if_enabled" var="ENABLE_CLEANUP" equals="true" description="Optional cleanup steps">
+<group id="run_if_enabled" input_variable="ENABLE_CLEANUP" equals="true" description="Optional cleanup steps">
     <sql id="purge_old_logs" db="app_db">
         DELETE FROM audit_logs WHERE created_at &lt; CURRENT_DATE - INTERVAL '90 days';
     </sql>
 </group>
 ```
 
-You can also use inline comparison expressions (`==` or `!=`) in `condition` (or `var`):
+You can also use inline comparison expressions (`==` or `!=`) in `condition`:
 
 ```xml
 <group id="non_prod_seed" condition="{{ENV}} != 'production'">
@@ -286,14 +286,14 @@ Demonstrates debiting one account, verifying affected rows with `<assert>`, cred
                description="Transfers funds atomically between accounts">
             
             <!-- Step 1: Deduct balance and capture affected row count -->
-            <sql id="debit_sender" db="core_banking" output_var="DEBIT_ROWS">
+            <sql id="debit_sender" db="core_banking" output_variable="DEBIT_ROWS">
                 UPDATE accounts 
                 SET balance = balance - {{TransferAmount}}, updated_at = NOW()
                 WHERE account_id = {{SenderID}} AND balance &gt;= {{TransferAmount}};
             </sql>
 
             <!-- Step 2: Halt and trigger automatic rollback if 0 rows were updated -->
-            <assert id="check_debit_applied" var="DEBIT_ROWS" equals="1"
+            <assert id="check_debit_applied" input_variable="DEBIT_ROWS" equals="1"
                     message="Insufficient funds or invalid sender account ID" on_failure="halt" />
 
             <!-- Step 3: Credit destination account -->

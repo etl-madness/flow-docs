@@ -19,6 +19,10 @@ The table below outlines each database and storage engine supported by `go-flow`
 | **bbolt** | `bbolt`<br>`bolt` | `go.etcd.io/bbolt` | N/A | `/path/to/cache.db`<br>`./store.db` | Embedded ACID transactions, lock timeouts, POSIX file permissions | `./data/cache.db?timeout=1s` |
 | **BadgerDB** | `badger`<br>`badgerdb` | `github.com/dgraph-io/badger/v4` | N/A | `/path/to/dir`<br>`badger://:memory:` | Pure Go LSM-tree KV, fast sequential writes, in-memory mode, Snappy compression | `./data/badger_data?sync_writes=false` |
 | **etcd (v3)** | `etcd`<br>`etcdv3` | `go.etcd.io/etcd/client/v3` | `2379` | `http://host:port,...`<br>`https://host:port` (TLS) | Distributed consensus KV, multi-endpoint failover, client certificate authentication | `http://127.0.0.1:2379,http://127.0.0.1:22379` |
+| **Hadoop HDFS (RPC)** | `hdfs` | `github.com/colinmarc/hdfs/v2` | `8020` | `hdfs://nn1:8020,nn2:8020/path` | Pure Go, NameNode HA failover, Kerberos SASL (keytab / `KRB5CCNAME`), `<hdfs>` & `<sql_bulk stage_store>` | `hdfs://nn1.corp:8020,nn2.corp:8020/warehouse?user=etl` |
+| **WebHDFS / HttpFS / Knox** | `webhdfs`<br>`swebhdfs`<br>`httpfs` | Pure-Go `net/http` + `gokrb5/v8` | `9870` / `8443` | `http://host:9870/webhdfs/v1`<br>`https://knox:8443/gateway/.../webhdfs/v1` | Firewall-friendly HTTP/HTTPS streaming (`307` redirects), Basic & SPNEGO/Kerberos auth, Apache Knox gateway | `https://knox.corp:8443/gateway/default/webhdfs/v1/warehouse?auth=spnego&spn=HTTP/knox.corp` |
+| **Hive / Impala / SparkSQL** | `hive`<br>`hive2`<br>`impala`<br>`sparksql` | `github.com/beltran/gohive` | `10000` / `21050` | `hive://user@host:10000/db` | Pure Go HiveServer2 Thrift driver, LDAP/Kerberos/NOSASL auth, TLS, `fetch_size`, HDFS-staged `<sql_bulk>`, `workload="hadoop"` | `hive://{{HIVE_USER}}:{{HIVE_PASSWORD}}@hiveserver.corp:10000/analytics?auth=LDAP&tls=true` |
+| **Trino** | `trino` | `github.com/trinodb/trino-go-client` | `8080` / `8443` | `http://user@host:8080?catalog=...`<br>`https://user@host:8443?catalog=...` | Pure Go distributed SQL engine over Hive/Iceberg/Delta catalogs, Basic/Kerberos/TLS, `workload="hadoop"` | `http://etl_user@trino.corp:8080?catalog=hive&schema=analytics` |
 
 > [!IMPORTANT]
 > **XML Entity Escaping & Special Characters in Passwords**:
@@ -693,6 +697,58 @@ http://endpoint1:port,http://endpoint2:port
 *With client TLS certificates:*
 ```text
 https://etcd1.internal:2379,https://etcd2.internal:2379?ca_cert=/path/to/ca.pem&cert=/path/to/cert.pem&key=/path/to/key.pem
+```
+
+---
+
+## 8.5 Hadoop & Big Data Storage / SQL Engines
+
+`flow` and `go-flow` support pure-Go (`CGO_ENABLED=0`) connectivity to HDFS, WebHDFS/Knox, Hive/Impala/SparkSQL, and Trino with shared Kerberos/SPNEGO authentication (`keytab`, `ccache` / `KRB5CCNAME`, or password). Use `workload="hadoop"` (or `workload="warehouse"`) on `<database>` to apply warehouse-tuned connection pool defaults (`max_open_conns=10`, `max_idle_conns=5`, `conn_max_lifetime=45m`, `conn_max_idle_time=15m`). For pipeline usage patterns, see the [Hadoop Ecosystem Guide](hadoop.md).
+
+### Native HDFS RPC (`driver="hdfs"`)
+
+- **Scheme**: `hdfs://<nn1:8020>[,<nn2:8020>][/<base_path>][?<params>]`
+- **Common Parameters**: `user`, `auth` (`none` | `kerberos`), `spn` (e.g., `nn/_HOST`), `keytab`, `ccache`, `principal`, `realm`, `krb5_conf`.
+
+```xml
+<database name="hdfs_rpc"
+          driver="hdfs"
+          connection_string="hdfs://nn1.corp:8020,nn2.corp:8020/warehouse?user=etl&amp;auth=kerberos&amp;spn=nn/_HOST&amp;keytab=/etc/security/keytabs/etl.keytab&amp;principal=etl&amp;realm=CORP.LOCAL" />
+```
+
+### WebHDFS / HttpFS / Apache Knox (`driver="webhdfs"`, `"swebhdfs"`, `"httpfs"`)
+
+- **Scheme**: `http(s)://<host>:<port>/webhdfs/v1[/<base_path>][?<params>]` or Knox gateway URL `https://<knox>:8443/gateway/<topology>/webhdfs/v1[/<base_path>]`
+- **Common Parameters**: `user`, `auth` (`none` | `basic` | `spnego` | `kerberos`), `spn` (e.g., `HTTP/knox.corp`), `keytab`, `ccache`, `principal`, `realm`, `krb5_conf`, `tls_insecure_skip_verify`.
+
+```xml
+<database name="hdfs_web"
+          driver="webhdfs"
+          connection_string="https://knox.corp:8443/gateway/default/webhdfs/v1/warehouse?auth=spnego&amp;spn=HTTP/knox.corp" />
+```
+
+### Apache Hive, Spark SQL Thrift Server & Impala (`driver="hive"`, `"hive2"`, `"impala"`, `"sparksql"`)
+
+- **Scheme**: `hive://[<user>:<password>@]<host>:<port>[/<database>][?<params>]`
+- **Common Parameters**: `auth` (`NOSASL`, `PLAIN`, `LDAP`, `KERBEROS`), `tls` (`true`/`false`), `fetch_size` (e.g., `2000`), `spn`, `keytab`, `ccache`, `principal`, `realm`, `krb5_conf`.
+
+```xml
+<database name="hive_dw"
+          driver="hive"
+          workload="hadoop"
+          connection_string="hive://{{HIVE_USER}}:{{HIVE_PASSWORD}}@hiveserver.corp:10000/analytics?auth=LDAP&amp;tls=true&amp;fetch_size=2000" />
+```
+
+### Trino (`driver="trino"`)
+
+- **Scheme**: `http(s)://[<user>[:<password>]@]<host>:<port>?catalog=<catalog>&schema=<schema>[&<params>]`
+- **Common Parameters**: `catalog`, `schema`, `source`, `SSL` / `https://`, `KerberosEnabled`, `KerberosKeytabPath`, `KerberosPrincipal`, `KerberosRealm`, `KerberosConfigPath`.
+
+```xml
+<database name="trino_dw"
+          driver="trino"
+          workload="hadoop"
+          connection_string="http://etl_user@trino.corp:8080?catalog=hive&amp;schema=analytics" />
 ```
 
 ---

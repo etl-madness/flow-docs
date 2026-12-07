@@ -174,7 +174,7 @@ In this example, we create a table on the target database (`target_db`) to store
                   target_db="target_db"
                   target_table="daily_sales_summary"
                   batch_size="5000"
-                  output_var="ROWS_COPIED">
+                  output_variable="ROWS_COPIED">
                      <![CDATA[
                         SELECT 
                             customer_id,
@@ -219,7 +219,7 @@ Lets say the source database contains an `WorkOrder` table with several columns 
         <database name="source_db" driver="sqlserver" connection_string="{{source_cs}}"/>
     </databases>
     <flow>
-        <sql id="check_if_daily_sales_is_present" db="target_db" output_var="available_orders">
+        <sql id="check_if_daily_sales_is_present" db="target_db" output_variable="available_orders">
             <![CDATA[
     
                     SELECT count(*) as available_orders
@@ -228,14 +228,14 @@ Lets say the source database contains an `WorkOrder` table with several columns 
     
             ]]>
         </sql>
-        <if id="check_daily_orders" var="available_orders" equals="0">
+        <if id="check_daily_orders" input_variable="available_orders" equals="0">
             <then>
-                <template id="not_running_daily_sales" var="available_orders">
+                <template id="not_running_daily_sales" output_variable="available_orders">
                     Available orders: {{.available_orders}}, not processing data.
                 </template>
             </then>
             <else>
-                <template id="running_daily_sales" var="available_orders">
+                <template id="running_daily_sales" output_variable="available_orders">
                     Available orders: {{.available_orders}}, processing data.
                 </template>
 
@@ -265,7 +265,7 @@ Lets say the source database contains an `WorkOrder` table with several columns 
                     target_db="target_db"
                     target_table="WorkOrder"
                     batch_size="5000"
-                    output_var="ROWS_COPIED">
+                    output_variable="ROWS_COPIED">
                             <![CDATA[
                                 SELECT 
                                     [WorkOrderID],
@@ -281,7 +281,7 @@ Lets say the source database contains an `WorkOrder` table with several columns 
                                 WHERE [ModifiedDate] >= DATEADD(year, -20, GETDATE());
                             ]]>
                 </sql_bulk>
-                <sql id="workorder_copied_count" db="target_db" output_var="copied_orders">
+                <sql id="workorder_copied_count" db="target_db" output_variable="copied_orders">
                     <![CDATA[
             
                         SELECT count(*) as copied_orders
@@ -290,7 +290,7 @@ Lets say the source database contains an `WorkOrder` table with several columns 
                     ]]>
                 </sql>
 
-                <template id="ReportResultsCopied" var="copied_orders">
+                <template id="ReportResultsCopied" output_variable="copied_orders">
                     Copied orders: {{.copied_orders}}, processing data.
                 </template>
             </else>

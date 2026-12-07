@@ -89,22 +89,23 @@ Although both `<flow>` and `<preflight>` share the exact same XSD schema type (`
 
 ### 3.1 Sequential Document-Order Execution
 By default, child nodes inside `<flow>` execute **sequentially in top-to-bottom XML document order**. Each step completes before the next step starts:
-- Every completed node updates the pipeline `Registry` (such as `LAST_OUTPUT` and any node-specific `output_var`, `status_var`, or `fail_var`).
+- Every completed node updates the pipeline `Registry` (such as `LAST_OUTPUT` and any node-specific `output_variable` or `status_code_var`).
 - Downstream nodes in `<flow>` can immediately reference variables mutated by earlier nodes via `{{VariableName}}`, `"host/vars"` (Go), `vars` (Lua), or `$env:VariableName` / `"${VariableName}"` (shells).
 
 ### 3.2 Control Flow, Concurrency & Transaction Boundaries
 You can alter linear execution inside `<flow>` using structural container nodes:
-- **[`<group>`](group.md)**: Wraps a subset of `<flow>` nodes into a logical block with optional conditional execution (`if_var` / `if_equals`) and atomic database transactions (`transaction="true"` with nested savepoint support).
+- **[`<group>`](group.md)**: Wraps a subset of `<flow>` nodes into a logical block with optional conditional execution (`input_variable` / `equals`) and atomic database transactions (`transaction="true"` with nested savepoint support).
 - **[`<if>` / `<then>` / `<else>`](if_then_else.md)**: Branches execution based on variable equality or boolean expressions.
 - **[`<foreach>` / `<loop>`](foreach.md)**: Streams or buffers rows from a SQL query and executes nested child nodes for each record (setting `LOOP_INDEX` and column variables).
 - **[`<while>`](while.md)**: Repeats nested child steps while a condition remains true (up to `max_iterations`).
 - **[`<parallel>`](parallel.md)**: Fans out child steps across a bounded worker pool (`max_threads`) with isolated per-goroutine variable scopes and cooperative cancellation.
+- **[`<lock>`](lock.md)**: Acquires a distributed mutual-exclusion lock (`db`, `key`, `timeout`, `ttl`) across Redis, etcd, or relational SQL databases before running nested child steps.
 
 ### 3.3 Error Propagation & Halting Behavior
 If any node inside `<flow>` returns an unrecovered error:
-1. If the node specifies `on_error="retry"` (e.g., on `<script>` or `<http_client>`), Flow retries the node according to `retry_count` and `retry_interval`.
+1. If the node configures a retry policy (`retries`, `retry_delay`, `retry_backoff="exponential|linear|fixed"`, `retry_max_delay`, `retry_on`), Flow automatically retries transient failures before surfacing an error.
 2. If the node specifies `on_error="continue"` or `on_failure="warn"` (on `<assert>`), Flow records the warning and advances to the next node in `<flow>`.
-3. Otherwise (`on_error="stop"` / `on_failure="halt"`, the default), `<flow>` halts immediately, rolls back any active `<group transaction="true">` transaction, records the failure in `log_db` (if configured), and exits with return code `1`.
+3. Otherwise (`on_error="stop"` / `on_failure="halt"`, the default), `<flow>` halts immediately, rolls back any active `<group transaction="true">` transaction, releases any held `<lock>`, cancels in-flight remote `<hadoop_job>` workloads, records the failure in `log_db` (if configured), and exits with return code `1`.
 
 ---
 
@@ -114,11 +115,12 @@ If any node inside `<flow>` returns an unrecovered error:
 
 | Category | XML Elements | Description |
 | :--- | :--- | :--- |
-| **Control Flow & Concurrency** | [`<group>`](group.md), [`<if>`](if_then_else.md), [`<foreach>` / `<loop>`](foreach.md), [`<while>`](while.md), [`<parallel>`](parallel.md) | Sequential/transactional grouping, conditional branching, SQL cursor iteration, conditional loops, and multi-threaded worker pools. |
+| **Control Flow & Concurrency** | [`<group>`](group.md), [`<if>`](if_then_else.md), [`<foreach>` / `<loop>`](foreach.md), [`<while>`](while.md), [`<parallel>`](parallel.md), [`<lock>`](lock.md) | Sequential/transactional grouping, conditional branching, SQL cursor iteration, conditional loops, multi-threaded worker pools, and distributed mutual exclusion. |
 | **Quality & Validation** | [`<assert>`](assert.md) | Runtime invariant checks with `halt` vs. `warn` policies and `<on_failure>` recovery blocks. |
 | **Polyglot Scripting** | [`<script>`](script.md) ([`go`](golang.md), [`lua`](lua.md), [`csx`](csx.md), [`pwsh` / `powershell`](powershell.md), [`bash` / `sh`](bash.md)) | In-process Go (`Yaegi`) and Lua (`Gopher-Lua`) VMs plus external C#, PowerShell, and POSIX shell scripts. |
-| **Database & SQL** | [`<sql>`](sql.md), [`<sql_bulk>`](sql_bulk.md) | Single/multi-statement SQL queries and $O(1)$ constant-memory cross-database bulk streaming. |
+| **Database & SQL** | [`<sql>`](sql.md), [`<sql_bulk>`](sql_bulk.md) | Single/multi-statement SQL queries and `O(1)` constant-memory cross-database bulk streaming (including HDFS-staged Hive/Impala loads). |
 | **Key-Value & Cache** | [`<kv>` / `<kv_bulk>`](kv.md) | Atomic operations and SQL-to-KV bulk streaming across `bbolt`, `badger`, `redis`/`valkey`, and `etcd`. |
+| **Hadoop & Big Data** | [`<hdfs>`](hadoop.md), [`<hadoop_job>` / `<livy>`](hadoop_job.md), [`<yarn_job>`](yarn_job.md) | Pure-Go HDFS / WebHDFS / Knox file operations and Apache Livy Spark / YARN ResourceManager job submission, polling, and cancellation. |
 | **Templates** | [`<template>`](template.md), [`<template_html>`](template_html.md) | Dynamic text/SQL/JSON generation (`text/template`) and XSS-safe HTML rendering (`html/template`). |
 | **HTTP & Structured Data** | [`<http_client>`](http_client.md), [`<json_path>`](json_path.md), [`<xml_xpath>`](xml_path.md), [`<yaml_path>`](yaml_path.md) | REST API requests and structured data extraction using JSONPath, XPath, and YAML paths. |
 | **Files & Excel** | [`<file_read>`](file_read.md), [`<file_save>`](file_save.md), [`<excel_read>`](excel_read.md), [`<excel_write>`](excel_write.md) | Local file I/O and multi-sheet `.xlsx` workbook reading/writing. |
@@ -171,7 +173,7 @@ The following pipeline illustrates best-practice separation between `<preflight>
         <sql id="check_target_dw" db="dw_mssql">SELECT 1;</sql>
 
         <!-- 2. Verify source partition has rows ready for BatchDate -->
-        <sql id="count_ready_orders" db="oltp_pg" output_var="SourceCount" format="text">
+        <sql id="count_ready_orders" db="oltp_pg" output_variable="SourceCount">
             SELECT COUNT(*) FROM orders WHERE order_date = {{BatchDate}};
         </sql>
 
@@ -194,7 +196,7 @@ The following pipeline illustrates best-practice separation between `<preflight>
 
         <!-- Step 2: Stream rows in O(1) memory from PostgreSQL to SQL Server -->
         <sql_bulk id="stream_orders_to_dw"
-                  source_db="oltp_pg"
+                  db="oltp_pg"
                   target_db="dw_mssql"
                   target_table="dbo.Orders_Staging"
                   batch_size="5000">
@@ -204,7 +206,7 @@ The following pipeline illustrates best-practice separation between `<preflight>
         </sql_bulk>
 
         <!-- Step 3: Verify loaded row count in the warehouse -->
-        <sql id="verify_target_count" db="dw_mssql" output_var="TargetCount" format="text">
+        <sql id="verify_target_count" db="dw_mssql" output_variable="TargetCount">
             SELECT COUNT(*) FROM dbo.Orders_Staging WHERE order_date = {{BatchDate}};
         </sql>
 

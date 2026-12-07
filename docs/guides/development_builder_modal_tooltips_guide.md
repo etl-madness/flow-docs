@@ -79,15 +79,15 @@ In [`builder/catalog.go`](file:///c:/Users/U00001/source/repos/etl-madness/go-fl
         {Name: "method", Label: "HTTP Method", Type: "select", Mandatory: true, Default: "GET", Options: []string{"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}, Description: "HTTP request verb"},
         {Name: "headers", Label: "Request Headers", Type: "text", Mandatory: false, Description: `Custom headers: {"Authorization":"Bearer {{Token}}"} or K1:V1,K2:V2`},
         {Name: "content_type", Label: "Content-Type", Type: "text", Mandatory: false, Description: "Shortcut for Content-Type header (e.g. application/json, text/xml)"},
-        {Name: "into", Label: "Response Variable", Type: "text", Mandatory: false, Description: "Variable name receiving the response body (alias output_var)"},
-        {Name: "status_into", Label: "Status Code Variable", Type: "text", Mandatory: false, Description: "Variable name receiving HTTP status code (e.g. 200, 404)"},
+        {Name: "output_variable", Label: "Response Variable", Type: "text", Mandatory: false, Description: "Variable name receiving the response body "},
+        {Name: "status_code_var", Label: "Status Code Variable", Type: "text", Mandatory: false, Description: "Variable name receiving HTTP status code (e.g. 200, 404)"},
         {Name: "timeout", Label: "Timeout Duration", Type: "text", Mandatory: false, Description: "Total request timeout duration (e.g. 10s, 30s, 2m)"},
         {Name: "proxy", Label: "HTTP Proxy URL", Type: "text", Mandatory: false, Description: "Proxy URL (e.g. http://proxy.internal:8080)"},
         {Name: "tls_insecure_skip_verify", Label: "Skip TLS Verify", Type: "select", Mandatory: false, Default: "false", Options: []string{"false", "true"}, Description: "Disable SSL/TLS certificate validation checks"},
         {Name: "follow_redirects", Label: "Follow Redirects", Type: "select", Mandatory: false, Default: "true", Options: []string{"true", "false"}, Description: "Follow HTTP 3xx redirect responses automatically"},
         {Name: "description", Label: "Description", Type: "text", Mandatory: false, Description: "Step explanation displayed in logs and flowcharts"},
     },
-    DefaultXML: `<http_client id="FetchRemoteData" url="https://api.example.com/data" method="GET" into="ApiResponse" />`,
+    DefaultXML: `<http_client id="FetchRemoteData" url="https://api.example.com/data" method="GET" output_variable="ApiResponse" />`,
 }
 ```
 

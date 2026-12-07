@@ -165,7 +165,9 @@ crypto_tool [options...]
 
 | Flag | Alias | Type | Default | Category | Description |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `-action` | — | `string` | `encrypt` | Operation | Cryptographic operation to perform: `encrypt`, `decrypt`, `gen-key`, `sign`, `verify`, or `gen-keypair`. |
+| `-action` | — | `string` | `encrypt` | Operation | Cryptographic operation to perform: `encrypt`, `decrypt`, `gen-key`, `sign`, `verify`, `gen-keypair`, or `help`. |
+| `-help` | `-h`, `-?` | `bool` | `false` | Diagnostic | Prints comprehensive CLI usage, actions, key precedence, and examples, then exits (`0`). |
+| `-version` | `-v` | `bool` | `false` | Diagnostic | Prints `crypto_tool` product title, version, and description, then exits (`0`). |
 | `-gen-key` | — | `bool` | `false` | Operation | Shortcut flag for `-action gen-key`. Generates a 256-bit cryptographically secure symmetric key. |
 | `-in` | — | `string` | `""` | I/O | Input file path (use `"-"` or leave empty for standard input `stdin`). |
 | `-out` | — | `string` | `""` | I/O | Output file path (use `"-"` or leave empty for standard output `stdout`). Output files containing secret keys are written with `0600` permissions. |

@@ -14,13 +14,13 @@
     </databases>
     <flow>
         <parallel max_threads="2">
-            <sql db="source_db" output_var="SOURCE_MAX_DATE" id="is_source_data_uptodate"
+            <sql db="source_db" output_variable="SOURCE_MAX_DATE" id="is_source_data_uptodate"
                 description="Fetch max export time from the source database"><![CDATA[
                 SELECT ISNULL(MAX(ExportTime), '1900-01-01') AS SOURCE_MAX_DATE
                                                                 FROM {{TABLE}};
             ]]>            
             </sql>
-            <sql db="target_db" output_var="TARGET_MAX_DATE" id="is_target_data_uptodate"
+            <sql db="target_db" output_variable="TARGET_MAX_DATE" id="is_target_data_uptodate"
                 description="Fetch max export time from the target database">
                 <![CDATA[
                 SELECT ISNULL(MAX(ExportTime), '1900-01-01') AS TARGET_MAX_DATE
@@ -49,7 +49,7 @@
                                                 }
          ]]>        
         </script>
-        <if id="check_needs_action" var="NEEDS_ACTION" equals="true">
+        <if id="check_needs_action" input_variable="NEEDS_ACTION" equals="true">
             <then>
                 <sql id="truncate_target_table" db="target_db"
                     description="Truncate the target table before starting the copy"><![CDATA[TRUNCATE TABLE {{TABLE}};]]></sql>

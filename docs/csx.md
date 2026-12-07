@@ -9,7 +9,7 @@ C# scripting allows .NET engineering teams to write concise, top-level C# 12/13/
 - **Full .NET 10 Base Class Library (BCL)**: Immediate access to `System.Text.Json`, `System.Net.Http`, `System.IO`, `System.Linq`, `System.Security.Cryptography`, and `System.Threading.Tasks`.
 - **Inline NuGet Package References (`#r "nuget: ..."`)**: Pull any NuGet package dynamically at runtime (e.g., `#r "nuget: CsvHelper, 33.0.1"`, `#r "nuget: Microsoft.Data.SqlClient, 5.2.2"`) and cache it locally in the standard NuGet cache.
 - **Automatic Pipeline Variable Injection**: Flow automatically exports all current pipeline variables from its `Registry` into the `dotnet-script` process environment (`Environment.GetEnvironmentVariable("VarName")`), in addition to supporting `{{VarName}}` template interpolation.
-- **Flexible Code Sourcing**: Run inline `<![CDATA[ ... ]]>` C# blocks, external `.csx` files (`file_path` / `file` / `path` with UTF-8 and UTF-16 BOM auto-decoding), or C# code stored in a pipeline variable (`var` / `variable`).
+- **Flexible Code Sourcing**: Run inline `<![CDATA[ ... ]]>` C# blocks, external `.csx` files (`file_path` / `file` / `path` with UTF-8 and UTF-16 BOM auto-decoding), or C# code stored in a pipeline variable (`input_variable`).
 - **Context-Aware Timeouts**: The child `dotnet-script` process is bound to the step's `context.Context` (`exec.CommandContext`), terminating the process immediately if `timeout` expires or the pipeline is cancelled.
 
 ---
@@ -30,7 +30,7 @@ flowchart LR
     end
 
     subgraph OutputCapture ["3. Output Capture & Cleanup"]
-        Stdout["Capture CombinedOutput<br/>(Console.Write / WriteLine)"] --> Store["Store in LAST_OUTPUT<br/>& output_var"]
+        Stdout["Capture CombinedOutput<br/>(Console.Write / WriteLine)"] --> Store["Store in LAST_OUTPUT<br/>& output_variable"]
         Store --> Cleanup["defer os.Remove(tempPath)"]
     end
 
@@ -40,12 +40,12 @@ flowchart LR
 
 1. **Source Resolution**: Flow resolves the C# script source in the following order:
    - If `file_path` (`file` or `path`) is set, Flow expands any `{{VarName}}` placeholders in the path, reads the external `.csx` file from disk, and decodes UTF-8, UTF-16LE, or UTF-16BE encodings.
-   - If `var` (`variable`) is set, Flow loads the C# source code from that pipeline variable.
+   - If `input_variable` is set, Flow loads the C# source code from that pipeline variable.
    - Otherwise, Flow reads the inline `<script>` body and strips any outer `<![CDATA[ ... ]]>` wrapper.
 2. **Temporary `.csx` Materialization**: Flow writes the resolved C# code to a temporary file (`flow_script_*.csx`) in the OS temp directory and schedules automatic removal (`defer os.Remove(tempPath)`).
 3. **Environment Variable Bridge**: Flow snapshots all variables in the active `Registry` (`e.registry.CopyVariables()`) and appends each `NAME=VALUE` pair to the child process environment (`cmd.Env`).
 4. **Executable Resolution**: Flow checks `exec.LookPath("dotnet-script")`. If found, it executes `dotnet-script <tempPath>`; otherwise, it falls back to `dotnet script <tempPath>`.
-5. **Output Capture**: Combined standard output and error (`Console.Write` / `Console.WriteLine`) are captured. On exit code `0`, trailing whitespace is trimmed and the result is stored in `LAST_OUTPUT` and `output_var`.
+5. **Output Capture**: Combined standard output and error (`Console.Write` / `Console.WriteLine`) are captured. On exit code `0`, trailing whitespace is trimmed and the result is stored in `LAST_OUTPUT` and `output_variable`.
 
 ---
 
@@ -100,8 +100,8 @@ dotnet-script eval 'Console.WriteLine($"dotnet-script ready on {Environment.OSVe
 | `language` / `type` | **Yes** | — | Set to `"csx"` or `"dotnet-script"` (case-insensitive). |
 | `id` | No | — | Unique step identifier for logging, auditing, and telemetry. |
 | `file_path` | No | — | Path to an external `.csx` file on disk. Supports `{{VarName}}` interpolation and UTF-8/UTF-16 BOM decoding. Aliases: `file`, `path`. |
-| `var` | No | — | Name of a pipeline variable containing the C# script code to execute. Alias: `variable`. |
-| `output_var` | No | — | Pipeline variable name to store the captured `Console.Write` / `Console.WriteLine` output. Aliases: `output`, `output_variable`, `out_var`. Always also populates `LAST_OUTPUT`. |
+| `input_variable` | No | — | Name of a pipeline variable containing the C# script code to execute. |
+| `output_variable` | No | — | Pipeline variable name to store the captured `Console.Write` / `Console.WriteLine` output. Always also populates `LAST_OUTPUT`. |
 | `timeout` | No | No limit | Maximum execution time (e.g., `"30s"`, `"2m"`). Terminates the `dotnet-script` process on expiration. |
 | `retry_count` | No | `0` | Number of automatic retries if the script exits with a non-zero status code or throws an unhandled exception. |
 | `retry_delay` | No | `1s` | Delay between retry attempts (e.g., `"3s"`). |
@@ -134,10 +134,10 @@ bool dryRun = bool.TryParse(Environment.GetEnvironmentVariable("DryRun"), out va
 Console.WriteLine($"Env={environment} | BatchSize={batchSize} | Threshold={threshold:F2} | DryRun={dryRun}");
 ```
 
-### 5.2 Returning Values to the Pipeline (`Console.Write` / `output_var`)
+### 5.2 Returning Values to the Pipeline (`Console.Write` / `output_variable`)
 
-Everything written to standard output (`Console.Write` or `Console.WriteLine`) is captured, trimmed of trailing newlines (`\r\n` / `\n`), and stored in `LAST_OUTPUT` and `output_var`:
-- **Single Scalar Return**: Call `Console.Write(result)` at the end of the script so `output_var` receives the exact scalar value.
+Everything written to standard output (`Console.Write` or `Console.WriteLine`) is captured, trimmed of trailing newlines (`\r\n` / `\n`), and stored in `LAST_OUTPUT` and `output_variable`:
+- **Single Scalar Return**: Call `Console.Write(result)` at the end of the script so `output_variable` receives the exact scalar value.
 - **Multiple Values (Structured JSON)**: Serialize an anonymous object or `record` with `System.Text.Json.JsonSerializer.Serialize(...)` and extract individual properties downstream using `<json_path>`.
 - **Signaling Failure**: Throw any unhandled exception (`throw new InvalidOperationException("...")`) or call `Environment.Exit(1)` to trigger Flow's error/retry handler.
 
@@ -192,7 +192,7 @@ Reads a JSON array of orders from a pipeline variable (`RawOrdersJson`), filters
         <script id="AggregateQualifyingOrders"
                 language="csx"
                 timeout="30s"
-                output_var="OrderMetricsJson">
+                output_variable="OrderMetricsJson">
             <![CDATA[
             using System;
             using System.Collections.Generic;
@@ -226,10 +226,10 @@ Reads a JSON array of orders from a pipeline variable (`RawOrdersJson`), filters
         <json_path id="ExtractQualifyingCount"
                    input_var="OrderMetricsJson"
                    query="$.qualifying_count"
-                   output_var="QualifyingCount" />
+                   output_variable="QualifyingCount" />
 
         <assert id="VerifyQualifyingCount"
-                var="QualifyingCount"
+                input_variable="QualifyingCount"
                 equals="2"
                 message="Expected 2 qualifying orders >= 100.00" />
     </flow>
@@ -254,7 +254,7 @@ Top-level `async`/`await` works natively in `dotnet-script`, making it easy to c
         <script id="ComputeFileSHA256Async"
                 language="csx"
                 timeout="20s"
-                output_var="ManifestHash">
+                output_variable="ManifestHash">
             <![CDATA[
             using System;
             using System.IO;
@@ -290,7 +290,7 @@ Uses `#r "nuget: Humanizer.Core, 2.14.1"` inside an inline C# script to format m
         <script id="FormatBytesWithNuGet"
                 language="csx"
                 timeout="60s"
-                output_var="FormattedSize">
+                output_variable="FormattedSize">
             <![CDATA[
             #r "nuget: Humanizer.Core, 2.14.1"
 
@@ -325,7 +325,7 @@ Store complex C# transformations in dedicated `.csx` files under source control 
                 language="csx"
                 file_path="{{SCRIPTS_DIR}}/reconcile_customer.csx"
                 timeout="45s"
-                output_var="ReconcileOutput" />
+                output_variable="ReconcileOutput" />
     </flow>
 </pipeline>
 ```

@@ -10,8 +10,8 @@ Key capabilities of Flow's embedded Go runtime include:
 - **Built-in Host Bridges (`"host/vars"` & `"host/db"`)**:
   - `"host/vars"` provides strongly-typed getters (`GetString`, `GetInt`, `GetFloat`, `GetBool`, `GetTime`, `GetDateTime`, `Get`, `GetAll`) backed directly by Flow's thread-safe `Registry`.
   - `"host/db"` provides direct access to registered `<database>` `*sql.DB` connection pools (`db.Get("alias")`) and the high-speed streaming ETL engine (`db.StreamETL(...)`).
-- **Flexible Code Sourcing**: Execute inline `<![CDATA[ ... ]]>` Go programs, external `.go` files (`file_path`, `file`, or `path` with automatic UTF-8 / UTF-16 BOM decoding), or dynamic source code stored in a pipeline variable (`var` / `variable`).
-- **In-Memory Output Capture**: All output written to `fmt.Print`, `fmt.Println`, `fmt.Printf`, or `os.Stdout` / `os.Stderr` is captured into an in-memory buffer and stored in `LAST_OUTPUT` and the variable specified by `output_var`.
+- **Flexible Code Sourcing**: Execute inline `<![CDATA[ ... ]]>` Go programs, external `.go` files (`file_path`, `file`, or `path` with automatic UTF-8 / UTF-16 BOM decoding), or dynamic source code stored in a pipeline variable (`input_variable`).
+- **In-Memory Output Capture**: All output written to `fmt.Print`, `fmt.Println`, `fmt.Printf`, or `os.Stdout` / `os.Stderr` is captured into an in-memory buffer and stored in `LAST_OUTPUT` and the variable specified by `output_variable`.
 - **Thread-Safe Parallel Execution**: Each `<script language="go">` execution initializes an isolated `*interp.Interpreter` instance bound to the current worker's `Registry`.
 
 ---
@@ -36,18 +36,18 @@ flowchart LR
 
     Decode --> Init
     Eval <-->|"vars.Get* / db.Get"| Reg
-    Eval -->|"fmt.Print / Stdout"| Capture["Trim & Store in<br/>LAST_OUTPUT + output_var"]
+    Eval -->|"fmt.Print / Stdout"| Capture["Trim & Store in<br/>LAST_OUTPUT + output_variable"]
     Capture --> Reg
 ```
 
 1. **Source Resolution**: Flow resolves the Go source code in the following order:
    - If `file_path` (or `file` / `path`) is specified, Flow expands any `{{VarName}}` placeholders in the file path, reads the `.go` file from disk, and automatically decodes UTF-8, UTF-16LE, or UTF-16BE content.
-   - If `var` (or `variable`) is specified and non-empty in the registry, Flow loads the Go source code from that pipeline variable.
+   - If `input_variable` is specified and non-empty in the registry, Flow loads the Go source code from that pipeline variable.
    - Otherwise, Flow uses the inline `<script>` body (stripping any outer `<![CDATA[ ... ]]>` wrapper).
 2. **Interpreter Initialization**: Flow creates a fresh Yaegi `*interp.Interpreter` configured with an in-memory `bytes.Buffer` for `Stdout`/`Stderr` and the configured `GOPATH` (`-gopath` CLI flag or `Executor.SetGoPath`).
 3. **Symbol Registration**: Flow loads Go's standard library symbols (`stdlib.Symbols`) and registers the built-in `"host/vars"` and `"host/db"` packages.
 4. **Evaluation (`i.Eval`)**: Yaegi compiles and evaluates the Go source code in-memory. If the script defines `package main` and `func main()`, Yaegi executes `main()`.
-5. **Output Capture**: When evaluation succeeds, the captured `Stdout`/`Stderr` buffer is trimmed of leading/trailing whitespace and written to `LAST_OUTPUT` and `output_var`.
+5. **Output Capture**: When evaluation succeeds, the captured `Stdout`/`Stderr` buffer is trimmed of leading/trailing whitespace and written to `LAST_OUTPUT` and `output_variable`.
 
 ---
 
@@ -60,8 +60,8 @@ flowchart LR
 | `language` / `type` | **Yes** | — | Must be set to `"go"` (case-insensitive). |
 | `id` | No | — | Unique step identifier for logging, auditing, and telemetry. |
 | `file_path` | No | — | Path to an external `.go` source file. Supports `{{VarName}}` interpolation and UTF-8/UTF-16 BOM decoding. Aliases: `file`, `path`. |
-| `var` | No | — | Name of a pipeline variable containing the Go source code to execute. Alias: `variable`. |
-| `output_var` | No | — | Pipeline variable name to store the captured `fmt.Print*` / `Stdout` output. Aliases: `output`, `output_variable`, `out_var`. Always also populates `LAST_OUTPUT`. |
+| `input_variable` | No | — | Name of a pipeline variable containing the Go source code to execute. |
+| `output_variable` | No | — | Pipeline variable name to store the captured `fmt.Print*` / `Stdout` output. Always also populates `LAST_OUTPUT`. |
 | `timeout` | No | No limit | Maximum execution duration (e.g., `"10s"`, `"2m"`). |
 | `retry_count` | No | `0` | Number of automatic retry attempts if evaluation returns an error or panics. |
 | `retry_delay` | No | `1s` | Delay between retry attempts (e.g., `"2s"`, `"5s"`). |
@@ -155,14 +155,14 @@ func main() {
 
 ---
 
-### 4.3 Returning Data to the Pipeline (`output_var` & Structured JSON)
+### 4.3 Returning Data to the Pipeline (`output_variable` & Structured JSON)
 
 Any text written to standard output (`fmt.Print`, `fmt.Println`, `fmt.Printf`) is captured by Flow, trimmed of surrounding whitespace, and stored in both:
 1. **`LAST_OUTPUT`** (always populated automatically).
-2. The pipeline variable specified by **`output_var="..."`**.
+2. The pipeline variable specified by **`output_variable="..."`**.
 
 > [!TIP]
-> **Returning Multiple Values from a Go Script**: When a Go script needs to return multiple computed fields back to the pipeline, serialize a struct or `map[string]any` to JSON with `json.NewEncoder(os.Stdout).Encode(...)` into `output_var`, and extract individual fields in downstream `<json_path>` steps (see [Example 3](#example-3-emitting-structured-json-for-downstream-json_path-steps)).
+> **Returning Multiple Values from a Go Script**: When a Go script needs to return multiple computed fields back to the pipeline, serialize a struct or `map[string]any` to JSON with `json.NewEncoder(os.Stdout).Encode(...)` into `output_variable`, and extract individual fields in downstream `<json_path>` steps (see [Example 3](#example-3-emitting-structured-json-for-downstream-json_path-steps)).
 
 ---
 
@@ -202,7 +202,7 @@ Uses `"host/vars"` together with Go's `crypto/hmac` and `crypto/sha256` packages
         <script id="ComputeWebhookHMAC"
                 language="go"
                 timeout="10s"
-                output_var="WebhookSignature">
+                output_variable="WebhookSignature">
             <![CDATA[
             package main
 
@@ -259,7 +259,7 @@ Retrieves a registered `<database>` connection pool using `db.Get("WarehouseDB")
         <script id="ReconcileStagingCounts"
                 language="go"
                 timeout="30s"
-                output_var="ReconcileStatus">
+                output_variable="ReconcileStatus">
             <![CDATA[
             package main
 
@@ -299,7 +299,7 @@ Retrieves a registered `<database>` connection pool using `db.Get("WarehouseDB")
 
 ### Example 3: Emitting Structured JSON for Downstream `<json_path>` Steps
 
-When a Go script computes multiple metrics, print a JSON object to `output_var` and extract fields into individual pipeline variables with `<json_path>`.
+When a Go script computes multiple metrics, print a JSON object to `output_variable` and extract fields into individual pipeline variables with `<json_path>`.
 
 ```xml
 <pipeline xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -313,7 +313,7 @@ When a Go script computes multiple metrics, print a JSON object to `output_var` 
     <flow>
         <script id="DeduplicateEmails"
                 language="go"
-                output_var="DedupeMetricsJSON">
+                output_variable="DedupeMetricsJSON">
             <![CDATA[
             package main
 
@@ -362,10 +362,10 @@ When a Go script computes multiple metrics, print a JSON object to `output_var` 
         <json_path id="ExtractUniqueCount"
                    input_var="DedupeMetricsJSON"
                    query="$.unique_count"
-                   output_var="UniqueCount" />
+                   output_variable="UniqueCount" />
 
         <assert id="VerifyDeduplicated"
-                var="UniqueCount"
+                input_variable="UniqueCount"
                 equals="2"
                 message="Expected 2 unique email addresses" />
     </flow>
@@ -392,7 +392,7 @@ Store reusable Go scripts on disk and invoke them via `file_path` (supporting `{
                 language="go"
                 file_path="{{SCRIPTS_DIR}}/sha256_file.go"
                 timeout="30s"
-                output_var="ChecksumSHA256" />
+                output_variable="ChecksumSHA256" />
     </flow>
 </pipeline>
 ```

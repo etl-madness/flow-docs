@@ -67,7 +67,7 @@ flowchart TD
 | `id` | Optional | `foreach_N` | Unique step identifier used in logs, execution metrics, and diagnostics. |
 | `db` / `database` | **Yes** | — | Name of the configured database connection used to execute the driver query. |
 | `language` / `lang` | Optional | `sql` | Driver query engine runtime. Defaults to `sql`. |
-| `var` / `variable` | Optional | — | Name of a pipeline variable containing the driver SQL query. If non-empty, takes precedence over inline XML body text. |
+| `input_variable` | Optional | — | Name of a pipeline variable containing the driver SQL query. If non-empty, takes precedence over inline XML body text. |
 | `stream` | Optional | `true` | Boolean enabling constant-memory streaming cursor mode. Consumes $O(1)$ RAM regardless of result set size. |
 | `buffer` | Optional | `false` | Boolean enabling in-memory row buffering (capped at 100,000 rows). Reads all records upfront to close the database cursor early. |
 | `mode` | Optional | `stream` | Explicit execution mode: `'stream'` ($O(1)$ streaming cursor) or `'buffer'` (in-memory buffer). |
@@ -77,7 +77,7 @@ flowchart TD
 | `retry_interval` | Optional | — | Duration delay between retries (e.g., `2s`, `500ms`). |
 | `timeout` | Optional | — | Execution deadline duration for the loop (e.g., `30s`, `5m`). |
 | `description` | Optional | — | Human-readable explanation of the loop logic. |
-| *Inline Content* | Conditional | — | The driver SQL query placed between `<foreach>` and child tags. Required when `var` is not specified. |
+| *Inline Content* | Conditional | — | The driver SQL query placed between `<foreach>` and child tags. Required when `input_variable` is not specified. |
 
 ---
 
@@ -185,7 +185,7 @@ Iterates through a database migration mapping table and bulk-streams each table 
 
     <flow>
         <!-- Loop over each active mapping row -->
-        <foreach id="ReplicateTables" db="primary_oltp" var="ReplicationPlan" stream="true">
+        <foreach id="ReplicateTables" db="primary_oltp" input_variable="ReplicationPlan" stream="true">
             <group id="TransferSingleTable">
                 <!-- Log progress with Go script -->
                 <script id="LogIteration" language="go">
@@ -240,7 +240,7 @@ Generates monthly invoices for active accounts, isolating each customer transact
             <!-- Independent atomic transaction for each account -->
             <group id="GenerateInvoiceTx" transaction="true" db="billing_db" timeout="10s">
                 <!-- Calculate usage charges -->
-                <sql id="InsertInvoiceRecord" db="billing_db" output_var="NewInvoiceId">
+                <sql id="InsertInvoiceRecord" db="billing_db" output_variable="NewInvoiceId">
                     INSERT INTO invoices (account_id, billing_date, status)
                     VALUES ('{{account_id}}', CURRENT_DATE, 'PENDING')
                     RETURNING invoice_id;
@@ -334,13 +334,13 @@ Dispatches payment alerts via HTTP POST and asserts HTTP 200/201 response status
                              url="{{webhook_url}}" 
                              method="POST" 
                              content_type="application/json"
-                             status_into="HTTP_STATUS" 
+                             status_code_var="HTTP_STATUS" 
                              timeout="5s">
                     {{payload_json}}
                 </http_client>
 
                 <!-- Validate HTTP status -->
-                <assert id="VerifyDelivery" var="HTTP_STATUS" equals="200" on_failure="warn" />
+                <assert id="VerifyDelivery" input_variable="HTTP_STATUS" equals="200" on_failure="warn" />
 
                 <!-- Mark as processed if successful -->
                 <sql id="MarkDelivered" db="app_db">

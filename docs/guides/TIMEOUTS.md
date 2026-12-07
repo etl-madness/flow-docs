@@ -72,7 +72,7 @@ The `<sql>` node accepts an optional `timeout` attribute. When specified with a 
 
 ```xml
 <!-- Cancel query if it runs longer than 30 seconds -->
-<sql id="fetch_recent_orders" db="AnalyticsDB" output_var="OrderCount" timeout="30s">
+<sql id="fetch_recent_orders" db="AnalyticsDB" output_variable="OrderCount" timeout="30s">
     SELECT COUNT(*) FROM dbo.Orders WHERE OrderDate >= '2026-01-01';
 </sql>
 
@@ -186,7 +186,7 @@ The `<group>` node supports a `timeout` attribute that establishes a shared exec
              response_header_timeout="30s"
              idle_conn_timeout="60s"
              max_idle_conns_per_host="10"
-             output_var="ReportPayload"
+             output_variable="ReportPayload"
              status_code_var="HttpStatus">
     {"report_type": "monthly_ledger", "month": "{{ReportMonth}}"}
 </http_client>
@@ -194,21 +194,29 @@ The `<group>` node supports a `timeout` attribute that establishes a shared exec
 
 ---
 
-### 3.5 Bounding Nodes Without a Dedicated `timeout` Attribute (`<script>`, `<foreach>`, `<while>`, `<parallel>`, `<kv>`, `<kv_bulk>`)
+### 3.5 `<lock>`, `<hdfs>`, and `<hadoop_job>` Timeouts
 
-Nodes such as `<script>`, `<foreach>`, `<while>`, `<parallel>`, `<kv>`, and `<kv_bulk>` do not have a standalone `timeout` attribute in XML, but they fully respect Go's `context.Context` cancellation:
+- **`<lock timeout="30s" ttl="5m">`**: `timeout` bounds how long Flow waits to acquire the distributed lock before failing; `ttl` sets the lease expiration on `redis`, `etcd`, and `flow_locks` so crashed workers never hold locks indefinitely.
+- **`<hdfs timeout="10m">`**: Bounds individual HDFS RPC or WebHDFS/Knox transfers (`get`, `put`, `list`, `stat`, `mkdir`, `move`, `delete`).
+- **`<hadoop_job timeout="30m" poll_interval="3s">` (`<livy>`, `<yarn_job>`)**: Bounds total submission + polling duration. When `timeout` expires, Flow automatically kills the remote Livy batch (`DELETE /batches/{id}`) or YARN application (`PUT /ws/v1/cluster/apps/{id}/state` with `{"state":"KILLED"}`).
+
+---
+
+### 3.6 Bounding Nodes Without a Dedicated `timeout` Attribute (`<foreach>`, `<while>`, `<parallel>`, `<kv>`, `<kv_bulk>`)
+
+Nodes such as `<foreach>`, `<while>`, `<parallel>`, `<kv>`, and `<kv_bulk>` do not have a standalone `timeout` attribute in XML, but they fully respect Go's `context.Context` cancellation:
 
 1. **Wrap in a Session or Transaction `<group timeout="...">`** when the block is associated with a registered database.
 2. **Pass a `context.WithTimeout` from Go** when invoking `Executor.Execute(ctx, ...)` or `Executor.ExecuteRun(ctx, ...)`.
 3. **For `<while>` loops**, configure `max_iterations` (or `max_loops`, default `1000`) to bound loop execution count:
 
 ```xml
-<while id="poll_job_status" var="JobState" equals="RUNNING" max_iterations="60">
+<while id="poll_job_status" input_variable="JobState" equals="RUNNING" max_iterations="60">
     <http_client id="check_status"
                  url="https://api.example.com/jobs/{{JobID}}"
                  timeout="5s"
-                 output_var="JobResponse" />
-    <json_path id="extract_state" var="JobResponse" path="$.state" output_var="JobState" />
+                 output_variable="JobResponse" />
+    <json_path id="extract_state" input_variable="JobResponse" path="$.state" output_variable="JobState" />
     <script id="wait_before_next_poll" language="pwsh">
         Start-Sleep -Seconds 2
     </script>
@@ -234,6 +242,7 @@ If not explicitly set on `<database>`, defaults are chosen based on the `workloa
 | `"bulk"` | `50` | `25` | **`30m`** (`1800s`) | **`10m`** (`600s`) |
 | `"analytics"` | `15` | `8` | **`30m`** (`1800s`) | **`10m`** (`600s`) |
 | `"batch"` | `20` | `10` | **`15m`** (`900s`) | **`5m`** (`300s`) |
+| `"hadoop"` / `"warehouse"` | `10` | `5` | **`45m`** (`2700s`) | **`15m`** (`900s`) |
 
 ```xml
 <databases>

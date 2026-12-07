@@ -118,13 +118,16 @@ All documentation in the `docs/` repository is organized below by topic.
 
 | Document | Description |
 | :--- | :--- |
-| [**Databases Container & Lifecycle (`<databases>`)**](databases.md) | Top-level container for relational SQL pools and KV handles, initialization ordering after `<variables>`, `log_db` telemetry, and `-config` overrides. |
-| [**Database Connections & Pooling (`<database>`)**](database.md) | Configuring relational and KV drivers, connection pool tuning (`max_open_conns`, `max_idle_conns`, `workload`), and dialect rules. |
-| [**Database Connection Strings Reference**](database_connection_strings.md) | Copy-paste connection string templates for SQL Server (including Azure Entra ID `fedauth`), PostgreSQL, MySQL, Oracle, SQLite, and KV stores. |
-| [**SQL Execution (`<sql>`)**](sql.md) | Executing DDL, DML, and `SELECT` queries with intelligent statement classification (`isDMLQuery`), parameter binding, and `output_var`. |
-| [**High-Speed Bulk ETL (`<sql_bulk>`)**](sql_bulk.md) | $O(1)$ constant-memory cross-database streaming replication, native SQL Server TDS `CopyIn` (`tablock`), and batch tuning. |
+| [**Databases Container & Lifecycle (`<databases>`)**](databases.md) | Top-level container for SQL, KV, HDFS/WebHDFS, and SQL-on-Hadoop handles, initialization ordering after `<variables>`, `log_db` telemetry, and `-config` overrides. |
+| [**Database Connections & Pooling (`<database>`)**](database.md) | Configuring SQL, KV, HDFS/WebHDFS, and Hive/Impala/SparkSQL/Trino drivers, connection pool tuning (`max_open_conns`, `max_idle_conns`, `workload`), and dialect rules. |
+| [**Database Connection Strings Reference**](database_connection_strings.md) | Copy-paste connection string templates for SQL Server (including Azure Entra ID `fedauth`), PostgreSQL, MySQL, Oracle, SQLite, KV stores, HDFS/WebHDFS/Knox, Hive/Impala, and Trino. |
+| [**SQL Execution (`<sql>`)**](sql.md) | Executing DDL, DML, and `SELECT` queries with intelligent statement classification (`isDMLQuery`), parameter binding, and `output_variable`. |
+| [**High-Speed Bulk ETL (`<sql_bulk>`)**](sql_bulk.md) | `O(1)` constant-memory cross-database streaming replication, native SQL Server TDS `CopyIn` (`tablock`), and HDFS-staged Hive/Impala bulk loads (`stage_store`). |
 | [**Comparing `<sql>` and `<sql_bulk>`**](sql_and_sql_bulk.md) | Architectural comparison and decision guide for choosing between standard `<sql>` execution and `<sql_bulk>` streaming. |
-| [**Database Transactions & Savepoints**](guides/DATABASE_TRANSACTIONS.md) | Atomic `<group transaction="true">` blocks, dialect-aware nested savepoints, parallel transaction isolation, and bulk copy caveats. |
+| [**Hadoop Ecosystem (`<hdfs>`, Hive, Trino)**](hadoop.md) | Pure-Go HDFS/WebHDFS/Knox file operations (`<hdfs>`), SQL-on-Hadoop (`hive`, `impala`, `sparksql`, `trino`), and Kerberos/SPNEGO authentication. |
+| [**Hadoop & Livy Spark Jobs (`<hadoop_job>`, `<livy>`)**](hadoop_job.md) | Submitting, polling, and canceling Apache Livy Spark `.jar` / `.py` batch workloads over REST. |
+| [**YARN Cluster Jobs (`<yarn_job>`)**](yarn_job.md) | Submitting, polling, and canceling YARN ResourceManager MapReduce and custom cluster applications. |
+| [**Database Transactions & Savepoints**](guides/DATABASE_TRANSACTIONS.md) | Atomic `<group transaction="true">` blocks, session connection pinning (`session="true"`), dialect-aware nested savepoints, and bulk copy caveats. |
 | [**Key-Value Store Operations (`<kv>` & `<kv_bulk>`)**](kv.md) | Unified NoSQL interface for **bbolt**, **BadgerDB**, **Redis/Valkey**, and **etcd**, plus SQL-to-KV bulk streaming (`<kv_bulk>`). |
 | [**DB Select, Template & Stdio Pattern**](db_select_template_stdio.md) | End-to-end guide for querying relational data, formatting rows via `<template>`, and streaming to standard output. |
 
@@ -136,12 +139,13 @@ All documentation in the `docs/` repository is organized below by topic.
 | :--- | :--- |
 | [**Preflight Validation Gates (`<preflight>`)**](preflight.md) | Pre-execution environment checks, connectivity verification, and schema readiness assertions before `<flow>` begins. |
 | [**Main Execution Container (`<flow>`)**](flow.md) | Primary container for sequential, conditional, iterative, transactional, and concurrent ETL steps, and how it differs from `<preflight>`. |
-| [**Sequential & Transactional Grouping (`<group>`)**](group.md) | Organizing steps into logical units with optional conditional execution (`if_var`/`if_equals`) and atomic transactions. |
-| [**Conditional Branching (`<if>`, `<then>`, `<else>`)**](if_then_else.md) | Dynamic branching using variable equality (`var`/`equals`) or expression evaluation (`condition`). |
-| [**Dataset Iteration (`<foreach>` / `<loop>`)**](foreach.md) | Row-by-row SQL cursor iteration in $O(1)$ streaming mode (`stream="true"`) or in-memory buffered mode with automatic column binding. |
+| [**Sequential & Transactional Grouping (`<group>`)**](group.md) | Organizing steps into logical units with optional conditional execution (`input_variable`/`equals`), session pinning, and atomic transactions. |
+| [**Conditional Branching (`<if>`, `<then>`, `<else>`)**](if_then_else.md) | Dynamic branching using variable equality (`input_variable`/`equals`) or expression evaluation (`condition`). |
+| [**Dataset Iteration (`<foreach>` / `<loop>`)**](foreach.md) | Row-by-row SQL cursor iteration in `O(1)` streaming mode (`stream="true"`) or in-memory buffered mode with automatic column binding. |
 | [**Conditional Loops (`<while>`)**](while.md) | State-driven polling and pagination loops with `WHILE_INDEX` tracking and `max_iterations` safety guards. |
 | [**Concurrent Worker Pools (`<parallel>`)**](parallel.md) | Multi-threaded execution (`max_threads`) with isolated variable cloning, cooperative cancellation, and collision namespacing. |
-| [**Declarative Assertions (`<assert>`)**](assert.md) | Data quality gates with `halt` vs. `warn` policies, failure flag variables (`fail_var`), and nested `<on_failure>` recovery blocks. |
+| [**Distributed Lock Container (`<lock>`)**](lock.md) | Distributed mutual-exclusion locks around critical pipeline steps backed by Redis, etcd, PostgreSQL, SQL Server, MySQL, SQLite, or Oracle. |
+| [**Declarative Assertions (`<assert>`)**](assert.md) | Data quality gates with `halt` vs. `warn` policies, failure flag variables (`output_variable`), and nested `<on_failure>` recovery blocks. |
 
 ---
 
@@ -254,8 +258,8 @@ go build -o crypto_tool.exe ./crypto_tool
     </databases>
 
     <preflight>
-        <sql id="ping_source" db="source_pg" output_var="SourceReady">SELECT 'OK';</sql>
-        <assert id="verify_source" var="SourceReady" equals="OK" message="Source PostgreSQL database is unreachable!" />
+        <sql id="ping_source" db="source_pg" output_variable="SourceReady">SELECT 'OK';</sql>
+        <assert id="verify_source" input_variable="SourceReady" equals="OK" message="Source PostgreSQL database is unreachable!" />
     </preflight>
 
     <flow>
@@ -266,7 +270,7 @@ go build -o crypto_tool.exe ./crypto_tool
                   target_table="dbo.StagingVIPOrders"
                   batch_size="10000"
                   tablock="true"
-                  output_var="RowsCopied">
+                  output_variable="RowsCopied">
             SELECT order_id, customer_id, order_date, total_amount
             FROM orders
             WHERE total_amount >= {{MinSpend}};
