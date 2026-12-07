@@ -53,6 +53,7 @@ nav:
   - Tutorials:
       - "📚 CLI — Getting Started with the CLI": guides/TUTORIAL_CLI.md
       - "📚 FreeBSD API Active Directory Integration Guide": guides/FREEBSD_API_AD_INTEGRATION_GUIDE.md
+      - "📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS": guides/FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE.md
       - "📚 FreeBSD UI Active Directory Integration Guide": guides/FREEBSD_FLOWUI_AD_INTEGRATION_GUIDE.md
 
   - Build Guide:

@@ -13,7 +13,7 @@ The `<script>` node accepts the following attributes:
 | Attribute | XML Schema Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `xs:string` | Auto (`script_N`) | Unique step identifier used for logging, telemetry, and execution flow tracking. |
-| `language` / `lang` | `xs:string` | `powershell` (in Builder) | The script engine or interpreter runtime (`go`, `lua`, `powershell`, `pwsh`, `bash`, `sh`, `cmd`, `git-bash`, `zsh`, `csx`, `sql`). |
+| `language` / `lang` | `xs:string` | `powershell` (in Builder) | The script engine or interpreter runtime (`go`, `lua`, `powershell`, `pwsh`, `bash`, `sh`, `cmd`, `git-bash`, `zsh`, `csx`). |
 | `file_path` / `file` / `path` | `xs:string` | *None* | Path to an external script file on disk (supports `{{Var}}` interpolation and UTF-8 / UTF-16 BOM auto-detection). |
 | `output_variable` | `xs:string` | *None* | Pipeline variable name that receives the captured standard output (`stdout` / `print(...)`) of the script. |
 | `input_variable` | `xs:string` | *None* | Name of an existing pipeline variable containing the script code to execute. When specified, overrides the XML body content. |
@@ -22,10 +22,6 @@ The `<script>` node accepts the following attributes:
 | `on_error` | `xs:string` | `stop` | Failure policy when the script exits with a non-zero code (`stop`, `continue`, `retry`). |
 | `retry_count` | `xs:int` | `0` | Number of retry attempts when `on_error="retry"`. |
 | `retry_interval` | `xs:string` | `1s` | Delay duration between retry attempts (e.g., `2s`, `10s`). |
-| `db` / `database` | `xs:string` | *None* | Database connection alias for `language="sql"` or database-bound operations. |
-| `target_db` | `xs:string` | *None* | Destination database connection alias for cross-database streaming. |
-| `target_table` | `xs:string` | *None* | Target table name for streaming operations. |
-| `batch_size` | `xs:int` | `500` | Chunk batch size for bulk data operations. |
 
 ---
 
@@ -43,7 +39,6 @@ The `<script>` node accepts the following attributes:
 | **Git Bash** | `git-bash`, `gitbash` | ✅ | ⚠️ | ⚠️ | ⚠️ | Git for Windows installed | Specifically targets Git's Bash binary on Windows (`C:\Program Files\Git\bin\bash.exe`). |
 | **Z Shell** | `zsh` | ❌ | ✅ | ✅ | ✅ | `/bin/zsh` | Default login shell on modern macOS; standard on Linux/FreeBSD. |
 | **C# Script (.NET)** | `csx`, `dotnet-script` | ✅ | ✅ | ✅ | ✅ | `dotnet-script` CLI tool | Executes C# code with Roslyn compiler. Requires .NET SDK 10+ and `dotnet-script`. |
-| **SQL Script** | `sql` | ✅ | ✅ | ✅ | ✅ | Configured `<database>` in pipeline | Executes native SQL against target database connection. |
 
 > [!TIP]
 > **Cross-Platform Recommendation**: For pipelines intended to run seamlessly across Windows, Linux containers, macOS, and FreeBSD runners, prefer **`language="go"`** or **`language="lua"`**. Because both the Go (Yaegi) and Lua (Gopher-Lua) interpreters are embedded directly within the Flow executable, your pipeline requires **zero external software or interpreter installations** on target machines.
