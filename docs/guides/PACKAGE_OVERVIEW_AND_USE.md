@@ -436,7 +436,7 @@ classDiagram
 
 ---
 
-### 2.6 Pipeline Execution Engine (`executor.go` & `workdir.go`)
+### 2.6 Pipeline Execution Engine (`executor.go`)
 
 | Endpoint | Signature | Description |
 | :--- | :--- | :--- |
