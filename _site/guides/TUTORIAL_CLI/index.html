@@ -1,0 +1,5216 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation">
+      
+      
+      
+        <link rel="canonical" href="https://etl-madness.github.io/flow-docs/guides/TUTORIAL_CLI/">
+      
+      
+        <link rel="prev" href="../ENVIRONMENT_VARIABLES/">
+      
+      
+        <link rel="next" href="../FREEBSD_API_AD_INTEGRATION_GUIDE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>📚 CLI — Getting Started with the CLI - Flow ETL Ecosystem — Component Guide Handbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/handbook-nav.css?v=4">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cli-getting-started" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-header__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../../flow-mascot.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Flow ETL Ecosystem — Component Guide Handbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              📚 CLI — Getting Started with the CLI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-nav__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../../flow-mascot.png" alt="logo">
+
+    </a>
+    Flow ETL Ecosystem — Component Guide Handbook
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview & Ecosystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 hub — Flow Ecosystem Documentation Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flow_executable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 flow executable — Standalone Flow CLI Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUSINESS_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 summary — Business & Executive Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUILDER_SLIDESHOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 builder — CLI Builtin Visual Builder Tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AUTOMATION_ETL_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 etl — Automation & ETL Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ENVIRONMENT_VARIABLES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Environment Variables — FlowUI & go-flowAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI — Getting Started with the CLI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI — Getting Started with the CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#installing-flow-from-source-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing Flow from Source locally
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installing Flow from Source locally">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-and-install-flow-on-linux-macos-and-freebsd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build and Install Flow on Linux, macOS, and FreeBSD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-and-install-flow-on-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build and Install Flow on Windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-install-using-os-package-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (Optional) Install using OS Package Formats
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getting-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting Help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-flow-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the Flow CLI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setting-up-an-etl-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setting Up an ETL Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#basic-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Basic Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-by-identifying-your-data-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start by identifying your data sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Connections
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logging-database-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logging Database Connection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-a-basic-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Basic Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating a Basic Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defining-database-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defining Database Connections
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-sql-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example SQL Processing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-conditional-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example Conditional Execution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#running-the-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_FLOWUI_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Build Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GO-FLOW_CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `go-flow` with Build-in Web Builder)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW-CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `flow-cli` CLI only
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DOCKERHUB-COMPOSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Run Flow UI/API from Docker Hub with Docker Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Compilation and Build Guide — Flow API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_KERBEROS_SIDECAR_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Active Directory Kerberos Sidecar Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_DATABASE_SCHEMA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Database Schema Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_SCHEMA_AND_TABLE_OVERRIDES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Customizing Database Schema & Table Names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_ENDPOINTS_REFERENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Endpoints Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_UI_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_UI_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline Setup
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pipeline Setup
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variables&gt; — Container for initial pipeline variable declarations, override hierarchy, and runtime scoping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variable&gt; — Initializes a named pipeline variable with explicit type conversion and variable interpolation support.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preflight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;preflight&gt; — A container for pre-execution quality gates, environment readiness checks, and assertions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;flow&gt; — Main execution container for sequential, conditional, iterative, and concurrent pipeline steps.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Control Flow
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;group&gt; — Groups pipeline steps together with conditional execution, atomic transactions, session connection pinning, and timeouts.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../if_then_else/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;if&gt; — Evaluates an expression or variable equality to execute steps in &lt;then&gt; and &lt;else&gt; branches.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foreach/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;foreach&gt; — Iterates over rows returned by a SQL query with constant-memory streaming or optional buffering.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../while/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;while&gt; — Executes inner steps repeatedly while a condition expression remains true.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parallel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;parallel&gt; — Executes child branches or tasks concurrently across multiple goroutines with synchronization.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;lock&gt; — Distributed mutual-exclusion lock container backed by Redis, etcd, or relational SQL databases.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality & Validation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quality & Validation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;assert&gt; — Enforces data quality rules and halts or warns if an expression fails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;script&gt; — Executes dynamic code with cross-platform runtimes (Go, Lua, PowerShell Core, Windows PowerShell, Bash, Cmd, .NET Script).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../golang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 golang — Embedded Go Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 lua — Embedded Lua Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../csx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 csx — C# Scripting Guide (dotnet-script)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../powershell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 powershell — PowerShell Scripting Guide (pwsh & Windows PowerShell)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bash/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 bash — Bash & POSIX Shell Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database & SQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Database & SQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql&gt; — Executes a SQL statement or query with variable binding and optional result mapping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query into a destination table (including HDFS-staged Hive/Impala loads).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql_and_sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 sql + sql_bulk — SQL & SQL Bulk Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../db_select_template_stdio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 os.stdio — DB Query to Template & Standard I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value & Cache
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Key-Value & Cache
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../kv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kv&gt; / &lt;kv_bulk&gt; — Executes atomic and batch key-value operations against embedded or remote KV stores.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadoop & Big Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hadoop & Big Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../yarn_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template & Transform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Template & Transform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template_and_template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 template + html — Template & HTML Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template&gt; — Renders text, SQL queries, or configurations using Go text/template with custom pipeline helpers.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template_html&gt; — Safely renders contextual HTML templates with automatic escaping for reports and emails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File & Storage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    File & Storage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../file_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_read&gt; — Reads file contents from disk into a pipeline variable.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../file_save/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_save&gt; — Writes variable text, bytes, or template outputs to a file on disk.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../excel_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_read&gt; — Parses Excel worksheets into structured pipeline rows and variables.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../excel_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_write&gt; — Exports SQL query results into styled multi-tab Excel spreadsheets.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Extraction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data Extraction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../json_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;json_path&gt; — Queries JSON strings or documents using JSONPath expressions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../json_path_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 json_path — JSON Path Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../yaml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yaml_path&gt; — Extracts scalar or complex structures from YAML strings and manifests.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../xml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;xml_xpath&gt; / &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration & Web
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integration & Web
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../http_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;http_client&gt; — Executes HTTP GET/POST/PUT/DELETE requests with headers and payload handling.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI & Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CLI & Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPLETE_CLI_OPTIONS_AND_ARGUMENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 cli_options — Complete CLI Options & Arguments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SUMMARY_OF_AVAILABLE_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 options — Summary of Available Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFIG_HIERARCHY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 config — Configuration Hierarchy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_WITH_REMOTE_FILE_SOURCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 remote_source — Remote File Sources (HTTP/S3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USING_DESCRIPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 descriptions — Using Node Descriptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_UTF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 utf_encoding — UTF-8 & UTF-16 Encoding Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI Utilities
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Companion CLI Utilities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../db_import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ db_import (db_importer) — Database XML Importer & Exporter CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../crypto_tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 crypto_tool — Standalone Cryptographic & Digital Signature CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security & Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security & Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ENCRYPTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 encryption — AES-256-GCM Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 signatures — Digital Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMBINED_ENCRYPTION_AND_SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 crypto_combined — Combined Encryption & Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY_ORDER_AND_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 security_order — Security Order & Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
+        
+          
+          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations & Debugging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_18">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations & Debugging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TIMEOUTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Timeouts — Overview of how each nodes timeouts are handled
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../database_connection_strings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Database connection strings — Connection Strings & Driver Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_TRANSACTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Transactions — Database Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_LOGGING_CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_logging — Database Logging Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_DATABASE_XML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_xml — Database XML Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_DB_IMPORTER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_importer — DB Importer Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FAILURE_RESPONSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 failure — Failure Response & Retries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEBUGGING_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 debugging — Pipeline Debugging Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer & Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer & Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PACKAGE_OVERVIEW_AND_USE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Flow Package Overview — Using Flow Packages in your code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_execution_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 execution — Execution Engine Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_observability_usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 observability — Observability & Event Sinks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_builder_modal_tooltips_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 modal_tooltips — Builder Modal & Tooltips Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_themes_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 themes — Studio Themes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/go_logfile_example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_logfile — Go Logfile Pipeline Example
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/go_logfile_example_results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_results — Go Logfile Execution Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prometheus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 prometheus — Prometheus & OpenTelemetry Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="cli-getting-started">CLI Getting Started</h1>
+<p>note: in progress</p>
+<p>Welcome to the tutorial for our ETL Madness flow. In this guide, we will walk you through the steps to set up and use the ETL flow effectively.</p>
+<h2 id="overview">Overview</h2>
+<p>In this tutorial, we will cover the basic steps to set up and use the ETL Madness flow, including installation, configuration, and running the flow command line interface (CLI).</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before you begin, ensure you have the following installed:</p>
+<ul>
+<li>Flow (go-flow) <a href="https://github.com/etl-madness/go-flow">https://github.com/etl-madness/go-flow</a></li>
+<li>Go 1.26 <a href="https://golang.org/doc/install">https://golang.org/doc/install</a></li>
+</ul>
+<h2 id="installation">Installation</h2>
+<p>Quick start by cloning the repository and building the Flow binary for your platform.
+The following sections will guide you through building and installing Flow on different platforms.
+There are multiple ways to install Flow depending on your operating system and preferences. The first set of examples will cover building and installing Flow from source, and installing locally, while the later section will cover installing using OS package formats.</p>
+<h3 id="installing-flow-from-source-locally">Installing Flow from Source locally</h3>
+<p>To install Flow from source locally, you need to clone the repository and build the binary for your platform. Follow the instructions for your operating system below.</p>
+<h4 id="build-and-install-flow-on-linux-macos-and-freebsd">Build and Install Flow on Linux, macOS, and FreeBSD</h4>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/etl-madness/go-flow.git
+<span class="nb">cd</span><span class="w"> </span>go-flow
+go<span class="w"> </span>build<span class="w"> </span>-o<span class="w"> </span>flow<span class="w"> </span>.
+sudo<span class="w"> </span>mv<span class="w"> </span>flow<span class="w"> </span>~/.local/bin/flow
+</code></pre></div>
+<h4 id="build-and-install-flow-on-windows">Build and Install Flow on Windows</h4>
+<div class="highlight"><pre><span></span><code><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">etl-madness</span><span class="p">/</span><span class="n">go-flow</span><span class="p">.</span><span class="n">git</span>
+<span class="nb">cd </span><span class="n">go-flow</span>
+<span class="n">go</span> <span class="n">build</span> <span class="n">-o</span> <span class="n">flow</span><span class="p">.</span><span class="n">exe</span> <span class="p">.</span>
+<span class="nb">move </span><span class="n">flow</span><span class="p">.</span><span class="n">exe</span> <span class="nv">$env:LOCALAPPDATA</span><span class="p">\</span><span class="n">Programs</span><span class="p">\</span><span class="n">flow</span><span class="p">\</span><span class="n">flow</span><span class="p">.</span><span class="n">exe</span>
+</code></pre></div>
+<h3 id="optional-install-using-os-package-formats">(Optional) Install using OS Package Formats</h3>
+<p>Follow the instructions in the packaging README to install Flow using your preferred OS package format.</p>
+<p><a href="https://github.com/etl-madness/go-flow/blob/main/packaging/README.md">go-flow Packaging README</a></p>
+<h3 id="getting-help">Getting Help</h3>
+<p>If you encounter any issues or have questions while using the ETL Madness flow, you can get help through the following channels:</p>
+<ul>
+<li>Check the <a href="https://github.com/etl-madness/go-flow">go-flow GitHub repository</a> for issues and discussions.</li>
+<li>Refer to the <a href="https://etl-madness.github.io/flow-docs/">documentation</a> for detailed guides and references.</li>
+<li>Join the community discussions or reach out to the maintainers for support.</li>
+</ul>
+<h2 id="running-the-flow-cli">Running the Flow CLI</h2>
+<p>Once you have installed Flow, you can start using the CLI to run your ETL flows. The basic syntax for running Flow commands is:</p>
+<div class="highlight"><pre><span></span><code>flow<span class="w"> </span>&lt;command&gt;<span class="w"> </span><span class="o">[</span>flags<span class="o">]</span>
+</code></pre></div>
+<p>To see a list of available commands and options, you can use:</p>
+<div class="highlight"><pre><span></span><code>flow<span class="w"> </span>-help
+</code></pre></div>
+<h2 id="setting-up-an-etl-flow">Setting Up an ETL Flow</h2>
+<p>To set up an ETL flow using the Flow CLI, you typically need to define your flow configuration and then run the appropriate commands to execute it. The following steps outline the basic process:</p>
+<ol>
+<li>Create a flow configuration file (e.g., <code>jobname.xml</code>) that defines your ETL steps and data sources.</li>
+<li>Use the <code>flow run</code> command to execute the flow based on your configuration.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>flow<span class="w">  </span>-f<span class="w"> </span>jobname.xml
+</code></pre></div>
+<h2 id="basic-pipeline">Basic Pipeline</h2>
+<p>A basic ETL pipeline in Flow typically consists of defining your data sources, transformations, and destinations within the flow configuration file. Once defined, you can execute the pipeline using the Flow CLI as shown in the previous section.</p>
+<h3 id="start-by-identifying-your-data-sources">Start by identifying your data sources</h3>
+<p>In your flow configuration file, define the data sources that your ETL pipeline will extract data from. This could include databases, APIs, or flat files. Each data source should be properly configured with the necessary connection details and credentials.</p>
+<h3 id="database-connections">Database Connections</h3>
+<p>Specify the database type, host, port, username, password, and database name. Ensure that the connection details are correctly formatted and that the necessary database drivers are available. These can be defined in variables or directly in the <databases/> section of your flow configuration file.</p>
+<p>If you define a connection string as a variable, you can reference it in the database section using the <code>{{variable_name}}</code> syntax. This allows you to centralize your connection details and makes it easier to update them without modifying multiple sections of your flow configuration file. If you don't want to, you can include the connection string directly in the database section.</p>
+<h3 id="logging-database-connection">Logging Database Connection</h3>
+<p>If you want automatic logging to a database, flow will handle the logging for you, but you should define a dedicated logging database connection <code>log_db</code>. Once <code>log_db</code> is defined, Flow will use it to store logs related to the execution of your ETL pipeline, assuming you have correctly configured the connection details and have the necessary permissions to write to the logging database, and that the database schema supports the required logging tables.</p>
+<p>Schema for the logging database can be found in detail under <a href="../DATABASE_LOGGING_CONFIGURATION/">DATABASE_LOGGING_CONFIGURATION.md</a></p>
+<h2 id="creating-a-basic-pipeline">Creating a Basic Pipeline</h2>
+<p>Walk through the steps to create a basic ETL pipeline using the Flow CLI. This will include defining database connections, setting up variables, and configuring the pipeline structure.</p>
+<h3 id="defining-database-connections">Defining Database Connections</h3>
+<p>Database connections are defined using the <code>&lt;databases/&gt;</code> section in your flow configuration file. Each database connection should have a unique name, specify the driver, and provide the connection string along with optional connection pool settings.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;pipeline</span><span class="w"> </span><span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+<span class="w">          </span><span class="na">xsi:noNamespaceSchemaLocation=</span><span class="s">"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd"</span>
+<span class="w">          </span><span class="na">id=</span><span class="s">"jobname"</span><span class="nt">&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;variables&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver1.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-target"</span><span class="w"> </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">         </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver2.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-source"</span><span class="w"> </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver1.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-logger"</span><span class="w"> </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/variables&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;databases&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{log_db_cs}}"</span><span class="w"> </span><span class="na">conn_max_lifetime_seconds=</span><span class="s">"300"</span><span class="w"> </span><span class="na">max_idle_conns=</span><span class="s">"10"</span><span class="w"> </span><span class="na">max_open_conns=</span><span class="s">"25"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{target_cs}}"</span><span class="w"> </span><span class="na">conn_max_lifetime_seconds=</span><span class="s">"300"</span><span class="w"> </span><span class="na">max_idle_conns=</span><span class="s">"10"</span><span class="w"> </span><span class="na">max_open_conns=</span><span class="s">"25"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{source_cs}}"</span><span class="w"> </span><span class="na">conn_max_lifetime_seconds=</span><span class="s">"300"</span><span class="w"> </span><span class="na">max_idle_conns=</span><span class="s">"10"</span><span class="w"> </span><span class="na">max_open_conns=</span><span class="s">"25"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/databases&gt;</span>
+
+<span class="nt">&lt;/pipeline&gt;</span>
+</code></pre></div>
+<h3 id="example-sql-processing">Example SQL Processing</h3>
+<p>Next, you can run your ETL pipeline using the Flow CLI, and it will automatically log the execution details to the <code>log_db</code> database as long as it is properly configured.</p>
+<p>In this example, we create a table on the target database (<code>target_db</code>) to store the daily sales summary selected from the source database (<code>source_db</code>).</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;pipeline</span><span class="w"> </span><span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+<span class="w">          </span><span class="na">xsi:noNamespaceSchemaLocation=</span><span class="s">"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd"</span>
+<span class="w">          </span><span class="na">id=</span><span class="s">"jobname"</span><span class="nt">&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;variables&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver1.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-target"</span><span class="w"> </span>
+<span class="w">        </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">         </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver2.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-source"</span><span class="w"> </span>
+<span class="w">         </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db_cs"</span><span class="w"> </span><span class="na">value=</span><span class="s">"sqlserver://dbserver1.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-logger"</span><span class="w"> </span>
+<span class="w">        </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/variables&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;databases&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{log_db_cs}}"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{target_cs}}"</span><span class="w"> </span><span class="na">conn_max_lifetime_seconds=</span><span class="s">"300"</span><span class="w"> </span><span class="na">max_idle_conns=</span><span class="s">"10"</span><span class="w"> </span><span class="na">max_open_conns=</span><span class="s">"25"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{source_cs}}"</span><span class="w"> </span><span class="na">conn_max_lifetime_seconds=</span><span class="s">"300"</span><span class="w"> </span><span class="na">max_idle_conns=</span><span class="s">"10"</span><span class="w"> </span><span class="na">max_open_conns=</span><span class="s">"25"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/databases&gt;</span>
+<span class="w">    </span><span class="nt">&lt;flow&gt;</span>
+<span class="w">        </span><span class="nt">&lt;sql</span><span class="w"> </span><span class="na">id=</span><span class="s">"create_daily_sales_summary_target_table"</span><span class="w"> </span><span class="na">db=</span><span class="s">"target_db"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="cp">&lt;![CDATA[</span>
+<span class="cp">                DROP TABLE IF EXISTS daily_sales_summary ;</span>
+<span class="cp">                CREATE TABLE daily_sales_summary (</span>
+<span class="cp">                                customer_id INT NOT NULL,</span>
+<span class="cp">                                total_amount INT NOT NULL,</span>
+<span class="cp">                                order_count INT NOT NULL,</span>
+<span class="cp">                                summary_date datetime2(7) NOT NULL</span>
+<span class="cp">                            );</span>
+<span class="cp">            ]]&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/sql&gt;</span>
+
+<span class="w">        </span><span class="cm">&lt;!-- Stream aggregated rows directly into SQLite --&gt;</span>
+<span class="w">        </span><span class="nt">&lt;sql_bulk</span><span class="w"> </span><span class="na">id=</span><span class="s">"sync_daily_sales"</span>
+<span class="w">                  </span><span class="na">db=</span><span class="s">"source_db"</span>
+<span class="w">                  </span><span class="na">target_db=</span><span class="s">"target_db"</span>
+<span class="w">                  </span><span class="na">target_table=</span><span class="s">"daily_sales_summary"</span>
+<span class="w">                  </span><span class="na">batch_size=</span><span class="s">"5000"</span>
+<span class="w">                  </span><span class="na">output_variable=</span><span class="s">"ROWS_COPIED"</span><span class="nt">&gt;</span>
+<span class="w">                     </span><span class="cp">&lt;![CDATA[</span>
+<span class="cp">                        SELECT </span>
+<span class="cp">                            customer_id,</span>
+<span class="cp">                            SUM(amount) AS total_amount,</span>
+<span class="cp">                            COUNT(*) AS order_count,</span>
+<span class="cp">                            order_date  AS summary_date</span>
+<span class="cp">                        FROM orders</span>
+<span class="cp">                        WHERE order_date &gt;= DATEADD(day, -1, GETUTCDATE())</span>
+<span class="cp">                        GROUP BY customer_id, order_date;</span>
+<span class="cp">                    ]]&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/sql_bulk&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;/flow&gt;</span>
+<span class="nt">&lt;/pipeline&gt;</span>
+</code></pre></div>
+<h3 id="example-conditional-execution">Example Conditional Execution</h3>
+<p>Lets say the source database contains an <code>WorkOrder</code> table with several columns but only want to process data modified on or after a certain date, specifically the <code>ModifiedDate</code> column. You want to copy latest workoders data from the source database to the target database only if there are available orders to copy and only sync the results to the target database if there are available orders. The XML configuration for such a pipeline would look like this:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;pipeline</span><span class="w"> </span><span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+<span class="w">    </span><span class="na">xsi:noNamespaceSchemaLocation=</span><span class="s">"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd"</span>
+<span class="w">    </span><span class="na">id=</span><span class="s">"jobname"</span><span class="nt">&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;variables&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_cs"</span>
+<span class="w">            </span><span class="na">value=</span><span class="s">"sqlserver://db1.example.com:1433?database=AdventureWorks2019&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-source"</span>
+<span class="w">            </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_cs"</span>
+<span class="w">            </span><span class="na">value=</span><span class="s">"sqlserver://db2.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=jobname-target"</span><span class="w"> </span>
+<span class="w">            </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;variable</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db_cs"</span><span class="w"> </span>
+<span class="w">            </span><span class="na">value=</span><span class="s">"sqlserver://db2.example.com:1433?database=EXAMPLE&amp;amp;integrated+security=true&amp;amp;trustServerCertificate=true&amp;amp;app+name=log_db_cs"</span><span class="w"> </span>
+<span class="w">            </span><span class="na">type=</span><span class="s">"string"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/variables&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;databases&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"log_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{log_db_cs}}"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"target_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{target_cs}}"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;database</span><span class="w"> </span><span class="na">name=</span><span class="s">"source_db"</span><span class="w"> </span><span class="na">driver=</span><span class="s">"sqlserver"</span><span class="w"> </span><span class="na">connection_string=</span><span class="s">"{{source_cs}}"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/databases&gt;</span>
+<span class="w">    </span><span class="nt">&lt;flow&gt;</span>
+<span class="w">        </span><span class="nt">&lt;sql</span><span class="w"> </span><span class="na">id=</span><span class="s">"check_if_daily_sales_is_present"</span><span class="w"> </span><span class="na">db=</span><span class="s">"target_db"</span><span class="w"> </span><span class="na">output_variable=</span><span class="s">"available_orders"</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="cp">&lt;![CDATA[</span>
+
+<span class="cp">                    SELECT count(*) as available_orders</span>
+<span class="cp">                    FROM [AdventureWorks2019].[Production].[WorkOrder]</span>
+<span class="cp">                    WHERE [ModifiedDate] &gt;= DATEADD(year, -20, GETDATE());</span>
+
+<span class="cp">            ]]&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/sql&gt;</span>
+<span class="w">        </span><span class="nt">&lt;if</span><span class="w"> </span><span class="na">id=</span><span class="s">"check_daily_orders"</span><span class="w"> </span><span class="na">input_variable=</span><span class="s">"available_orders"</span><span class="w"> </span><span class="na">equals=</span><span class="s">"0"</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;then&gt;</span>
+<span class="w">                </span><span class="nt">&lt;template</span><span class="w"> </span><span class="na">id=</span><span class="s">"not_running_daily_sales"</span><span class="w"> </span><span class="na">output_variable=</span><span class="s">"available_orders"</span><span class="nt">&gt;</span>
+<span class="w">                    </span>Available<span class="w"> </span>orders:<span class="w"> </span>{{.available_orders}},<span class="w"> </span>not<span class="w"> </span>processing<span class="w"> </span>data.
+<span class="w">                </span><span class="nt">&lt;/template&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/then&gt;</span>
+<span class="w">            </span><span class="nt">&lt;else&gt;</span>
+<span class="w">                </span><span class="nt">&lt;template</span><span class="w"> </span><span class="na">id=</span><span class="s">"running_daily_sales"</span><span class="w"> </span><span class="na">output_variable=</span><span class="s">"available_orders"</span><span class="nt">&gt;</span>
+<span class="w">                    </span>Available<span class="w"> </span>orders:<span class="w"> </span>{{.available_orders}},<span class="w"> </span>processing<span class="w"> </span>data.
+<span class="w">                </span><span class="nt">&lt;/template&gt;</span>
+
+<span class="w">                </span><span class="nt">&lt;sql</span><span class="w"> </span><span class="na">id=</span><span class="s">"create_daily_sales_summary_target_table"</span><span class="w"> </span><span class="na">db=</span><span class="s">"target_db"</span><span class="nt">&gt;</span>
+<span class="w">                    </span><span class="cp">&lt;![CDATA[</span>
+<span class="cp">                        BEGIN</span>
+<span class="cp">                        DROP TABLE IF EXISTS [WorkOrder];</span>
+<span class="cp">                            CREATE TABLE [WorkOrder](</span>
+<span class="cp">                                [WorkOrderID] [int] IDENTITY(1,1) NOT NULL,</span>
+<span class="cp">                                [ProductID] [int] NOT NULL,</span>
+<span class="cp">                                [OrderQty] [int] NOT NULL,</span>
+<span class="cp">                                [StockedQty]  AS (isnull([OrderQty]-[ScrappedQty],(0))),</span>
+<span class="cp">                                [ScrappedQty] [smallint] NOT NULL,</span>
+<span class="cp">                                [StartDate] [datetime] NOT NULL,</span>
+<span class="cp">                                [EndDate] [datetime] NULL,</span>
+<span class="cp">                                [DueDate] [datetime] NOT NULL,</span>
+<span class="cp">                                [ScrapReasonID] [smallint] NULL,</span>
+<span class="cp">                                [ModifiedDate] [datetime] NOT NULL);</span>
+
+<span class="cp">                        END</span>
+<span class="cp">                    ]]&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/sql&gt;</span>
+
+<span class="w">                </span><span class="cm">&lt;!-- Stream aggregated rows directly into SQLite --&gt;</span>
+<span class="w">                </span><span class="nt">&lt;sql_bulk</span><span class="w"> </span><span class="na">id=</span><span class="s">"sync_daily_workorders"</span>
+<span class="w">                    </span><span class="na">db=</span><span class="s">"source_db"</span>
+<span class="w">                    </span><span class="na">target_db=</span><span class="s">"target_db"</span>
+<span class="w">                    </span><span class="na">target_table=</span><span class="s">"WorkOrder"</span>
+<span class="w">                    </span><span class="na">batch_size=</span><span class="s">"5000"</span>
+<span class="w">                    </span><span class="na">output_variable=</span><span class="s">"ROWS_COPIED"</span><span class="nt">&gt;</span>
+<span class="w">                            </span><span class="cp">&lt;![CDATA[</span>
+<span class="cp">                                SELECT </span>
+<span class="cp">                                    [WorkOrderID],</span>
+<span class="cp">                                    [ProductID],</span>
+<span class="cp">                                    [OrderQty],</span>
+<span class="cp">                                    [ScrappedQty],</span>
+<span class="cp">                                    [StartDate],</span>
+<span class="cp">                                    [EndDate],</span>
+<span class="cp">                                    [DueDate],</span>
+<span class="cp">                                    [ScrapReasonID],</span>
+<span class="cp">                                    [ModifiedDate]</span>
+<span class="cp">                                FROM [AdventureWorks2019].[Production].[WorkOrder]</span>
+<span class="cp">                                WHERE [ModifiedDate] &gt;= DATEADD(year, -20, GETDATE());</span>
+<span class="cp">                            ]]&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/sql_bulk&gt;</span>
+<span class="w">                </span><span class="nt">&lt;sql</span><span class="w"> </span><span class="na">id=</span><span class="s">"workorder_copied_count"</span><span class="w"> </span><span class="na">db=</span><span class="s">"target_db"</span><span class="w"> </span><span class="na">output_variable=</span><span class="s">"copied_orders"</span><span class="nt">&gt;</span>
+<span class="w">                    </span><span class="cp">&lt;![CDATA[</span>
+
+<span class="cp">                        SELECT count(*) as copied_orders</span>
+<span class="cp">                            FROM [WorkOrder] ;</span>
+
+<span class="cp">                    ]]&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/sql&gt;</span>
+
+<span class="w">                </span><span class="nt">&lt;template</span><span class="w"> </span><span class="na">id=</span><span class="s">"ReportResultsCopied"</span><span class="w"> </span><span class="na">output_variable=</span><span class="s">"copied_orders"</span><span class="nt">&gt;</span>
+<span class="w">                    </span>Copied<span class="w"> </span>orders:<span class="w"> </span>{{.copied_orders}},<span class="w"> </span>processing<span class="w"> </span>data.
+<span class="w">                </span><span class="nt">&lt;/template&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/else&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/if&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/flow&gt;</span>
+<span class="nt">&lt;/pipeline&gt;</span>
+</code></pre></div>
+<h3 id="running-the-pipeline">Running the Pipeline</h3>
+<p>To run the pipeline, use the following command in your terminal:</p>
+<p>The command below runs the pipeline defined in your XML file with streaming output and node-level logging enabled.
+By adding the <code>-format stream</code> flag, the output will be streamed in real-time.
+The <code>-node-output true</code> flag enables logging at the node level, providing detailed information about each step in the pipeline.</p>
+<div class="highlight"><pre><span></span><code>flow<span class="w">  </span>-f<span class="w"> </span>path/to/your/pipeline.xml<span class="w"> </span>-format<span class="w"> </span>stream<span class="w"> </span>-node-output<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>The logging results would look similar to the following, showing detailed information for each node in the pipeline as it executes:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">[</span><span class="n">run_id</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,</span><span class="k">RIGHT</span><span class="p">([</span><span class="n">file_path</span><span class="p">],</span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">job_name</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">status</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">started_at</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">finished_at</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">duration_ms</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">task_count</span><span class="p">]</span>
+<span class="w">  </span><span class="c1">--  ,[user_name]</span>
+<span class="w">  </span><span class="c1">--  ,[os_user_name]</span>
+<span class="w">  </span><span class="c1">--  ,[db_user_name]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">spid</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">application_name</span><span class="p">]</span>
+<span class="w">  </span><span class="c1">--  ,[hostname]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">error_message</span><span class="p">]</span>
+<span class="w">      </span><span class="p">,[</span><span class="n">created_at</span><span class="p">]</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="p">[</span><span class="n">dbo</span><span class="p">].[</span><span class="n">pipeline_runs</span><span class="p">]</span>
+<span class="w">  </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">desc</span><span class="p">;</span>
+</code></pre></div>
+<p><code>query results</code></p>
+<table>
+<thead>
+<tr>
+<th>run_id</th>
+<th>job_name</th>
+<th>status</th>
+<th>started_at</th>
+<th>finished_at</th>
+<th>duration_ms</th>
+<th>task_count</th>
+<th>spid</th>
+<th>application_name</th>
+<th>error_message</th>
+<th>created_at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>jobname.xml</td>
+<td>succeeded</td>
+<td>2026-11-19 01:02:59.3549922 +00:00</td>
+<td>2026-11-19 01:02:59.9779761 +00:00</td>
+<td>622</td>
+<td>2</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>2026-11-19 01:02:59.9788144 +00:00</td>
+</tr>
+<tr>
+<td>0f3d05ff2716a90bd8ee0598587f96e4</td>
+<td>jobname.xml</td>
+<td>succeeded</td>
+<td>2026-11-19 00:53:22.9502166 +00:00</td>
+<td>2026-11-19 00:53:23.5885658 +00:00</td>
+<td>638</td>
+<td>2</td>
+<td>56</td>
+<td>log_db_cs</td>
+<td></td>
+<td>2026-11-19 00:53:23.5892341 +00:00</td>
+</tr>
+<tr>
+<td>360d218f1e3cf0cdf08723376adc5ea2</td>
+<td>jobname.xml</td>
+<td>succeeded</td>
+<td>2026-11-19 00:52:38.2821001 +00:00</td>
+<td>2026-11-19 00:52:38.3916241 +00:00</td>
+<td>109</td>
+<td>2</td>
+<td>55</td>
+<td>log_db_cs</td>
+<td></td>
+<td>2026-11-19 00:52:38.3926918 +00:00</td>
+</tr>
+</tbody>
+</table>
+<p><code>use run_id</code> to query against the <code>dbo.pipeline_events</code> table.</p>
+<p><strong>Querying Pipeline Events</strong></p>
+<p><code>sql
+SELECT [run_id]
+      ,[execution_id]
+      ,[sequence_num]
+      ,[occurred_at]
+      ,[event_type]
+      ,[node_kind]
+      ,[node_id]
+      ,[status]
+     -- ,[user_name]
+     -- ,[os_user_name]
+    --  ,[db_user_name]
+      ,[spid]
+      ,[application_name]
+    --  ,[hostname]
+    --  ,[options_path]
+      ,[error_message]
+      ,[rows_read]
+      ,[rows_written]
+      ,[rows_affected]
+      ,[created_at]
+      ,[node_output]
+  FROM [dbo].[pipeline_events]
+  where run_id='63c4f148b22604fcc31005ec3fef6e47'</code></p>
+<p><code>query results</code> for the pipeline events would look similar to the following:</p>
+<table>
+<thead>
+<tr>
+<th>run_id</th>
+<th>execution_id</th>
+<th>sequence_num</th>
+<th>occurred_at</th>
+<th>event_type</th>
+<th>node_kind</th>
+<th>node_id</th>
+<th>status</th>
+<th>spid</th>
+<th>application_name</th>
+<th>error_message</th>
+<th>rows_read</th>
+<th>rows_written</th>
+<th>rows_affected</th>
+<th>created_at</th>
+<th>node_output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td></td>
+<td>1</td>
+<td>2026-11-19 01:02:59.4045517 +00:00</td>
+<td>run.started</td>
+<td></td>
+<td></td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4051635 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>a445d79a2048d377c9a5e6ad55c8fdd9</td>
+<td>2</td>
+<td>2026-11-19 01:02:59.4073984 +00:00</td>
+<td>node.started</td>
+<td>sql</td>
+<td>check_if_daily_sales_is_present</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4232469 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>a445d79a2048d377c9a5e6ad55c8fdd9</td>
+<td>3</td>
+<td>2026-11-19 01:02:59.4242314 +00:00</td>
+<td>attempt.started</td>
+<td>sql</td>
+<td>check_if_daily_sales_is_present</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4242314 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>a445d79a2048d377c9a5e6ad55c8fdd9</td>
+<td>4</td>
+<td>2026-11-19 01:02:59.4455779 +00:00</td>
+<td>attempt.finished</td>
+<td>sql</td>
+<td>check_if_daily_sales_is_present</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4455779 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>a445d79a2048d377c9a5e6ad55c8fdd9</td>
+<td>5</td>
+<td>2026-11-19 01:02:59.4467737 +00:00</td>
+<td>node.finished</td>
+<td>sql</td>
+<td>check_if_daily_sales_is_present</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4467737 +00:00</td>
+<td>available_orders</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>a445d79a2048d377c9a5e6ad55c8fdd9</td>
+<td>5</td>
+<td>2026-11-19 01:02:59.4467737 +00:00</td>
+<td>node.finished</td>
+<td>sql</td>
+<td>check_if_daily_sales_is_present</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4467737 +00:00</td>
+<td>available_orders</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>d0a77ad41e5483edb94b498b2ffe9700</td>
+<td>6</td>
+<td>2026-11-19 01:02:59.4479452 +00:00</td>
+<td>node.started</td>
+<td>if</td>
+<td></td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4479452 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>d0a77ad41e5483edb94b498b2ffe9700</td>
+<td>7</td>
+<td>2026-11-19 01:02:59.4484519 +00:00</td>
+<td>attempt.started</td>
+<td>if</td>
+<td></td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4493665 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>57126e8664014d99851675b7587b278e</td>
+<td>8</td>
+<td>2026-11-19 01:02:59.4498913 +00:00</td>
+<td>node.started</td>
+<td>template</td>
+<td>running_daily_sales</td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4505774 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>57126e8664014d99851675b7587b278e</td>
+<td>9</td>
+<td>2026-11-19 01:02:59.4510805 +00:00</td>
+<td>attempt.started</td>
+<td>template</td>
+<td>running_daily_sales</td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4517111 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>57126e8664014d99851675b7587b278e</td>
+<td>10</td>
+<td>2026-11-19 01:02:59.4527827 +00:00</td>
+<td>attempt.finished</td>
+<td>template</td>
+<td>running_daily_sales</td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4527827 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>57126e8664014d99851675b7587b278e</td>
+<td>11</td>
+<td>2026-11-19 01:02:59.4532892 +00:00</td>
+<td>node.finished</td>
+<td>template</td>
+<td>running_daily_sales</td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4542490 +00:00</td>
+<td>Available orders: 72591, processing data.</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>bf4472d39b40278e866ebdd5e8ccc2bd</td>
+<td>12</td>
+<td>2026-11-19 01:02:59.4547568 +00:00</td>
+<td>node.started</td>
+<td>sql</td>
+<td>create_daily_sales_summary_target_table</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4547568 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>bf4472d39b40278e866ebdd5e8ccc2bd</td>
+<td>13</td>
+<td>2026-11-19 01:02:59.4562045 +00:00</td>
+<td>attempt.started</td>
+<td>sql</td>
+<td>create_daily_sales_summary_target_table</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4562045 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>bf4472d39b40278e866ebdd5e8ccc2bd</td>
+<td>14</td>
+<td>2026-11-19 01:02:59.4648842 +00:00</td>
+<td>attempt.finished</td>
+<td>sql</td>
+<td>create_daily_sales_summary_target_table</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4654059 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>bf4472d39b40278e866ebdd5e8ccc2bd</td>
+<td>15</td>
+<td>2026-11-19 01:02:59.4659116 +00:00</td>
+<td>node.finished</td>
+<td>sql</td>
+<td>create_daily_sales_summary_target_table</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4665148 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>9dd49cf1a80d3243df7ffafb25c611c2</td>
+<td>16</td>
+<td>2026-11-19 01:02:59.4670190 +00:00</td>
+<td>node.started</td>
+<td>sql_bulk</td>
+<td>sync_daily_sales</td>
+<td></td>
+<td>99-&gt;97</td>
+<td>jobname-source-&gt;jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4900273 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>9dd49cf1a80d3243df7ffafb25c611c2</td>
+<td>17</td>
+<td>2026-11-19 01:02:59.4913907 +00:00</td>
+<td>attempt.started</td>
+<td>sql_bulk</td>
+<td>sync_daily_sales</td>
+<td></td>
+<td>99-&gt;97</td>
+<td>jobname-source-&gt;jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.4913907 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>9dd49cf1a80d3243df7ffafb25c611c2</td>
+<td>18</td>
+<td>2026-11-19 01:02:59.9043043 +00:00</td>
+<td>attempt.finished</td>
+<td>sql_bulk</td>
+<td>sync_daily_sales</td>
+<td>succeeded</td>
+<td>99-&gt;97</td>
+<td>jobname-source-&gt;jobname-target</td>
+<td></td>
+<td>72591</td>
+<td>72591</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9050514 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>9dd49cf1a80d3243df7ffafb25c611c2</td>
+<td>19</td>
+<td>2026-11-19 01:02:59.9057126 +00:00</td>
+<td>node.finished</td>
+<td>sql_bulk</td>
+<td>sync_daily_sales</td>
+<td>succeeded</td>
+<td>99-&gt;97</td>
+<td>jobname-source-&gt;jobname-target</td>
+<td></td>
+<td>72591</td>
+<td>72591</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9068598 +00:00</td>
+<td>Streamed 72591 row(s) directly to target_db.WorkOrder</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>da14938a99fce5b180180572357de283</td>
+<td>20</td>
+<td>2026-11-19 01:02:59.9068598 +00:00</td>
+<td>node.started</td>
+<td>sql</td>
+<td>workorder_copied_count</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9077282 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>da14938a99fce5b180180572357de283</td>
+<td>21</td>
+<td>2026-11-19 01:02:59.9106579 +00:00</td>
+<td>attempt.started</td>
+<td>sql</td>
+<td>workorder_copied_count</td>
+<td></td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9111077 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>da14938a99fce5b180180572357de283</td>
+<td>22</td>
+<td>2026-11-19 01:02:59.9295312 +00:00</td>
+<td>attempt.finished</td>
+<td>sql</td>
+<td>workorder_copied_count</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9301852 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>da14938a99fce5b180180572357de283</td>
+<td>23</td>
+<td>2026-11-19 01:02:59.9308424 +00:00</td>
+<td>node.finished</td>
+<td>sql</td>
+<td>workorder_copied_count</td>
+<td>succeeded</td>
+<td>97</td>
+<td>jobname-target</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9314049 +00:00</td>
+<td>copied_orders</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>962b5c5bc8d01e5e76b82c107778e876</td>
+<td>24</td>
+<td>2026-11-19 01:02:59.9327928 +00:00</td>
+<td>node.started</td>
+<td>template</td>
+<td>ReportResultsCopied</td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9327928 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>962b5c5bc8d01e5e76b82c107778e876</td>
+<td>25</td>
+<td>2026-11-19 01:02:59.9340604 +00:00</td>
+<td>attempt.started</td>
+<td>template</td>
+<td>ReportResultsCopied</td>
+<td></td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9340604 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>962b5c5bc8d01e5e76b82c107778e876</td>
+<td>26</td>
+<td>2026-11-19 01:02:59.9346338 +00:00</td>
+<td>attempt.finished</td>
+<td>template</td>
+<td>ReportResultsCopied</td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9354308 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>962b5c5bc8d01e5e76b82c107778e876</td>
+<td>27</td>
+<td>2026-11-19 01:02:59.9359767 +00:00</td>
+<td>node.finished</td>
+<td>template</td>
+<td>ReportResultsCopied</td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9370415 +00:00</td>
+<td>Copied orders: 72591, not processing data.</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>d0a77ad41e5483edb94b498b2ffe9700</td>
+<td>28</td>
+<td>2026-11-19 01:02:59.9378981 +00:00</td>
+<td>attempt.finished</td>
+<td>if</td>
+<td></td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9378981 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td>d0a77ad41e5483edb94b498b2ffe9700</td>
+<td>29</td>
+<td>2026-11-19 01:02:59.9384593 +00:00</td>
+<td>node.finished</td>
+<td>if</td>
+<td></td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9390853 +00:00</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>63c4f148b22604fcc31005ec3fef6e47</td>
+<td></td>
+<td>30</td>
+<td>2026-11-19 01:02:59.9396654 +00:00</td>
+<td>run.finished</td>
+<td></td>
+<td></td>
+<td>succeeded</td>
+<td>91</td>
+<td>log_db_cs</td>
+<td></td>
+<td>72593</td>
+<td>72591</td>
+<td>0</td>
+<td>2026-11-19 01:02:59.9405670 +00:00</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../javascripts/mermaid.js?v=1"></script>
+      
+        <script src="../../javascripts/handbook-nav.js?v=4"></script>
+      
+    
+  </body>
+</html>
