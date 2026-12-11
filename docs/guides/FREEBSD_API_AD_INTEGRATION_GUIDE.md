@@ -225,14 +225,40 @@ sudo chmod 0640 /usr/local/etc/go-flow-api/go-flow-api.env
 
 FreeBSD `cron(8)` scans `/etc/cron.d` by default, while `/usr/local/etc/cron.d` is not pre-created by the base OS unless a port creates it. You can either place the drop-in file in `/etc/cron.d/go-flow-api-krb5` (or create `/usr/local/etc/cron.d` first):
 
+Edit the cron file:
+
 ```sh
-# Option 1: Use FreeBSD's base /etc/cron.d directory (exists out of the box)
-echo 'PATH=/usr/local/bin:/usr/bin:/bin
-0 */4 * * * flowapi GO_FLOW_API_ENV_FILE=/usr/local/etc/go-flow-api/go-flow-api.env /opt/flow-api/share/services/kerberos/go-flow-api-krb5-refresh.sh --once >/var/log/go-flow-api/krb5-refresh.log 2>&1' \
-  | sudo tee /etc/cron.d/go-flow-api-krb5 >/dev/null
-sudo chmod 0644 /etc/cron.d/go-flow-api-krb5
+vi /etc/cron.d/go-flow-api-krb5
 ```
 
+Insert the following content:
+
+```sh
+
+# Option 1: Use FreeBSD's base /etc/cron.d directory (exists out of the box)
+0 */4 * * *  21 * * * * flowapi GO_FLOW_API_ENV_FILE=/usr/local/etc/go-flow-api/go-flow-api.
+env /opt/flow-api/share/services/kerberos/go-flow-api-krb5-refresh.sh --once >/
+var/log/go-flow-api/krb5-refresh.log 2>&1
+
+```
+
+Setup the correct ownership and permissions for the cron file:
+
+```sh
+chown root:wheel /etc/cron.d/go-flow-api-krb5
+chmod 0644 /etc/cron.d/go-flow-api-krb5
+```
+
+Reload the cron service to apply the new configuration:
+
+```sh
+service cron reload
+```
+
+```sh
+chown root:wheel /etc/cron.d/go-flow-api-krb5
+chmod 0644 /etc/cron.d/go-flow-api-krb5
+```
 *(Alternatively, if you prefer `/usr/local/etc/cron.d`, run `sudo mkdir -p /usr/local/etc/cron.d` first, or install a user crontab for `flowapi` via `sudo crontab -u flowapi -e`.)*
 
 ### Step 4: Enable and Start `go_flow_api`
