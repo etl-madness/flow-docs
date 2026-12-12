@@ -109,7 +109,7 @@ The `<flow>` element is the pipeline's main execution container. Its child nodes
 | Attribute / field | Mandatory | Description |
 | --- | --- | --- |
 | `id` / `description` | No | Optional identifier and human-readable description. |
-| pipeline nodes | No | Zero or more executable child elements, including `script`, `sql`, `sql_bulk`, `kv`, `kv_bulk`, `hdfs`, `hadoop_job`/`livy`/`yarn_job`, `assert`, `http_client`, `template`, `template_html`, file, Excel, path-extraction, `group`, `if`, `foreach`, `while`, `parallel`, and `lock` nodes. |
+| pipeline nodes | No | Zero or more executable child elements, including `script`, `sql`, `sql_bulk`, `kv`, `kv_bulk`, `hdfs`, `hadoop_job`/`livy`/`yarn_job`, `kafka`, `assert`, `http_client`, `template`, `template_html`, file, Excel, path-extraction, `group`, `if`, `foreach`, `while`, `parallel`, and `lock` nodes. |
 
 Notes:
 - `<flow>` is optional in the pipeline schema, but it is normally used to contain the pipeline's executable work.
@@ -477,6 +477,34 @@ Flow implements XML-path extraction with the `<xml_xpath>` element. It evaluates
 | `mode` | No | Output format: `text` (default), `xml`, or `json_array`. |
 | `output_variable` | Yes | Name of the pipeline variable receiving the extracted output (also stored in `LAST_OUTPUT`). |
 | `content` | Conditional | Inline XPath expression when `xpath` is not set. |
+
+#### `<kafka>`
+
+The `<kafka>` element reads bounded batches from an Apache Kafka topic into a pipeline variable or a pre-existing SQL table (using consumer groups with manual offset commits), or publishes messages from a pipeline variable or database `SELECT` query to a topic (using an idempotent producer waiting for all-ISR acknowledgments). See the [Kafka Node Reference](../kafka.md) for envelope schemas, SQL contracts, and delivery guarantees.
+
+| Attribute / field | Mandatory | Description |
+| --- | --- | --- |
+| `id` | No | Optional unique identifier (`kafka_N` generated when omitted). |
+| `operation` | Yes | `read` or `write`. |
+| `brokers` | Yes | Comma-separated `host:port` Kafka bootstrap addresses. Supports `{{VariableName}}` interpolation. |
+| `topic` | Yes | Target Kafka topic name. Supports `{{VariableName}}` interpolation. |
+| `group` | Conditional | Consumer group ID; required for `read` (not allowed on `write`). Supports `{{VariableName}}` interpolation. |
+| `start_offset` | No | `earliest` (default) or `latest` when no committed offset exists or it is out of range (`read` only). |
+| `output_variable` | Conditional | Read destination: stores a JSON array of message envelopes (also written to `LAST_OUTPUT`). Mutually exclusive with `db`. |
+| `input_variable` | Conditional | Write source: pipeline variable containing a JSON array of message envelopes. Mutually exclusive with `db`. |
+| `db` | Conditional | Registered `<database>` handle for a SQL table read destination (`target_table`) or SQL `SELECT` write source. |
+| `target_table` | Conditional | Pre-existing SQL destination table for database reads (`topic`, `partition`, `offset`, `timestamp`, `key`, `value`, `headers`). |
+| `timeout` | No | Operation timeout duration (defaults to `30s`). |
+| `max_messages` | No | Maximum messages per execution (defaults to `100`, maximum `10000`). |
+| `max_message_bytes` | No | Maximum accounted size per message (defaults to `1048576` / `1 MiB`). |
+| `max_batch_bytes` | No | Maximum accounted batch size (defaults to `4194304` / `4 MiB`, maximum `67108864` / `64 MiB`). |
+| `tls` | No | Enable TLS (`true` / `false`, default `false`) with server certificate verification (`MinVersion: TLS 1.2`). |
+| `tls_ca_file` | No | Optional PEM CA bundle path appended to system roots (subject to `WorkDir` confinement). |
+| `tls_cert_file` / `tls_key_file` | No | Optional PEM client certificate and private key for mutual TLS; supply both together. |
+| `tls_server_name` | No | Optional TLS SNI / server-name verification override. |
+| `sasl_mechanism` | No | `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512` (SASL requires `tls="true"`). |
+| `sasl_username` / `sasl_password` | Conditional | SASL credentials (required when `sasl_mechanism` is set; redacted in error output). |
+| `content` | Conditional | Single `SELECT` statement returning `key`, `value`, `headers`, and `timestamp` columns when `operation="write"` and `db` is set. |
 
 #### `<http_client>`
 

@@ -121,6 +121,7 @@ If any node inside `<flow>` returns an unrecovered error:
 | **Database & SQL** | [`<sql>`](sql.md), [`<sql_bulk>`](sql_bulk.md) | Single/multi-statement SQL queries and `O(1)` constant-memory cross-database bulk streaming (including HDFS-staged Hive/Impala loads). |
 | **Key-Value & Cache** | [`<kv>` / `<kv_bulk>`](kv.md) | Atomic operations and SQL-to-KV bulk streaming across `bbolt`, `badger`, `redis`/`valkey`, and `etcd`. |
 | **Hadoop & Big Data** | [`<hdfs>`](hadoop.md), [`<hadoop_job>` / `<livy>`](hadoop_job.md), [`<yarn_job>`](yarn_job.md) | Pure-Go HDFS / WebHDFS / Knox file operations and Apache Livy Spark / YARN ResourceManager job submission, polling, and cancellation. |
+| **Messaging & Streaming** | [`<kafka>`](kafka.md) | Bounded Apache Kafka consumer-group reads (to JSON variables or SQL tables) and idempotent producer writes (from JSON variables or SQL `SELECT` queries) over TLS/SASL. |
 | **Templates** | [`<template>`](template.md), [`<template_html>`](template_html.md) | Dynamic text/SQL/JSON generation (`text/template`) and XSS-safe HTML rendering (`html/template`). |
 | **HTTP & Structured Data** | [`<http_client>`](http_client.md), [`<json_path>`](json_path.md), [`<xml_xpath>`](xml_path.md), [`<yaml_path>`](yaml_path.md) | REST API requests and structured data extraction using JSONPath, XPath, and YAML paths. |
 | **Files & Excel** | [`<file_read>`](file_read.md), [`<file_save>`](file_save.md), [`<excel_read>`](excel_read.md), [`<excel_write>`](excel_write.md) | Local file I/O and multi-sheet `.xlsx` workbook reading/writing. |

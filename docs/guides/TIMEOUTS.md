@@ -8,7 +8,7 @@ This guide explains how timeouts, deadlines, and connection lifetimes are config
 
 ### Standard Go Duration Format (All Node `timeout` Attributes)
 
-All node-level timeout attributes (`<sql>`, `<sql_bulk>`, `<group>`, and `<http_client>`) are parsed using Go's standard [`time.ParseDuration`](https://pkg.go.dev/time#ParseDuration) function.
+All node-level timeout attributes (`<sql>`, `<sql_bulk>`, `<group>`, `<http_client>`, and `<kafka>`) are parsed using Go's standard [`time.ParseDuration`](https://pkg.go.dev/time#ParseDuration) function.
 
 A duration string is a sequence of decimal numbers, each with an optional fractional part and a required **unit suffix**:
 
@@ -48,6 +48,7 @@ Unlike node-level `timeout` attributes, `<database>` connection pool duration at
 | **`<group>`** | `timeout` | **Unlimited** *(inherits parent `ctx`)* | Go `time.Duration` (`> 0`) | Active **only** when `transaction="true"` (alias `tx="true"`) or `session="true"` (aliases `pin_connection`, `pin_conn`, `sticky`) is set. Applies a shared deadline across all child nodes in the group and automatically rolls back uncommitted transactions on timeout. |
 | **`<http_client>`** | `timeout` | **`30s`** | Go `time.Duration` (`> 0`) | End-to-end `http.Client.Timeout` (dial + TLS + request + response headers + body read). Defaults to `30s` if omitted, `<= 0`, or invalid. Also honors parent `ctx` via `req.WithContext(ctx)`. |
 | **`<http_client>`** *(Transport)* | `tls_handshake_timeout`<br>`idle_conn_timeout`<br>`response_header_timeout`<br>`expect_continue_timeout` | **`10s`**<br>**`90s`**<br>**`0` (unlimited)**<br>**`1s`** | Go `time.Duration` | Configures the pooled `*http.Transport` cloned from `http.DefaultTransport` (which also includes a `30s` TCP dial timeout and `30s` TCP keep-alive interval). |
+| **`<kafka>`** | `timeout` | **`30s`** | Go `time.Duration` (`> 0`) | Wraps consumer polling, database row insertion / query reading, synchronous producing, and offset commits in `context.WithTimeout`. Deferred offset commits after `<group transaction="true">` receive a fresh `timeout` window bounded by the enclosing context. |
 | **`<script>`** (`shell`, `pwsh`, `bash`, `cmd`, `csx`, etc.) | *(None — use enclosing `<group>` or pipeline `ctx`)* | **Unlimited** *(inherits parent `ctx`)* | N/A | Uses `exec.CommandContext(ctx, ...)`. OS child process is killed when `ctx` expires. |
 | **`<script language="lua">`** | *(None — use enclosing `<group>` or pipeline `ctx`)* | **Unlimited** *(inherits parent `ctx`)* | N/A | Binds `L.SetContext(ctx)` on the `gopher-lua` VM; halts execution immediately when `ctx` expires. |
 | **`<script language="go">`** | *(None — use enclosing `<group>` or pipeline `ctx`)* | **Unlimited** *(inherits parent `ctx`)* | N/A | Exports `host/db.StreamETL` bound to `ctx`. Synchronous Go evaluation runs until completion or `StreamETL` context cancellation. |
@@ -194,11 +195,12 @@ The `<group>` node supports a `timeout` attribute that establishes a shared exec
 
 ---
 
-### 3.5 `<lock>`, `<hdfs>`, and `<hadoop_job>` Timeouts
+### 3.5 `<lock>`, `<hdfs>`, `<hadoop_job>`, and `<kafka>` Timeouts
 
 - **`<lock timeout="30s" ttl="5m">`**: `timeout` bounds how long Flow waits to acquire the distributed lock before failing; `ttl` sets the lease expiration on `redis`, `etcd`, and `flow_locks` so crashed workers never hold locks indefinitely.
 - **`<hdfs timeout="10m">`**: Bounds individual HDFS RPC or WebHDFS/Knox transfers (`get`, `put`, `list`, `stat`, `mkdir`, `move`, `delete`).
 - **`<hadoop_job timeout="30m" poll_interval="3s">` (`<livy>`, `<yarn_job>`)**: Bounds total submission + polling duration. When `timeout` expires, Flow automatically kills the remote Livy batch (`DELETE /batches/{id}`) or YARN application (`PUT /ws/v1/cluster/apps/{id}/state` with `{"state":"KILLED"}`).
+- **`<kafka timeout="30s">`**: Bounds Kafka consumer polling, database I/O, synchronous message publishing, and offset commits (defaults to `30s`; invalid or non-positive durations fail validation). Unlike `<http_client>`, a `<kafka>` poll or produce operation that exceeds `timeout` fails the node without committing consumer offsets. When `<kafka operation="read" db="...">` defers its offset commit to an enclosing `<group transaction="true">`, the post-SQL-commit offset commit gets a fresh `timeout` window bounded by the enclosing group context.
 
 ---
 

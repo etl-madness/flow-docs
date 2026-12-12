@@ -181,3 +181,6 @@ When `target_db` is omitted, `<sql_bulk>` automatically reuses the source `db` c
 | **Transform data within the same database engine** | `<sql>` | Keeps data in the database engine (`INSERT INTO ... SELECT`, `MERGE`); fastest performance. |
 | **Call an external REST API or webhook per row** | `<foreach>` | Iterates row-by-row with streaming cursor; allows dynamic child tasks. |
 | **Intra-database table replication** | `<sql_bulk>` | Chunks inserts across batches without transaction log exhaustion. |
+
+> [!TIP]
+> **Incremental High-Watermark Replication (`MAX(loaddate)`)**: To query `MAX(loaddate)` from `target_db` with `<sql>` and pass that watermark variable into `<sql_bulk>` on `source_db`, see **[Using Variables Between Nodes](guides/USING_VARIABLES_BETWEEN_NODES.md)**.

@@ -52,6 +52,7 @@ nav:
 
   - Tutorials:
       - "📚 CLI — Getting Started with the CLI": guides/TUTORIAL_CLI.md
+      - "📚 Variables Between Nodes Guide": guides/USING_VARIABLES_BETWEEN_NODES.md
       - "📚 FreeBSD API Active Directory Integration Guide": guides/FREEBSD_API_AD_INTEGRATION_GUIDE.md
       - "📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS": guides/FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE.md
       - "📚 FreeBSD UI Active Directory Integration Guide": guides/FREEBSD_FLOWUI_AD_INTEGRATION_GUIDE.md
@@ -72,6 +73,7 @@ nav:
   - Pipeline Setup:
       - "&lt;variables&gt; — Container for initial pipeline variable declarations, override hierarchy, and runtime scoping.": variables.md
       - "&lt;variable&gt; — Initializes a named pipeline variable with explicit type conversion and variable interpolation support.": variable.md
+      - "📚 inter-node variables — Passing Variables Between Nodes (SQL Watermarks &amp; Chaining)": guides/USING_VARIABLES_BETWEEN_NODES.md
       - "&lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.": databases.md
       - "&lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).": database.md
       - "&lt;preflight&gt; — A container for pre-execution quality gates, environment readiness checks, and assertions.": preflight.md
@@ -103,6 +105,8 @@ nav:
       - "&lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.": hadoop.md
       - "&lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.": hadoop_job.md
       - "&lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.": yarn_job.md
+  - Messaging & Streaming:
+      - "&lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.": kafka.md
   - Template & Transform:
       - "📚 template + html — Template & HTML Overview": template_and_template_html.md
       - "&lt;template&gt; — Renders text, SQL queries, or configurations using Go text/template with custom pipeline helpers.": template.md

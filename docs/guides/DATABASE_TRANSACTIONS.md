@@ -180,3 +180,14 @@ To share and persist temporary tables (and session settings such as `SET NOCOUNT
 3. **Nested Transactions on Pinned Sessions**: When `<group transaction="true" db="...">` is nested inside `<group session="true" db="...">` (or both `session="true"` and `transaction="true"` are set on the same group), Flow starts the `*sql.Tx` directly on the pinned `*sql.Conn` (`conn.BeginTx(ctx, nil)`). This preserves visibility into any `#Temp` tables created earlier in the session while providing full commit/rollback atomicity for the transactional block.
 4. **Automatic Single-Connection Cursor Buffering**: Database drivers (such as PostgreSQL `lib/pq` and SQL Server `go-mssqldb`) do not allow an active `SELECT` result cursor and `INSERT`/`EXEC` statements to run simultaneously on the same physical `*sql.Conn` or `*sql.Tx`. When `<sql_bulk>` (`StreamETL`) reads and writes on the same database inside a pinned session or transaction—or when `<foreach>` iterates a query on a pinned session or transaction—Flow automatically buffers the source rows into memory and closes the read cursor before executing child or target write operations.
 5. **Guaranteed Pool Return**: When the `<group session="true">` block exits, the pinned `*sql.Conn` is closed and returned to the `*sql.DB` pool.
+
+---
+
+## 6. Kafka Consumer Offset Coordination (`<kafka>`)
+
+When [`<kafka operation="read" db="..." target_table="...">`](../kafka.md) executes inside a `<group transaction="true" db="...">` targeting the **same** database:
+
+1. **Deferred Offset Commits**: Flow inserts consumed messages using the active `*sql.Tx` and registers a post-commit transaction callback rather than committing Kafka offsets immediately.
+2. **Savepoint Propagation**: Inside nested `<group transaction="true">` blocks on the same database, callbacks transfer upward when inner savepoints succeed and are discarded if an inner savepoint rolls back. Offsets are committed only after the **outermost** SQL transaction commits.
+3. **Rollback Safety**: If the SQL transaction fails or rolls back, Flow closes the Kafka consumer (`CloseAllowingRebalance`) without committing offsets so the batch remains unconsumed on the broker.
+4. **Non-Atomic Boundary & Producer Writes**: SQL and Kafka do not share a two-phase distributed transaction—a crash, group rebalance, or offset-commit failure *after* the SQL commit can cause redelivery, so target tables should handle duplicates idempotently. Conversely, `<kafka operation="write">` publishes directly to the broker and **cannot** be rolled back if an enclosing SQL transaction later fails.
