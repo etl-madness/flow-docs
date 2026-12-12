@@ -343,6 +343,7 @@ Variables stored in `<variables>` flow seamlessly between external process scrip
 
 ## 7. Related Documentation
 
+- **[Using Variables Between Nodes](guides/USING_VARIABLES_BETWEEN_NODES.md)**: End-to-end guide to chaining variables across steps, including `<sql>` `MAX(loaddate)` high-watermarks feeding `<sql_bulk>` incremental loads.
 - **[`<variable>` — Individual Variable Element & Type Parsing Reference](variable.md)**: Detailed reference for `<variable>` attributes (`name`, `type`, `value`, `id`, `description`) and type conversion rules.
 - **[`<databases>` — Databases Container & Lifecycle Guide](databases.md)**: How `<variables>` placeholders are interpolated into `<databases>` connection strings.
 - **[`<preflight>` Validation Gates](preflight.md)** & **[`<flow>` Main Execution Container](flow.md)**: How variables are validated in `<preflight>` and mutated in `<flow>`.

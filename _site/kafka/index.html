@@ -1,0 +1,4986 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation">
+      
+      
+      
+        <link rel="canonical" href="https://etl-madness.github.io/flow-docs/kafka/">
+      
+      
+        <link rel="prev" href="../yarn_job/">
+      
+      
+        <link rel="next" href="../template_and_template_html/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title><kafka> — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries. - Flow ETL Ecosystem — Component Guide Handbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/handbook-nav.css?v=4">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#kafka-apache-kafka-node-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-header__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../flow-mascot.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Flow ETL Ecosystem — Component Guide Handbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              &lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-nav__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../flow-mascot.png" alt="logo">
+
+    </a>
+    Flow ETL Ecosystem — Component Guide Handbook
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview & Ecosystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 hub — Flow Ecosystem Documentation Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flow_executable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 flow executable — Standalone Flow CLI Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BUSINESS_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 summary — Business & Executive Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BUILDER_SLIDESHOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 builder — CLI Builtin Visual Builder Tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/AUTOMATION_ETL_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 etl — Automation & ETL Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/ENVIRONMENT_VARIABLES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Environment Variables — FlowUI & go-flowAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/TUTORIAL_CLI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI — Getting Started with the CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FREEBSD_API_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FREEBSD_FLOWUI_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Build Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/GO-FLOW_CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `go-flow` with Build-in Web Builder)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FLOW-CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `flow-cli` CLI only
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/DOCKERHUB-COMPOSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Run Flow UI/API from Docker Hub with Docker Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/API_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Compilation and Build Guide — Flow API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/API_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/API_KERBEROS_SIDECAR_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Active Directory Kerberos Sidecar Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/API_DATABASE_SCHEMA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Database Schema Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/DATABASE_SCHEMA_AND_TABLE_OVERRIDES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Customizing Database Schema & Table Names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/API_ENDPOINTS_REFERENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Endpoints Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FLOW_UI_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FLOW_UI_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline Setup
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pipeline Setup
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variables&gt; — Container for initial pipeline variable declarations, override hierarchy, and runtime scoping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variable&gt; — Initializes a named pipeline variable with explicit type conversion and variable interpolation support.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/USING_VARIABLES_BETWEEN_NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 inter-node variables — Passing Variables Between Nodes (SQL Watermarks &amp; Chaining)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preflight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;preflight&gt; — A container for pre-execution quality gates, environment readiness checks, and assertions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;flow&gt; — Main execution container for sequential, conditional, iterative, and concurrent pipeline steps.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Control Flow
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;group&gt; — Groups pipeline steps together with conditional execution, atomic transactions, session connection pinning, and timeouts.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../if_then_else/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;if&gt; — Evaluates an expression or variable equality to execute steps in &lt;then&gt; and &lt;else&gt; branches.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foreach/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;foreach&gt; — Iterates over rows returned by a SQL query with constant-memory streaming or optional buffering.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../while/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;while&gt; — Executes inner steps repeatedly while a condition expression remains true.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parallel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;parallel&gt; — Executes child branches or tasks concurrently across multiple goroutines with synchronization.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;lock&gt; — Distributed mutual-exclusion lock container backed by Redis, etcd, or relational SQL databases.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality & Validation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quality & Validation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;assert&gt; — Enforces data quality rules and halts or warns if an expression fails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;script&gt; — Executes dynamic code with cross-platform runtimes (Go, Lua, PowerShell Core, Windows PowerShell, Bash, Cmd, .NET Script).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../golang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 golang — Embedded Go Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lua/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 lua — Embedded Lua Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../csx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 csx — C# Scripting Guide (dotnet-script)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../powershell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 powershell — PowerShell Scripting Guide (pwsh & Windows PowerShell)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bash/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 bash — Bash & POSIX Shell Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database & SQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Database & SQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql&gt; — Executes a SQL statement or query with variable binding and optional result mapping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query into a destination table (including HDFS-staged Hive/Impala loads).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sql_and_sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 sql + sql_bulk — SQL & SQL Bulk Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../db_select_template_stdio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 os.stdio — DB Query to Template & Standard I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value & Cache
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Key-Value & Cache
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kv&gt; / &lt;kv_bulk&gt; — Executes atomic and batch key-value operations against embedded or remote KV stores.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadoop & Big Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hadoop & Big Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hadoop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hadoop_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../yarn_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Messaging & Streaming
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Messaging & Streaming
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-architecture-operating-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Architecture &amp; Operating Modes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-complete-attribute-specification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Complete Attribute Specification
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Complete Attribute Specification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-core-operation-routing-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Core Operation &amp; Routing Attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-source-destination-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Source &amp; Destination Attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-timeout-batch-sizing-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Timeout &amp; Batch Sizing Limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-tls-sasl-security-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 TLS &amp; SASL Security Attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-size-accounting-compressed-batches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Size Accounting &amp; Compressed Batches
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-json-envelope-format-input_variable-output_variable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. JSON Envelope Format (input_variable &amp; output_variable)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. JSON Envelope Format (input_variable &amp; output_variable)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#envelope-field-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Envelope Field Semantics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-database-integration-db" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Database Integration (db)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Database Integration (db)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-reading-from-kafka-into-a-sql-table-operationread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Reading from Kafka into a SQL Table (operation="read")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-publishing-to-kafka-from-a-sql-select-operationwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Publishing to Kafka from a SQL SELECT (operation="write")
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-delivery-guarantees-transaction-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Delivery Guarantees &amp; Transaction Semantics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Delivery Guarantees &amp; Transaction Semantics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-consumer-offset-commits-operationread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Consumer Offset Commits (operation="read")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-producer-acknowledgments-operationwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Producer Acknowledgments (operation="write")
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-pipeline-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Pipeline Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Pipeline Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-variable-read-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Variable Read &amp; Write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-authenticated-tls-scram-sha-512-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Authenticated TLS + SCRAM-SHA-512 Connection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-consuming-directly-into-a-sql-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Consuming Directly into a SQL Table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-publishing-rows-from-a-sql-outbox-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Publishing Rows from a SQL Outbox Query
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-runnable-local-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Runnable Local Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Runnable Local Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#running-locally-from-the-flow-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running Locally from the flow Repository
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-unit-broker-integration-tests-flow-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Unit &amp; Broker Integration Tests (flow Library)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-related-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Related Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template & Transform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Template & Transform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../template_and_template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 template + html — Template & HTML Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template&gt; — Renders text, SQL queries, or configurations using Go text/template with custom pipeline helpers.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template_html&gt; — Safely renders contextual HTML templates with automatic escaping for reports and emails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File & Storage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    File & Storage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../file_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_read&gt; — Reads file contents from disk into a pipeline variable.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../file_save/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_save&gt; — Writes variable text, bytes, or template outputs to a file on disk.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../excel_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_read&gt; — Parses Excel worksheets into structured pipeline rows and variables.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../excel_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_write&gt; — Exports SQL query results into styled multi-tab Excel spreadsheets.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Extraction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data Extraction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;json_path&gt; — Queries JSON strings or documents using JSONPath expressions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../json_path_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 json_path — JSON Path Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../yaml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yaml_path&gt; — Extracts scalar or complex structures from YAML strings and manifests.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../xml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;xml_xpath&gt; / &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration & Web
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integration & Web
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;http_client&gt; — Executes HTTP GET/POST/PUT/DELETE requests with headers and payload handling.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI & Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CLI & Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/COMPLETE_CLI_OPTIONS_AND_ARGUMENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 cli_options — Complete CLI Options & Arguments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/SUMMARY_OF_AVAILABLE_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 options — Summary of Available Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/CONFIG_HIERARCHY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 config — Configuration Hierarchy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FLOW_WITH_REMOTE_FILE_SOURCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 remote_source — Remote File Sources (HTTP/S3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/USING_DESCRIPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 descriptions — Using Node Descriptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/README_UTF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 utf_encoding — UTF-8 & UTF-16 Encoding Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI Utilities
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Companion CLI Utilities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../db_import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ db_import (db_importer) — Database XML Importer & Exporter CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../crypto_tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 crypto_tool — Standalone Cryptographic & Digital Signature CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
+        
+          
+          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security & Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_18">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security & Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/ENCRYPTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 encryption — AES-256-GCM Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 signatures — Digital Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/COMBINED_ENCRYPTION_AND_SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 crypto_combined — Combined Encryption & Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/SECURITY_ORDER_AND_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 security_order — Security Order & Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations & Debugging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations & Debugging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/TIMEOUTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Timeouts — Overview of how each nodes timeouts are handled
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database_connection_strings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Database connection strings — Connection Strings & Driver Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/DATABASE_TRANSACTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Transactions — Database Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/DATABASE_LOGGING_CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_logging — Database Logging Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/README_DATABASE_XML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_xml — Database XML Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/README_DB_IMPORTER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_importer — DB Importer Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/FAILURE_RESPONSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 failure — Failure Response & Retries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/DEBUGGING_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 debugging — Pipeline Debugging Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_20" >
+        
+          
+          <label class="md-nav__link" for="__nav_20" id="__nav_20_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer & Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_20">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer & Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/PACKAGE_OVERVIEW_AND_USE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Flow Package Overview — Using Flow Packages in your code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/development_execution_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 execution — Execution Engine Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/development_observability_usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 observability — Observability & Event Sinks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/development_builder_modal_tooltips_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 modal_tooltips — Builder Modal & Tooltips Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/development_themes_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 themes — Studio Themes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/go_logfile_example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_logfile — Go Logfile Pipeline Example
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/go_logfile_example_results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_results — Go Logfile Execution Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/prometheus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 prometheus — Prometheus & OpenTelemetry Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="kafka-apache-kafka-node-reference"><code>&lt;kafka&gt;</code> — Apache Kafka Node Reference</h1>
+<p><code>&lt;kafka&gt;</code> reads a bounded batch of records from an Apache Kafka topic into a pipeline variable or a registered SQL database table, or publishes messages from a pipeline variable or database <code>SELECT</code> query to a Kafka topic.</p>
+<p>Built in pure Go (<code>CGO_ENABLED=0</code>) on <a href="https://github.com/twmb/franz-go"><code>franz-go</code></a>, the node uses consumer groups with explicit offset commits for reads and an idempotent producer that waits for acknowledgments from all in-sync replicas (ISRs) for writes. Clients connect directly to Kafka bootstrap brokers—no ZooKeeper connection is required regardless of whether the cluster uses KRaft or ZooKeeper.</p>
+<hr />
+<h2 id="1-architecture-operating-modes">1. Architecture &amp; Operating Modes</h2>
+<p>Each <code>&lt;kafka&gt;</code> node performs either a bounded <strong><code>read</code></strong> or <strong><code>write</code></strong> operation with exactly one data destination or source:</p>
+<pre class="mermaid"><code>flowchart LR
+    subgraph Sources["Write Sources (operation='write')"]
+        IN_VAR["Pipeline Variable&lt;br/&gt;(input_variable — JSON Array)"]
+        IN_DB[("Registered SQL DB&lt;br/&gt;(db + inline SELECT)")]
+    end
+
+    subgraph KafkaNode["&amp;lt;kafka&amp;gt; Node"]
+        PROD["Idempotent Producer&lt;br/&gt;(All-ISR Acks, TLS/SASL)"]
+        TOPIC[["Kafka Topic&lt;br/&gt;(brokers + topic)"]]
+        CONS["Consumer Group Poll&lt;br/&gt;(group, max_messages, max_batch_bytes)"]
+    end
+
+    subgraph Destinations["Read Destinations (operation='read')"]
+        OUT_VAR["Pipeline Variable + LAST_OUTPUT&lt;br/&gt;(output_variable — JSON Array)"]
+        OUT_DB[("Registered SQL Table&lt;br/&gt;(db + target_table + Tx Offset Commit)")]
+    end
+
+    IN_VAR --&gt; PROD --&gt; TOPIC
+    IN_DB --&gt; PROD
+    TOPIC --&gt; CONS --&gt; OUT_VAR
+    CONS --&gt; OUT_DB</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mode</th>
+<th style="text-align: left;">Required Combination</th>
+<th style="text-align: left;">Behavior</th>
+<th style="text-align: left;"><code>LAST_OUTPUT</code> Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Read to Variable</strong></td>
+<td style="text-align: left;"><code>operation="read"</code> + <code>group</code> + <code>output_variable</code></td>
+<td style="text-align: left;">Polls up to <code>max_messages</code> / <code>max_batch_bytes</code>, serializes envelopes as a JSON array into <code>output_variable</code>, then commits offsets.</td>
+<td style="text-align: left;">JSON message array</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Read to Database</strong></td>
+<td style="text-align: left;"><code>operation="read"</code> + <code>group</code> + <code>db</code> + <code>target_table</code></td>
+<td style="text-align: left;">Polls a batch, inserts rows into <code>target_table</code> using parameterized SQL, and commits offsets <strong>after</strong> the SQL transaction commits.</td>
+<td style="text-align: left;">Read message count (e.g., <code>"42"</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Write from Variable</strong></td>
+<td style="text-align: left;"><code>operation="write"</code> + <code>input_variable</code></td>
+<td style="text-align: left;">Decodes a JSON array of message envelopes from <code>input_variable</code> and publishes synchronously to <code>topic</code>.</td>
+<td style="text-align: left;">Published message count</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Write from SQL Query</strong></td>
+<td style="text-align: left;"><code>operation="write"</code> + <code>db</code> + inline <code>SELECT</code></td>
+<td style="text-align: left;">Executes a single <code>SELECT</code> returning <code>key</code>, <code>value</code>, <code>headers</code>, and <code>timestamp</code> columns and publishes synchronously to <code>topic</code>.</td>
+<td style="text-align: left;">Published message count</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!IMPORTANT]
+Supply <strong>exactly one</strong> read destination (<code>output_variable</code> <strong>or</strong> <code>db</code> + <code>target_table</code>) when <code>operation="read"</code>, and <strong>exactly one</strong> write source (<code>input_variable</code> <strong>or</strong> <code>db</code> + an inline <code>SELECT</code> query) when <code>operation="write"</code>. Mixing read attributes (<code>group</code>, <code>start_offset</code>, <code>output_variable</code>, <code>target_table</code>) on a <code>write</code> node—or write inputs (<code>input_variable</code>, inline SQL) on a <code>read</code> node—fails validation.</p>
+</blockquote>
+<hr />
+<h2 id="2-complete-attribute-specification">2. Complete Attribute Specification</h2>
+<h3 id="21-core-operation-routing-attributes">2.1 Core Operation &amp; Routing Attributes</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: center;">Mandatory</th>
+<th style="text-align: center;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>id</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">Auto (<code>kafka_N</code>)</td>
+<td style="text-align: left;">Optional unique node identifier used in execution results, AST validation, and observability events.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>operation</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Operation direction: <code>read</code> or <code>write</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>brokers</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Comma-separated <code>host:port</code> Kafka bootstrap addresses (ports <code>1</code>–<code>65535</code>). Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>topic</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Target Kafka topic name to consume from or produce to. Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>group</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>Required for <code>read</code></strong> (disallowed on <code>write</code>). Consumer group ID used for partition assignment and offset tracking. Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>start_offset</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><code>earliest</code></td>
+<td style="text-align: left;"><em>(Read only)</em> Starting position (<code>earliest</code> or <code>latest</code>) when no committed offset exists for <code>group</code> or when the committed offset is out of range.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-source-destination-attributes">2.2 Source &amp; Destination Attributes</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Attribute / Body</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: center;">Mandatory</th>
+<th style="text-align: center;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>output_variable</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><em>(Read destination)</em> Pipeline variable receiving the consumed batch as a JSON array of message envelopes (also written to <code>LAST_OUTPUT</code>). Mutually exclusive with <code>db</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>input_variable</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><em>(Write source)</em> Pipeline variable containing a JSON array of message envelopes (<code>string</code>, <code>[]byte</code>, or <code>json.RawMessage</code>). Mutually exclusive with <code>db</code> and element body text.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>db</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Name of a registered <code>&lt;database&gt;</code> handle used as a read destination (with <code>target_table</code>) or write query source (with inline <code>SELECT</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>target_table</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><em>(Read destination with <code>db</code>)</em> Pre-existing SQL destination table name. Supports <code>{{VariableName}}</code> interpolation and SQL identifier validation.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Element body (<code>SELECT ...</code>)</td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Conditional</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><em>(Write source with <code>db</code>)</em> Single <code>SELECT</code> statement returning <code>key</code>, <code>value</code>, <code>headers</code>, and <code>timestamp</code> columns.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-timeout-batch-sizing-limits">2.3 Timeout &amp; Batch Sizing Limits</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: center;">Default</th>
+<th style="text-align: center;">Maximum</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>timeout</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;"><code>30s</code></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Operation timeout parsed as a positive Go duration (e.g., <code>10s</code>, <code>30s</code>, <code>2m</code>). A poll or produce call that times out fails the node.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>max_messages</code></td>
+<td style="text-align: left;"><code>xs:nonNegativeInteger</code></td>
+<td style="text-align: center;"><code>100</code></td>
+<td style="text-align: center;"><code>10000</code></td>
+<td style="text-align: left;">Maximum number of messages read or published in a single node execution.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>max_message_bytes</code></td>
+<td style="text-align: left;"><code>xs:nonNegativeInteger</code></td>
+<td style="text-align: center;"><code>1048576</code> (<code>1 MiB</code>)</td>
+<td style="text-align: center;"><code>&lt;= max_batch_bytes</code></td>
+<td style="text-align: left;">Maximum accounted byte size permitted for any single decoded message.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>max_batch_bytes</code></td>
+<td style="text-align: left;"><code>xs:nonNegativeInteger</code></td>
+<td style="text-align: center;"><code>4194304</code> (<code>4 MiB</code>)</td>
+<td style="text-align: center;"><code>67108864</code> (<code>64 MiB</code>)</td>
+<td style="text-align: left;">Maximum accounted byte size across the entire batch (<code>max_message_bytes</code> must not exceed <code>max_batch_bytes</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-tls-sasl-security-attributes">2.4 TLS &amp; SASL Security Attributes</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: center;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>tls</code></td>
+<td style="text-align: left;"><code>xs:boolean</code></td>
+<td style="text-align: center;"><code>false</code></td>
+<td style="text-align: left;">Enables TLS (<code>MinVersion: TLS 1.2</code>) with server certificate verification. Required whenever any <code>tls_*</code> or <code>sasl_*</code> attribute is set.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tls_ca_file</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">Path to a PEM CA certificate bundle appended to the OS system root pool. Supports <code>{{VariableName}}</code> interpolation and obeys Flow working-directory confinement.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tls_cert_file</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">Path to a PEM client certificate for mutual TLS (mTLS). Must be paired with <code>tls_key_file</code>. Supports <code>{{VariableName}}</code> interpolation and working-directory confinement.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tls_key_file</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">Path to a PEM client private key for mutual TLS (mTLS). Must be paired with <code>tls_cert_file</code>. Supports <code>{{VariableName}}</code> interpolation and working-directory confinement.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tls_server_name</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">Optional TLS SNI and hostname verification override. Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sasl_mechanism</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">SASL authentication mechanism: <code>PLAIN</code>, <code>SCRAM-SHA-256</code>, or <code>SCRAM-SHA-512</code>. <strong>SASL requires <code>tls="true"</code></strong>. Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sasl_username</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">SASL username (required when <code>sasl_mechanism</code> is set; redacted from node error messages). Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sasl_password</code></td>
+<td style="text-align: left;"><code>xs:string</code></td>
+<td style="text-align: center;">Optional</td>
+<td style="text-align: left;">SASL password (required when <code>sasl_mechanism</code> is set; redacted from node error messages). Supports <code>{{VariableName}}</code> interpolation.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!TIP]
+<strong>Secret Management &amp; Path Confinement</strong>: Supply <code>sasl_username</code> and <code>sasl_password</code> via runtime registry variables (<code>-config</code>, encrypted configurations, or <code>-vars</code>) rather than committing credentials into pipeline XML. When <code>Executor.SetWorkDir(...)</code> is configured, <code>tls_ca_file</code>, <code>tls_cert_file</code>, and <code>tls_key_file</code> are resolved via <code>ResolveConfinedPath</code> and cannot escape the configured working directory.</p>
+</blockquote>
+<h3 id="25-size-accounting-compressed-batches">2.5 Size Accounting &amp; Compressed Batches</h3>
+<p>Accounted message sizes include key, value, and header bytes plus a per-record (<code>64</code> bytes) and per-header (<code>64</code> bytes) structural allowance:</p>
+<p>$$\text{record_bytes} = 64 + |\text{key}| + |\text{value}| + \sum_{h \in \text{headers}} \left(64 + |h.\text{key}| + |h.\text{value}|\right)$$</p>
+<p>Kafka brokers can return compressed record batches whose uncompressed payload exceeds fetch byte hints, so the client may temporarily buffer more than <code>max_batch_bytes</code> in memory while decoding a fetch. Flow validates every decoded record against <code>max_message_bytes</code> and <code>max_batch_bytes</code> and <strong>rejects oversized messages or batches before storing output or committing consumer offsets</strong>.</p>
+<hr />
+<h2 id="3-json-envelope-format-input_variable-output_variable">3. JSON Envelope Format (<code>input_variable</code> &amp; <code>output_variable</code>)</h2>
+<p>Variable reads (<code>output_variable</code>) and variable writes (<code>input_variable</code>) exchange messages as a JSON array of envelope objects:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"topic"</span><span class="p">:</span><span class="w"> </span><span class="s2">"events"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"partition"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"offset"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-11T12:00:00Z"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a2V5"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aGVsbG8="</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"source"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Zmxvdw=="</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<h3 id="envelope-field-semantics">Envelope Field Semantics</h3>
+<ul>
+<li><strong>Base64 Byte Encoding</strong>: <code>key</code>, <code>value</code>, and each header's <code>value</code> are <strong>base64-encoded byte slices</strong> (standard Go <code>[]byte</code> JSON encoding).</li>
+<li><strong><code>null</code> vs. Empty Bytes (<code>""</code>)</strong>: JSON <code>null</code> (<code>nil</code> byte slice) and <code>""</code> (zero-length <code>[]byte{}</code>) are distinct and preserved round-trip.</li>
+<li><strong>Ordered Headers</strong>: <code>headers</code> is an ordered array of <code>{"key": "...", "value": "..."}</code> objects, preserving duplicate header keys and exact header order.</li>
+<li><strong>Timestamps</strong>: Formatted and parsed using RFC 3339 (<code>time.RFC3339</code> / <code>time.RFC3339Nano</code>).</li>
+<li><strong>Write Routing &amp; Tombstones</strong>:</li>
+<li>On <code>operation="write"</code>, messages are always published to the node's configured <code>topic</code> attribute; envelope <code>topic</code>, <code>partition</code>, and <code>offset</code> fields in the input JSON are ignored by the producer.</li>
+<li>Every input envelope object <strong>must explicitly include the <code>"value"</code> property</strong>. Use <code>"value": null</code> to publish a Kafka <strong>tombstone</strong> record.</li>
+</ul>
+<hr />
+<h2 id="4-database-integration-db">4. Database Integration (<code>db</code>)</h2>
+<h3 id="41-reading-from-kafka-into-a-sql-table-operationread">4.1 Reading from Kafka into a SQL Table (<code>operation="read"</code>)</h3>
+<p>When <code>db</code> and <code>target_table</code> are specified on a <code>read</code> node, Flow inserts one row per consumed message using dialect-aware identifier quoting and parameterized SQL placeholders (<code>$1</code>, <code>@p1</code>, <code>:1</code>, <code>?</code>).</p>
+<p>Both the <code>&lt;database&gt;</code> connection and <code>target_table</code> must already exist, with the following 7 columns (<code>topic</code>, <code>partition</code>, <code>offset</code>, <code>timestamp</code>, <code>key</code>, <code>value</code>, <code>headers</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Example schema for SQLite (use equivalent native types for PostgreSQL, SQL Server, MySQL, or Oracle)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">kafka_events</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="ss">"topic"</span><span class="w">     </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"partition"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"offset"</span><span class="w">    </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"timestamp"</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"key"</span><span class="w">       </span><span class="nb">BLOB</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"value"</span><span class="w">     </span><span class="nb">BLOB</span><span class="p">,</span>
+<span class="w">  </span><span class="ss">"headers"</span><span class="w">   </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="k">UNIQUE</span><span class="w"> </span><span class="p">(</span><span class="ss">"topic"</span><span class="p">,</span><span class="w"> </span><span class="ss">"partition"</span><span class="p">,</span><span class="w"> </span><span class="ss">"offset"</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<ul>
+<li><code>timestamp</code> is written as an RFC 3339 nanosecond string (<code>time.RFC3339Nano</code>).</li>
+<li><code>headers</code> contains the serialized JSON header array (e.g., <code>[{"key":"source","value":"Zmxvdw=="}]</code> or <code>[]</code>).</li>
+<li>Defining a <code>UNIQUE ("topic", "partition", "offset")</code> constraint detects duplicate deliveries by failing the insert; it does not automatically ignore duplicates.</li>
+</ul>
+<h3 id="42-publishing-to-kafka-from-a-sql-select-operationwrite">4.2 Publishing to Kafka from a SQL <code>SELECT</code> (<code>operation="write"</code>)</h3>
+<p>When <code>db</code> is specified on a <code>write</code> node, place a <strong>single <code>SELECT</code> statement</strong> in the <code>&lt;kafka&gt;</code> element body. The query <strong>must return exact column names <code>key</code>, <code>value</code>, <code>headers</code>, and <code>timestamp</code></strong> (in any column order, with no extra or duplicate columns):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Column</th>
+<th style="text-align: center;">Required</th>
+<th style="text-align: left;">Accepted SQL / Go Types</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>key</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: left;">Nullable binary (<code>BLOB</code> / <code>BYTEA</code> / <code>VARBINARY</code>) or text</td>
+<td style="text-align: left;"><code>NULL</code> produces a keyless message.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>value</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: left;">Nullable binary (<code>BLOB</code> / <code>BYTEA</code> / <code>VARBINARY</code>) or text</td>
+<td style="text-align: left;"><code>NULL</code> publishes a Kafka tombstone.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>headers</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: left;">Nullable JSON array text/bytes</td>
+<td style="text-align: left;">Must be <code>NULL</code> or a JSON array of <code>{"key": "...", "value": "&lt;base64&gt;"}</code> objects.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>timestamp</code></td>
+<td style="text-align: center;"><strong>Yes</strong></td>
+<td style="text-align: left;">Nullable database <code>TIMESTAMP</code>/<code>DATETIME</code> (<code>time.Time</code>) or RFC 3339 text</td>
+<td style="text-align: left;"><code>NULL</code> lets the client/broker assign the record timestamp.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!WARNING]
+<strong>Use Read-Only Database Credentials for Outbox / Query Sources</strong>: Even though Flow verifies that the body is a single <code>SELECT</code> statement before running it, a <code>SELECT</code> can still invoke database functions with side effects. SQL syntax checks are not a substitute for least-privilege database permissions.</p>
+</blockquote>
+<hr />
+<h2 id="5-delivery-guarantees-transaction-semantics">5. Delivery Guarantees &amp; Transaction Semantics</h2>
+<h3 id="51-consumer-offset-commits-operationread">5.1 Consumer Offset Commits (<code>operation="read"</code>)</h3>
+<p>Consumer auto-commit is <strong>disabled</strong> on all <code>&lt;kafka operation="read"&gt;</code> nodes:</p>
+<ol>
+<li><strong>Variable Output (<code>output_variable</code>)</strong>:</li>
+<li>Flow marshals the JSON array into <code>output_variable</code> (and <code>LAST_OUTPUT</code>) <strong>before</strong> committing offsets to the broker.</li>
+<li>Because pipeline variables live in memory and are not durable, a failure in a later downstream node can lose unprocessed data after offsets have already been committed.</li>
+<li>
+<p>A failed multi-partition offset commit may have succeeded for a subset of partitions, so retrying a failed batch is not guaranteed to replay every partition from the start of that batch.</p>
+</li>
+<li>
+<p><strong>Database Output (<code>db</code> + <code>target_table</code>)</strong>:</p>
+</li>
+<li><strong>Standalone <code>&lt;kafka&gt;</code></strong>: Flow opens a database transaction (using an active <code>&lt;group session="true"&gt;</code> pinned connection if present), inserts all rows, commits the SQL transaction, and <strong>then</strong> commits the Kafka offsets.</li>
+<li><strong>Inside <code>&lt;group transaction="true" db="..."&gt;</code> on the Same Database</strong>: Flow inserts into the active transaction and registers a <strong>post-commit transaction callback</strong>. Offsets are <strong>deferred until the outermost matching SQL transaction commits</strong>—including across nested <code>&lt;group transaction="true"&gt;</code> savepoints. If an inner or outer transaction rolls back, the consumer is closed (<code>CloseAllowingRebalance</code>) <strong>without</strong> committing offsets.</li>
+<li><strong>Post-Commit Timeout Window</strong>: Deferred offset commits receive a fresh <code>timeout</code> window after the SQL transaction commits, bounded by the enclosing group/pipeline context.</li>
+<li><strong>At-Least-Once Boundary (No Distributed XA)</strong>: Kafka and SQL do not share an atomic two-phase commit. A process crash, consumer-group rebalance, or offset-commit error <em>after</em> the SQL commit succeeds will cause Kafka to redeliver those messages on the next run. Design downstream tables or consumers idempotently where duplicates matter, and keep transactions short enough not to exceed the broker's consumer-group rebalance timeout.</li>
+<li><strong>Different Databases &amp; Rebalance Contention</strong>:<ul>
+<li>Wrapping <code>&lt;kafka db="db_a"&gt;</code> inside <code>&lt;group transaction="true" db="db_b"&gt;</code> does <strong>not</strong> coordinate Kafka offsets with <code>db_b</code>.</li>
+<li><strong>Avoid multiple <code>&lt;kafka operation="read"&gt;</code> steps sharing the same <code>group</code> inside a single <code>&lt;group transaction="true"&gt;</code></strong>: the first read keeps its consumer group assignment open until the transaction finishes, which can block the second read's group join until timeout.</li>
+<li>Like <code>&lt;sql&gt;</code>, a <code>&lt;kafka&gt;</code> node inside <code>&lt;parallel&gt;</code> cannot share an active transaction or pinned session on the same <code>db</code> (<code>ValidateAST</code> rejects this).</li>
+</ul>
+</li>
+</ol>
+<h3 id="52-producer-acknowledgments-operationwrite">5.2 Producer Acknowledgments (<code>operation="write"</code>)</h3>
+<ul>
+<li><strong>Idempotence &amp; All-ISR Durability</strong>: The producer enables Kafka idempotence for client-level network retries and waits for acknowledgments from <strong>all in-sync replicas</strong>. Failed or ambiguous broker acknowledgments fail the node.</li>
+<li><strong>Cancellation &amp; Application-Level Retries</strong>: Context cancellation is permitted for in-flight records (<code>AllowIdempotentProduceCancellation</code>), so re-running a canceled or failed <code>&lt;kafka operation="write"&gt;</code> step at the application/pipeline level may duplicate records already accepted by the broker, and partial messages in a failed batch may already have been acknowledged.</li>
+<li><strong>No SQL Rollback for Published Messages</strong>: Publishing to Kafka inside a <code>&lt;group transaction="true"&gt;</code> <strong>cannot</strong> be rolled back if a later step rolls back the database transaction. Use a transactional outbox table pattern when database state and published events must stay consistent.</li>
+<li><strong>Ordering</strong>: Message ordering is guaranteed only within a single Kafka partition.</li>
+</ul>
+<hr />
+<h2 id="6-pipeline-examples">6. Pipeline Examples</h2>
+<h3 id="61-variable-read-write">6.1 Variable Read &amp; Write</h3>
+<p>Read a bounded batch into <code>EVENTS</code> and republish that batch to <code>events-copy</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;pipeline</span><span class="w"> </span><span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+<span class="w">          </span><span class="na">xsi:noNamespaceSchemaLocation=</span><span class="s">"https://raw.githubusercontent.com/etl-madness/flow/main/xsd/pipeline.xsd"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;flow&gt;</span>
+<span class="w">        </span><span class="nt">&lt;kafka</span><span class="w"> </span><span class="na">id=</span><span class="s">"read_events"</span>
+<span class="w">               </span><span class="na">operation=</span><span class="s">"read"</span>
+<span class="w">               </span><span class="na">brokers=</span><span class="s">"{{KAFKA_BROKERS}}"</span>
+<span class="w">               </span><span class="na">topic=</span><span class="s">"events"</span>
+<span class="w">               </span><span class="na">group=</span><span class="s">"flow-consumer"</span>
+<span class="w">               </span><span class="na">start_offset=</span><span class="s">"earliest"</span>
+<span class="w">               </span><span class="na">output_variable=</span><span class="s">"EVENTS"</span>
+<span class="w">               </span><span class="na">timeout=</span><span class="s">"30s"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="w">        </span><span class="nt">&lt;kafka</span><span class="w"> </span><span class="na">id=</span><span class="s">"write_events"</span>
+<span class="w">               </span><span class="na">operation=</span><span class="s">"write"</span>
+<span class="w">               </span><span class="na">brokers=</span><span class="s">"{{KAFKA_BROKERS}}"</span>
+<span class="w">               </span><span class="na">topic=</span><span class="s">"events-copy"</span>
+<span class="w">               </span><span class="na">input_variable=</span><span class="s">"EVENTS"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/flow&gt;</span>
+<span class="nt">&lt;/pipeline&gt;</span>
+</code></pre></div>
+<h3 id="62-authenticated-tls-scram-sha-512-connection">6.2 Authenticated TLS + SCRAM-SHA-512 Connection</h3>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;kafka</span><span class="w"> </span><span class="na">id=</span><span class="s">"secure_read"</span>
+<span class="w">       </span><span class="na">operation=</span><span class="s">"read"</span>
+<span class="w">       </span><span class="na">brokers=</span><span class="s">"{{KAFKA_BROKERS}}"</span>
+<span class="w">       </span><span class="na">topic=</span><span class="s">"payments.v1"</span>
+<span class="w">       </span><span class="na">group=</span><span class="s">"flow-payments-loader"</span>
+<span class="w">       </span><span class="na">tls=</span><span class="s">"true"</span>
+<span class="w">       </span><span class="na">tls_ca_file=</span><span class="s">"certs/ca.pem"</span>
+<span class="w">       </span><span class="na">tls_cert_file=</span><span class="s">"certs/client.pem"</span>
+<span class="w">       </span><span class="na">tls_key_file=</span><span class="s">"certs/client.key"</span>
+<span class="w">       </span><span class="na">sasl_mechanism=</span><span class="s">"SCRAM-SHA-512"</span>
+<span class="w">       </span><span class="na">sasl_username=</span><span class="s">"{{KAFKA_USER}}"</span>
+<span class="w">       </span><span class="na">sasl_password=</span><span class="s">"{{KAFKA_PASSWORD}}"</span>
+<span class="w">       </span><span class="na">max_messages=</span><span class="s">"500"</span>
+<span class="w">       </span><span class="na">max_batch_bytes=</span><span class="s">"8388608"</span>
+<span class="w">       </span><span class="na">timeout=</span><span class="s">"45s"</span>
+<span class="w">       </span><span class="na">output_variable=</span><span class="s">"PAYMENT_BATCH"</span><span class="w"> </span><span class="nt">/&gt;</span>
+</code></pre></div>
+<h3 id="63-consuming-directly-into-a-sql-table">6.3 Consuming Directly into a SQL Table</h3>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;kafka</span><span class="w"> </span><span class="na">id=</span><span class="s">"load_events"</span>
+<span class="w">       </span><span class="na">operation=</span><span class="s">"read"</span>
+<span class="w">       </span><span class="na">brokers=</span><span class="s">"{{KAFKA_BROKERS}}"</span>
+<span class="w">       </span><span class="na">topic=</span><span class="s">"events"</span>
+<span class="w">       </span><span class="na">group=</span><span class="s">"flow-loader"</span>
+<span class="w">       </span><span class="na">db=</span><span class="s">"app_db"</span>
+<span class="w">       </span><span class="na">target_table=</span><span class="s">"kafka_events"</span><span class="w"> </span><span class="nt">/&gt;</span>
+</code></pre></div>
+<h3 id="64-publishing-rows-from-a-sql-outbox-query">6.4 Publishing Rows from a SQL Outbox Query</h3>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;kafka</span><span class="w"> </span><span class="na">id=</span><span class="s">"publish_events"</span>
+<span class="w">       </span><span class="na">operation=</span><span class="s">"write"</span>
+<span class="w">       </span><span class="na">brokers=</span><span class="s">"{{KAFKA_BROKERS}}"</span>
+<span class="w">       </span><span class="na">topic=</span><span class="s">"events-copy"</span>
+<span class="w">       </span><span class="na">db=</span><span class="s">"app_db"</span><span class="nt">&gt;</span>
+<span class="w">    </span>SELECT<span class="w"> </span>"key",<span class="w"> </span>"value",<span class="w"> </span>"headers",<span class="w"> </span>"timestamp"<span class="w"> </span>FROM<span class="w"> </span>kafka_events
+<span class="nt">&lt;/kafka&gt;</span>
+</code></pre></div>
+<hr />
+<h2 id="7-runnable-local-examples">7. Runnable Local Examples</h2>
+<p>Three self-contained example pipelines targeting a local plaintext Kafka broker on <code>localhost:9092</code> are included under <a href="../examples/kafka/variable-roundtrip.xml"><code>examples/kafka/</code></a>:</p>
+<ul>
+<li><strong><a href="../examples/kafka/variable-roundtrip.xml">Variable Round Trip</a></strong>: Publishes a JSON message variable and reads it back into <code>RECEIVED_MESSAGES</code>, then prints it from an embedded Go <code>&lt;script&gt;</code>.</li>
+<li><strong><a href="../examples/kafka/kafka-to-sqlite.xml">Kafka to SQLite</a></strong>: Publishes a message and loads it into an in-memory SQLite table inside <code>&lt;group transaction="true" db="local"&gt;</code>, deferring the offset commit until the SQLite transaction commits.</li>
+<li><strong><a href="../examples/kafka/sqlite-to-kafka.xml">SQLite to Kafka</a></strong>: Seeds an in-memory <code>kafka_outbox</code> table, publishes rows via an inline <code>SELECT</code>, and reads the resulting Kafka message into a variable.</li>
+</ul>
+<h3 id="running-locally-from-the-flow-repository">Running Locally from the <code>flow</code> Repository</h3>
+<p>From a checkout of <a href="https://github.com/etl-madness/flow"><code>github.com/etl-madness/flow</code></a> with Go, Docker, and a local Kafka broker on <code>localhost:9092</code>:</p>
+<ol>
+<li>
+<p><em>(Optional)</em> Start a local Kafka container if you do not already have a broker running:
+   <div class="highlight"><pre><span></span><code><span class="n">docker</span> <span class="n">compose</span> <span class="n">-p</span> <span class="n">flow</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">private</span><span class="p">\</span><span class="n">docker-compose-kafka</span><span class="p">.</span><span class="n">yml</span> <span class="n">up</span> <span class="n">-d</span>
+</code></pre></div></p>
+</li>
+<li>
+<p>Create the three example topics if they do not already exist:
+   <div class="highlight"><pre><span></span><code><span class="nv">$topics</span> <span class="p">=</span> <span class="p">@(</span><span class="s1">'flow-example-variable'</span><span class="p">,</span> <span class="s1">'flow-example-to-sqlite'</span><span class="p">,</span> <span class="s1">'flow-example-from-sqlite'</span><span class="p">)</span>
+<span class="k">foreach</span> <span class="p">(</span><span class="nv">$topic</span> <span class="k">in</span> <span class="nv">$topics</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">docker</span> <span class="n">exec</span> <span class="n">kafka</span> <span class="n">bash</span> <span class="n">-lc</span> <span class="s2">"cd opt; cd kafka; cd bin; bash kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic $topic --partitions 1 --replication-factor 1"</span>
+<span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p>Execute each pipeline with the example runner (or via <code>flow -file ...</code>):
+   <div class="highlight"><pre><span></span><code><span class="n">go</span> <span class="n">run</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span><span class="p">\</span><span class="n">variable-roundtrip</span><span class="p">.</span><span class="n">xml</span>
+<span class="n">go</span> <span class="n">run</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span><span class="p">\</span><span class="n">kafka-to-sqlite</span><span class="p">.</span><span class="n">xml</span>
+<span class="n">go</span> <span class="n">run</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span> <span class="p">.\</span><span class="n">docs</span><span class="p">\</span><span class="n">examples</span><span class="p">\</span><span class="n">kafka</span><span class="p">\</span><span class="n">sqlite-to-kafka</span><span class="p">.</span><span class="n">xml</span>
+</code></pre></div></p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+The broker address (<code>KAFKA_BROKERS</code>), topic (<code>KAFKA_TOPIC</code>), and consumer group (<code>KAFKA_GROUP</code>) are declared in <code>&lt;variables&gt;</code> at the top of each XML file so you can override them via <code>-vars</code> or <code>-config</code>. These local examples use plaintext without authentication strictly for local testing. Topics, messages, and committed consumer-group offsets persist on the broker across runs, whereas each pipeline's <code>:memory:</code> SQLite database exists only for the duration of that run.</p>
+</blockquote>
+<hr />
+<h2 id="8-unit-broker-integration-tests-flow-library">8. Unit &amp; Broker Integration Tests (<code>flow</code> Library)</h2>
+<p>Unit tests in <code>github.com/etl-madness/flow</code> run offline without a Kafka broker (<code>go test ./...</code>).</p>
+<ul>
+<li><strong>Broker &amp; Database Integration Tests</strong>: Set <code>FLOW_KAFKA_TEST_BROKERS</code> and <code>FLOW_KAFKA_TEST_TOPIC</code> to a plaintext broker and a dedicated pre-existing topic (with fewer than <code>1,000</code> existing messages), then run:
+  <div class="highlight"><pre><span></span><code><span class="n">go</span> <span class="n">test</span> <span class="n">-run</span> <span class="s1">'^TestKafkaBroker(Integration|DatabaseIntegration)$'</span> <span class="p">.</span>
+</code></pre></div></li>
+<li><strong>Live Example Pipeline Test</strong>: Set <code>FLOW_KAFKA_TEST_BROKERS</code> and <code>FLOW_KAFKA_EXAMPLE_TEST_TOPIC_PREFIX</code>, pre-create the three <code>&lt;prefix&gt;-variable</code>, <code>&lt;prefix&gt;-to-sqlite</code>, and <code>&lt;prefix&gt;-from-sqlite</code> topics, and run:
+  <div class="highlight"><pre><span></span><code><span class="n">go</span> <span class="n">test</span> <span class="n">-run</span> <span class="s1">'^TestKafkaExamplePipelinesLive$'</span> <span class="p">.</span>
+</code></pre></div></li>
+</ul>
+<hr />
+<h2 id="9-related-documentation">9. Related Documentation</h2>
+<ul>
+<li><strong><a href="../group/">Sequential &amp; Transactional Grouping (<code>&lt;group&gt;</code>)</a></strong>: Wrapping <code>&lt;kafka operation="read" db="..."&gt;</code> inside <code>&lt;group transaction="true"&gt;</code> for deferred offset commits.</li>
+<li><strong><a href="../guides/DATABASE_TRANSACTIONS/">Database Transactions</a></strong>: Savepoint semantics, single-connection cursor rules, and transaction callbacks.</li>
+<li><strong><a href="../guides/TIMEOUTS/">Timeout &amp; Duration Reference</a></strong>: How <code>timeout</code> bounds Kafka polls, synchronous writes, and post-commit offset commits.</li>
+<li><strong><a href="../json_path/">JSONPath Extraction (<code>&lt;json_path&gt;</code>)</a></strong>: Extracting fields or base64 payloads from <code>output_variable</code> message arrays.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../javascripts/mermaid.js?v=1"></script>
+      
+        <script src="../javascripts/handbook-nav.js?v=4"></script>
+      
+    
+  </body>
+</html>
