@@ -2,7 +2,7 @@
 
 `<kafka>` reads a bounded batch of records from an Apache Kafka topic into a pipeline variable or a registered SQL database table, or publishes messages from a pipeline variable or database `SELECT` query to a Kafka topic.
 
-Built in pure Go (`CGO_ENABLED=0`) on [`franz-go`](https://github.com/twmb/franz-go), the node uses consumer groups with explicit offset commits for reads and an idempotent producer that waits for acknowledgments from all in-sync replicas (ISRs) for writes. Clients connect directly to Kafka bootstrap brokers—no ZooKeeper connection is required regardless of whether the cluster uses KRaft or ZooKeeper.
+Built in pure Go (`CGO_ENABLED=0`) on [`franz-go`](https://github.com/twmb/franz-go), the node supports consumer groups with explicit offset commits, non-committing peeks or groupless direct reads (`commit_offsets="false"`), clean empty-poll timeouts (`idle_timeout`), and an idempotent producer that waits for acknowledgments from all in-sync replicas (ISRs) for writes. Clients connect directly to Kafka bootstrap brokers—no ZooKeeper connection is required regardless of whether the cluster uses KRaft or ZooKeeper.
 
 ---
 
@@ -20,7 +20,7 @@ flowchart LR
     subgraph KafkaNode["&lt;kafka&gt; Node"]
         PROD["Idempotent Producer<br/>(All-ISR Acks, TLS/SASL)"]
         TOPIC[["Kafka Topic<br/>(brokers + topic)"]]
-        CONS["Consumer Group Poll<br/>(group, max_messages, max_batch_bytes)"]
+        CONS["Consumer Poll<br/>(group / direct, commit_offsets, idle_timeout)"]
     end
 
     subgraph Destinations["Read Destinations (operation='read')"]
@@ -36,13 +36,13 @@ flowchart LR
 
 | Mode | Required Combination | Behavior | `LAST_OUTPUT` Value |
 | :--- | :--- | :--- | :--- |
-| **Read to Variable** | `operation="read"` + `group` + `output_variable` | Polls up to `max_messages` / `max_batch_bytes`, serializes envelopes as a JSON array into `output_variable`, then commits offsets. | JSON message array |
-| **Read to Database** | `operation="read"` + `group` + `db` + `target_table` | Polls a batch, inserts rows into `target_table` using parameterized SQL, and commits offsets **after** the SQL transaction commits. | Read message count (e.g., `"42"`) |
+| **Read to Variable** | `operation="read"` + (`group` or `commit_offsets="false"`) + `output_variable` | Polls up to `max_messages` / `max_batch_bytes`, serializes envelopes as a JSON array into `output_variable` (`"[]"` on `idle_timeout`), then commits offsets when `commit_offsets="true"`. | JSON message array |
+| **Read to Database** | `operation="read"` + (`group` or `commit_offsets="false"`) + `db` + `target_table` | Polls a batch, inserts rows into `target_table` using parameterized SQL, and commits offsets **after** the SQL transaction commits when `commit_offsets="true"`. | Read message count (e.g., `"42"`, or `"0"` on `idle_timeout`) |
 | **Write from Variable** | `operation="write"` + `input_variable` | Decodes a JSON array of message envelopes from `input_variable` and publishes synchronously to `topic`. | Published message count |
 | **Write from SQL Query** | `operation="write"` + `db` + inline `SELECT` | Executes a single `SELECT` returning `key`, `value`, `headers`, and `timestamp` columns and publishes synchronously to `topic`. | Published message count |
 
 > [!IMPORTANT]
-> Supply **exactly one** read destination (`output_variable` **or** `db` + `target_table`) when `operation="read"`, and **exactly one** write source (`input_variable` **or** `db` + an inline `SELECT` query) when `operation="write"`. Mixing read attributes (`group`, `start_offset`, `output_variable`, `target_table`) on a `write` node—or write inputs (`input_variable`, inline SQL) on a `read` node—fails validation.
+> Supply **exactly one** read destination (`output_variable` **or** `db` + `target_table`) when `operation="read"`, and **exactly one** write source (`input_variable` **or** `db` + an inline `SELECT` query) when `operation="write"`. Mixing read attributes (`group`, `start_offset`, `commit_offsets`, `idle_timeout`, `output_variable`, `target_table`) on a `write` node—or write inputs (`input_variable`, inline SQL) on a `read` node—fails validation.
 
 ---
 
@@ -56,8 +56,9 @@ flowchart LR
 | `operation` | `xs:string` | **Yes** | — | Operation direction: `read` or `write`. |
 | `brokers` | `xs:string` | **Yes** | — | Comma-separated `host:port` Kafka bootstrap addresses (ports `1`–`65535`). Supports `{{VariableName}}` interpolation. |
 | `topic` | `xs:string` | **Yes** | — | Target Kafka topic name to consume from or produce to. Supports `{{VariableName}}` interpolation. |
-| `group` | `xs:string` | Conditional | — | **Required for `read`** (disallowed on `write`). Consumer group ID used for partition assignment and offset tracking. Supports `{{VariableName}}` interpolation. |
-| `start_offset` | `xs:string` | No | `earliest` | *(Read only)* Starting position (`earliest` or `latest`) when no committed offset exists for `group` or when the committed offset is out of range. |
+| `group` | `xs:string` | Conditional | — | *(Read only)* Consumer group ID used for partition assignment and offset tracking. **Required when `commit_offsets` is `true` (default)**; optional when `commit_offsets="false"`. Supports `{{VariableName}}` interpolation. |
+| `start_offset` | `xs:string` | No | `earliest` | *(Read only)* Starting position (`earliest` or `latest`) when no committed offset exists for `group`, when the committed offset is out of range, or when `group` is omitted. |
+| `commit_offsets` | `xs:boolean` | No | `true` | *(Read only)* Commits consumed offsets on success. Set to `false` to peek at a consumer group's uncommitted messages without advancing offsets, or omit `group` to read partitions directly. |
 
 ### 2.2 Source & Destination Attributes
 
@@ -73,7 +74,8 @@ flowchart LR
 
 | Attribute | Type | Default | Maximum | Description |
 | :--- | :--- | :---: | :---: | :--- |
-| `timeout` | `xs:string` | `30s` | — | Operation timeout parsed as a positive Go duration (e.g., `10s`, `30s`, `2m`). A poll or produce call that times out fails the node. |
+| `timeout` | `xs:string` | `30s` | — | Overall operation timeout parsed as a positive Go duration (e.g., `10s`, `30s`, `2m`). Reaching `timeout` fails the node. |
+| `idle_timeout` | `xs:string` | Optional | `<= timeout` | *(Read only)* Clean poll wait duration parsed as a positive Go duration (`<= timeout`). Starts **after** broker/topic metadata verification and any consumer-group partition assignment succeed; when no records arrive before `idle_timeout`, the node completes cleanly with `0` messages instead of failing. |
 | `max_messages` | `xs:nonNegativeInteger` | `100` | `10000` | Maximum number of messages read or published in a single node execution. |
 | `max_message_bytes` | `xs:nonNegativeInteger` | `1048576` (`1 MiB`) | `<= max_batch_bytes` | Maximum accounted byte size permitted for any single decoded message. |
 | `max_batch_bytes` | `xs:nonNegativeInteger` | `4194304` (`4 MiB`) | `67108864` (`64 MiB`) | Maximum accounted byte size across the entire batch (`max_message_bytes` must not exceed `max_batch_bytes`). |
@@ -183,24 +185,34 @@ When `db` is specified on a `write` node, place a **single `SELECT` statement** 
 
 ## 5. Delivery Guarantees & Transaction Semantics
 
-### 5.1 Consumer Offset Commits (`operation="read"`)
+### 5.1 Consumer Offset Commits & Idle Poll Semantics (`operation="read"`)
 
 Consumer auto-commit is **disabled** on all `<kafka operation="read">` nodes:
 
-1. **Variable Output (`output_variable`)**:
+1. **Variable Output (`output_variable`, `commit_offsets="true"` default)**:
    - Flow marshals the JSON array into `output_variable` (and `LAST_OUTPUT`) **before** committing offsets to the broker.
    - Because pipeline variables live in memory and are not durable, a failure in a later downstream node can lose unprocessed data after offsets have already been committed.
    - A failed multi-partition offset commit may have succeeded for a subset of partitions, so retrying a failed batch is not guaranteed to replay every partition from the start of that batch.
 
-2. **Database Output (`db` + `target_table`)**:
+2. **Database Output (`db` + `target_table`, `commit_offsets="true"` default)**:
    - **Standalone `<kafka>`**: Flow opens a database transaction (using an active `<group session="true">` pinned connection if present), inserts all rows, commits the SQL transaction, and **then** commits the Kafka offsets.
    - **Inside `<group transaction="true" db="...">` on the Same Database**: Flow inserts into the active transaction and registers a **post-commit transaction callback**. Offsets are **deferred until the outermost matching SQL transaction commits**—including across nested `<group transaction="true">` savepoints. If an inner or outer transaction rolls back, the consumer is closed (`CloseAllowingRebalance`) **without** committing offsets.
    - **Post-Commit Timeout Window**: Deferred offset commits receive a fresh `timeout` window after the SQL transaction commits, bounded by the enclosing group/pipeline context.
    - **At-Least-Once Boundary (No Distributed XA)**: Kafka and SQL do not share an atomic two-phase commit. A process crash, consumer-group rebalance, or offset-commit error *after* the SQL commit succeeds will cause Kafka to redeliver those messages on the next run. Design downstream tables or consumers idempotently where duplicates matter, and keep transactions short enough not to exceed the broker's consumer-group rebalance timeout.
    - **Different Databases & Rebalance Contention**:
      - Wrapping `<kafka db="db_a">` inside `<group transaction="true" db="db_b">` does **not** coordinate Kafka offsets with `db_b`.
-     - **Avoid multiple `<kafka operation="read">` steps sharing the same `group` inside a single `<group transaction="true">`**: the first read keeps its consumer group assignment open until the transaction finishes, which can block the second read's group join until timeout.
+     - **Avoid multiple `<kafka operation="read">` steps sharing the same `group` (with `commit_offsets="true"`) inside a single `<group transaction="true">`**: the first read keeps its consumer group assignment open until the transaction finishes, which can block the second read's group join until timeout.
      - Like `<sql>`, a `<kafka>` node inside `<parallel>` cannot share an active transaction or pinned session on the same `db` (`ValidateAST` rejects this).
+
+3. **Read Without Commit (`commit_offsets="false"`)**:
+   - **Group Peek (`group` specified)**: Joins `group` to start from its committed offsets (or `start_offset` if none exist), delivers the batch to `output_variable` or `db`/`target_table`, and closes cleanly without calling `CommitRecords`—leaving the group's committed position unchanged.
+   - **Direct / Groupless Read (`group` omitted)**: Consumes all partitions of `topic` directly from `start_offset` (`earliest` default, or `latest`) without consumer-group coordination, rebalance heartbeats, or `__consumer_offsets` writes.
+   - **Inside `<group transaction="true">`**: Rows are inserted into the active SQL transaction and the Kafka consumer closes immediately rather than holding partition state open until SQL commit.
+
+4. **Clean Empty-Topic Timeout (`idle_timeout`)**:
+   - Without `idle_timeout`, `PollRecords` blocks until at least one record arrives or `timeout` expires (which fails the node).
+   - When `idle_timeout` is configured (`0 < idle_timeout <= timeout`), Flow first verifies broker reachability, topic metadata (`AllowAutoTopicCreation = false`), and—when `group` is set—consumer-group partition assignment under the outer `timeout`.
+   - Only after readiness succeeds does the `idle_timeout` poll timer start. Unreachable brokers, TLS/SASL errors, missing or unauthorized topics, fatal group errors, or outer `timeout` expirations still **fail** the node, whereas an empty/caught-up topic cleanly succeeds with `0` messages (`[]` in `output_variable` or `"0"` in `LAST_OUTPUT`).
 
 ### 5.2 Producer Acknowledgments (`operation="write"`)
 
@@ -284,6 +296,35 @@ Read a bounded batch into `EVENTS` and republish that batch to `events-copy`:
 </kafka>
 ```
 
+### 6.5 Non-Committing Peek & Clean Empty Poll (`commit_offsets` & `idle_timeout`)
+
+Drain available messages from a consumer group without failing when caught up (`idle_timeout="2s"`), or inspect a topic from the beginning without joining a consumer group or committing offsets (`commit_offsets="false"`):
+
+```xml
+<flow>
+    <!-- Returns [] cleanly if no unread records arrive within 2s after group assignment -->
+    <kafka id="drain_available"
+           operation="read"
+           brokers="{{KAFKA_BROKERS}}"
+           topic="events"
+           group="flow-consumer"
+           idle_timeout="2s"
+           timeout="30s"
+           output_variable="AVAILABLE_EVENTS" />
+
+    <!-- Direct groupless inspection from earliest offset without committing -->
+    <kafka id="peek_earliest"
+           operation="read"
+           brokers="{{KAFKA_BROKERS}}"
+           topic="events"
+           start_offset="earliest"
+           commit_offsets="false"
+           idle_timeout="1s"
+           max_messages="25"
+           output_variable="SAMPLE_EVENTS" />
+</flow>
+```
+
 ---
 
 ## 7. Runnable Local Examples
@@ -329,7 +370,7 @@ Unit tests in `github.com/etl-madness/flow` run offline without a Kafka broker (
 
 - **Broker & Database Integration Tests**: Set `FLOW_KAFKA_TEST_BROKERS` and `FLOW_KAFKA_TEST_TOPIC` to a plaintext broker and a dedicated pre-existing topic (with fewer than `1,000` existing messages), then run:
   ```powershell
-  go test -run '^TestKafkaBroker(Integration|DatabaseIntegration)$' .
+  go test -run '^TestKafkaBroker(Integration|DatabaseIntegration|ReadWithoutCommitAndIdleTimeoutIntegration)$' .
   ```
 - **Live Example Pipeline Test**: Set `FLOW_KAFKA_TEST_BROKERS` and `FLOW_KAFKA_EXAMPLE_TEST_TOPIC_PREFIX`, pre-create the three `<prefix>-variable`, `<prefix>-to-sqlite`, and `<prefix>-from-sqlite` topics, and run:
   ```powershell
@@ -342,5 +383,5 @@ Unit tests in `github.com/etl-madness/flow` run offline without a Kafka broker (
 
 - **[Sequential & Transactional Grouping (`<group>`)](group.md)**: Wrapping `<kafka operation="read" db="...">` inside `<group transaction="true">` for deferred offset commits.
 - **[Database Transactions](guides/DATABASE_TRANSACTIONS.md)**: Savepoint semantics, single-connection cursor rules, and transaction callbacks.
-- **[Timeout & Duration Reference](guides/TIMEOUTS.md)**: How `timeout` bounds Kafka polls, synchronous writes, and post-commit offset commits.
+- **[Timeout & Duration Reference](guides/TIMEOUTS.md)**: How `timeout` and `idle_timeout` govern Kafka polls, readiness checks, synchronous writes, and post-commit offset commits.
 - **[JSONPath Extraction (`<json_path>`)](json_path.md)**: Extracting fields or base64 payloads from `output_variable` message arrays.
