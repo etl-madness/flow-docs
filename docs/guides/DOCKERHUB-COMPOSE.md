@@ -1,19 +1,19 @@
-# Run FlowUI (`v1.5.0`) and go-flowAPI (`v1.5.0`) from Docker Hub with Docker Compose
+# Run Flow-UI (`v1.5.0`) and Flow-API (`v1.5.0`) from Docker Hub with Docker Compose
 
 This guide uses the published images (`latest` or pinned release tags) instead of building either application from source:
 
-- FlowUI: `etlmadness/flowui:latest` (or pinned `etlmadness/flowui:1.5.0`)
-- API: `etlmadness/go-flow-api:latest` (or pinned `etlmadness/go-flow-api:1.5.0`)
+- Flow-UI: `etlmadness/flowui:latest` (or pinned `etlmadness/flowui:1.5.0`)
+- API: `etlmadness/Flow-api:latest` (or pinned `etlmadness/Flow-api:1.5.0`)
 - Optional if you need SQL Server: `mcr.microsoft.com/mssql/server:2022-latest`
 
 Once you have the necessary images pulled from Docker Hub, you can use Docker Compose to start the services.
-Access to the FlowUI will be on local port 5185 of your host machine by default. Access to the go-flowAPI will be on local port 5180  by default.
+Access to the Flow-UI will be on local port 5185 of your host machine by default. Access to the Flow-API will be on local port 5180  by default.
 
-## Docker Compose Example with FlowUI, go-flowAPI, and Optional SQL Server
+## Docker Compose Example with Flow-UI, Flow-API, and Optional SQL Server
 
-**Docker Compose Full Example** This example contains a full Docker Compose configuration(s) for running FlowUI, go-flowAPI, and an optional SQL Server instance, along with the necessary SQL Server initialization script.
+**Docker Compose Full Example** This example contains a full Docker Compose configuration(s) for running Flow-UI, Flow-API, and an optional SQL Server instance, along with the necessary SQL Server initialization script.
 
-### Step 1: Choose a Password and Hash Format for the FlowUI Administrative Account
+### Step 1: Choose a Password and Hash Format for the Flow-UI Administrative Account
 Supports the following password hash formats: bcrypt, sha256 and plaintext
 
 1. **SHA-256 Hex Digest (`sha256:<hex>`)**
@@ -29,7 +29,7 @@ Supports the following password hash formats: bcrypt, sha256 and plaintext
      "sha256:$hash"
      ```
 2. **Plaintext (Quick Dev/Test Bootstrap Only)**
-   If `password_hash` does not start with `$2a$`/`$2b$`/`$2y$` or `sha256:`, `go-flowAPI` compares it using a constant-time SHA-256 digest comparison. You can insert a plaintext password initially and immediately rotate it to bcrypt by calling `POST /api/v1/users`.
+   If `password_hash` does not start with `$2a$`/`$2b$`/`$2y$` or `sha256:`, `Flow-API` compares it using a constant-time SHA-256 digest comparison. You can insert a plaintext password initially and immediately rotate it to bcrypt by calling `POST /api/v1/users`.
 
 ### Step 2: Prepare or run SQL Server Initialization Script
 
@@ -43,7 +43,7 @@ Save the following content as `./docker/init/sqlserver-init.sql` in your project
 
 ```sql
 -- =============================================================================
--- SQL Server Initialization Script for FlowUI + go-flowAPI (Database: EXAMPLE_DB)
+-- SQL Server Initialization Script for Flow-UI + Flow-API (Database: EXAMPLE_DB)
 -- =============================================================================
 IF DB_ID('EXAMPLE_DB') IS NULL
 BEGIN
@@ -274,7 +274,7 @@ CREATE NONCLUSTERED INDEX IX_flow_pipeline_acl_principal
 GO
 ```
 
-### Step 3: Bootstrap FlowUI Administrative Account
+### Step 3: Bootstrap Flow-UI Administrative Account
 
 Use the password hash format you chose in Step 1 when setting `<PASSWORD_OR_HASH>` in the SQL statement.
 
@@ -294,7 +294,7 @@ WHEN NOT MATCHED THEN
     VALUES (N'admin', N'<PASSWORD_OR_HASH>', N'all', 1, N'Initial administrator account with all permissions');
 ```
 
-### Step 4 (Option 1): Docker Compose for FlowUI, go-flowAPI, and SQL Server
+### Step 4 (Option 1): Docker Compose for Flow-UI, Flow-API, and SQL Server
 
 Save the following content as `docker-compose.yml` in your project root directory.
 Set `FLOW_DB_PASSWORD` in your `.env` file to the SQL Server SA password. Compose passes that same value to SQL Server as `MSSQL_SA_PASSWORD` and uses it in the API's connection string. The initialization script creates `EXAMPLE_DB`, so the API DSN targets that database. 
@@ -347,9 +347,9 @@ services:
         echo "[sqlserver-init] Schema initialization complete."
     restart: "no"
 
-  go-flow-api:
-    image: etlmadness/go-flow-api:latest
-    container_name: go-flow-api
+  Flow-api:
+    image: etlmadness/Flow-api:latest
+    container_name: Flow-api
     restart: unless-stopped
     depends_on:
       sqlserver-init:
@@ -358,15 +358,15 @@ services:
       - "${FLOW_API_HOST_PORT:-5180}:5180"
     environment:
       FLOW_API_ADDR: ":5180"
-      FLOW_API_DSN: "sqlserver://sa:${FLOW_DB_PASSWORD:-YourStrong!Passw0rd}@sqlserver:1433?database=EXAMPLE_DB&trustServerCertificate=true&App+Name=go-flow-api"
+      FLOW_API_DSN: "sqlserver://sa:${FLOW_DB_PASSWORD:-YourStrong!Passw0rd}@sqlserver:1433?database=EXAMPLE_DB&trustServerCertificate=true&App+Name=Flow-api"
       
 
-  FlowUI:
+  Flow-UI:
     image: etlmadness/flowui:latest
-    container_name: FlowUI
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      go-flow-api:
+      Flow-api:
         condition: service_started
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -374,7 +374,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://Flow-api"
       FLOW_API_PORT: "5180"
 
 
@@ -382,16 +382,16 @@ volumes:
   flow_sqlserver_data:
 ```
 
-### Step 4 (Option 2): Docker Compose for FlowUI, go-flowAPI, with existing SQL Server
+### Step 4 (Option 2): Docker Compose for Flow-UI, Flow-API, with existing SQL Server
 
 Save the following content as `docker-compose.yml` in your project root directory.
 Set `FLOW_DB_PASSWORD` in your `.env` file to the SQL Server SA password. Compose passes that same value to SQL Server as `MSSQL_SA_PASSWORD` and uses it in the API's connection string. The initialization script creates `EXAMPLE_DB`, so the API DSN targets that database. 
 
 ```yaml
 services:
-  go-flow-api:
-    image: etlmadness/go-flow-api:latest
-    container_name: go-flow-api
+  Flow-api:
+    image: etlmadness/Flow-api:latest
+    container_name: Flow-api
     restart: unless-stopped
     depends_on:
       sqlserver-init:
@@ -400,14 +400,14 @@ services:
       - "${FLOW_API_HOST_PORT:-5180}:5180"
     environment:
       FLOW_API_ADDR: ":5180"
-      FLOW_API_DSN: "sqlserver://sa:${FLOW_DB_PASSWORD:-YourStrong!Passw0rd}@sqlserver:1433?database=EXAMPLE_DB&trustServerCertificate=true&App+Name=go-flow-api"
+      FLOW_API_DSN: "sqlserver://sa:${FLOW_DB_PASSWORD:-YourStrong!Passw0rd}@sqlserver:1433?database=EXAMPLE_DB&trustServerCertificate=true&App+Name=Flow-api"
 
-  FlowUI:
+  Flow-UI:
     image: etlmadness/flowui:latest
-    container_name: FlowUI
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      go-flow-api:
+      Flow-api:
         condition: service_started
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -415,7 +415,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://Flow-api"
       FLOW_API_PORT: "5180"
 
 

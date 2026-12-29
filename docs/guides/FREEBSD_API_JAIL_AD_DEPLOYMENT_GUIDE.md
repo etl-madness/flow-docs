@@ -1,8 +1,8 @@
-# Running `go-flowAPI` in a FreeBSD Jails Environment with Kerberos (`kinit SVC_FLOW_API@EXAMPLE.COM`)
+# Running `Flow-API` in a FreeBSD Jails Environment with Kerberos (`kinit SVC_FLOW_API@EXAMPLE.COM`)
 
 **NOTE:** Limited testing of this procedure has been performed. Use at your own risk and verify each step in a controlled environment before deploying to production.
 
-This guide adapts the bare-metal FreeBSD deployment of **`go-flowAPI`** for a **FreeBSD Jail** (tested on FreeBSD 15.x), covering jail network isolation, DNS/time synchronization, MIT Kerberos + OpenLDAP GSSAPI setup, and running `go_flow_api` as a background `rc.d` service.
+This guide adapts the bare-metal FreeBSD deployment of **`Flow-API`** for a **FreeBSD Jail** (tested on FreeBSD 15.x), covering jail network isolation, DNS/time synchronization, MIT Kerberos + OpenLDAP GSSAPI setup, and running `go_flow_api` as a background `rc.d` service.
 
 **Placeholders to replace:**
 - `EXAMPLE` / `EXAMPLE.COM` — Your Active Directory NetBIOS domain and Kerberos realm.
@@ -27,7 +27,7 @@ Running Kerberos inside a FreeBSD jail has three strict requirements that differ
 2. **Outbound Network Access to AD & SQL Server:** The jail must be able to reach:
    - `DC1.EXAMPLE.com` on **UDP/TCP `88`** (Kerberos), **TCP/UDP `389`** (LDAP), and **TCP/UDP `53`** (DNS, if using AD DNS).
    - `DB.EXAMPLE.COM` on **TCP `1433`** (SQL Server).
-   - Inbound **TCP `5180`** (or reverse-proxy port) if FlowUI or external clients connect to `go-flowAPI`.
+   - Inbound **TCP `5180`** (or reverse-proxy port) if Flow-UI or external clients connect to `Flow-API`.
 3. **DNS Resolution Inside the Jail:** Kerberos relies on forward/reverse DNS and SRV records (`dns_lookup_kdc = true`). Ensure `/etc/resolv.conf` inside the jail points to your AD DNS server (or an internal resolver that forwards `EXAMPLE.COM`).
 
 ### Example `/etc/jail.conf.d/flowapi.conf` (Standard Alias IP Jail)
@@ -51,7 +51,7 @@ flowapi {
 }
 ```
 
-> **Tip for `pwsh` / .NET inside a Jail:** If your `go-flowAPI` pipelines execute PowerShell (`pwsh`) or `dotnet` `<script>` nodes, include `allow.mlock;` and `mount.fdescfs;` in your jail configuration; otherwise `.NET` runtime initialization can fail with memory-locking or `/dev/fd` errors.
+> **Tip for `pwsh` / .NET inside a Jail:** If your `Flow-API` pipelines execute PowerShell (`pwsh`) or `dotnet` `<script>` nodes, include `allow.mlock;` and `mount.fdescfs;` in your jail configuration; otherwise `.NET` runtime initialization can fail with memory-locking or `/dev/fd` errors.
 
 Start the jail and enter it:
 
@@ -72,7 +72,7 @@ Inside the jail, install MIT Kerberos (`krb5`), OpenLDAP SASL/GSSAPI (`openldap2
 pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
 ```
 
-> **Why MIT `krb5` instead of base `/usr/bin/kinit`?** FreeBSD includes Heimdal Kerberos in `/usr/bin/kinit`, whereas `go-flow-api-krb5-refresh.sh` and `ldapsearch -Y GSSAPI` expect MIT Kerberos tools at `/usr/local/bin/kinit` and `/usr/local/bin/klist`. Always invoke `/usr/local/bin/kinit` or place `/usr/local/bin` before `/usr/bin` in `PATH`.
+> **Why MIT `krb5` instead of base `/usr/bin/kinit`?** FreeBSD includes Heimdal Kerberos in `/usr/bin/kinit`, whereas `flow-api-krb5-refresh.sh` and `ldapsearch -Y GSSAPI` expect MIT Kerberos tools at `/usr/local/bin/kinit` and `/usr/local/bin/klist`. Always invoke `/usr/local/bin/kinit` or place `/usr/local/bin` before `/usr/bin` in `PATH`.
 
 ---
 
@@ -120,18 +120,18 @@ pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
 
 ---
 
-## 4. Install `go-flowAPI` & Configure `go-flow-api.env`
+## 4. Install `Flow-API` & Configure `flow-api.env`
 
 1. **Install the FreeBSD package inside the jail** (either copy the `.pkg` into `/usr/local/jails/flowapi/tmp/` from the host or install from your internal pkg repo):
    ```sh
-   pkg add /tmp/go-flow-api-*-freebsd-amd64.pkg
+   pkg add /tmp/flow-api-*-freebsd-amd64.pkg
    ```
 
-2. **Edit `/usr/local/etc/go-flow-api/go-flow-api.env`:**
+2. **Edit `/usr/local/etc/flow-api/flow-api.env`:**
    ```dotenv
    FLOW_API_ADDR=":5180"
    FLOW_API_DSN="sqlserver://DB.EXAMPLE.COM:1433?database=EXAMPLEDB&integrated+security=true&authenticator=krb5&trustServerCertificate=true&app+name=goflow-api-connector"
-   FLOW_API_DATA_DIR="/var/db/go-flow-api/jobs"
+   FLOW_API_DATA_DIR="/var/db/flow-api/jobs"
 
    PATH="/usr/local/bin:$PATH"
 
@@ -142,34 +142,34 @@ pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
    AD_LDAP_BASE_DN="DC=EXAMPLE,DC=com"
 
    KRB5_CONFIG="/etc/krb5.conf"
-   KRB5CCNAME="/var/db/go-flow-api/krb5cc"
+   KRB5CCNAME="/var/db/flow-api/krb5cc"
    FLOW_WINDOWS_USER="EXAMPLE\SVC_FLOW_API"
-   FLOW_WINDOWS_GROUPS_FILE="/var/db/go-flow-api/ad-groups.txt"
+   FLOW_WINDOWS_GROUPS_FILE="/var/db/flow-api/ad-groups.txt"
    HOST_USERDOMAIN="EXAMPLE"
    HOST_USERNAME="SVC_FLOW_API"
 
-   # Optional: shared secret & __AUTO_HOST__ allowlist when FlowUI runs outside this jail
+   # Optional: shared secret & __AUTO_HOST__ allowlist when Flow-UI runs outside this jail
    # FLOW_WINDOWS_PROXY_SECRET="<SHARED_PROXY_SECRET>"
    # FLOW_AUTO_HOST_ALLOWED_HOSTS="10.10.10.0/24,flowui.EXAMPLE.com"
    ```
 
-   **Strict `go-flow-api.env` Rules (`config.go`):**
+   **Strict `flow-api.env` Rules (`config.go`):**
    - Keep `FLOW_API_DSN` on a **single line**.
    - Do **not** use shell expressions like `$(id -u)`—Go parses this file directly without `/bin/sh`.
    - Do **not** repeat keys—the first occurrence wins and duplicates are ignored.
-   - **Omit `KRB5_KTNAME`** from `go-flow-api.env` so `go-mssqldb` uses the `KRB5CCNAME` ticket cache rather than preferring a keytab.
+   - **Omit `KRB5_KTNAME`** from `flow-api.env` so `go-mssqldb` uses the `KRB5CCNAME` ticket cache rather than preferring a keytab.
 
 3. **Set ownership and permissions:**
    ```sh
-   chown root:flowapi /usr/local/etc/go-flow-api/go-flow-api.env
-   chmod 0640 /usr/local/etc/go-flow-api/go-flow-api.env
+   chown root:flowapi /usr/local/etc/flow-api/flow-api.env
+   chmod 0640 /usr/local/etc/flow-api/flow-api.env
    ```
 
 ---
 
 ## 5. Provision Keytab & Ticket Cache Inside the Jail
 
-1. **Generate the keytab** (inside the jail via MIT `ktutil`, or copy a pre-generated keytab from the host into `/usr/local/jails/flowapi/usr/local/etc/go-flow-api/flowapi.keytab`):
+1. **Generate the keytab** (inside the jail via MIT `ktutil`, or copy a pre-generated keytab from the host into `/usr/local/jails/flowapi/usr/local/etc/flow-api/flowapi.keytab`):
    ```sh
    /usr/local/bin/ktutil
    ```
@@ -177,23 +177,23 @@ pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
    ```text
    addent -password -p SVC_FLOW_API@EXAMPLE.COM -k 1 -f
    addent -password -p SVC_FLOW_API@EXAMPLE.COM -k 1 -e rc4-hmac
-   wkt /usr/local/etc/go-flow-api/flowapi.keytab
+   wkt /usr/local/etc/flow-api/flowapi.keytab
    quit
    ```
    *(Using `-f` fetches the exact case-sensitive AES salt from `DC1.EXAMPLE.com`; the `rc4-hmac` entry acts as a fallback if AES256 is not enabled on the AD account).*
 
 2. **Lock down the keytab permissions:**
    ```sh
-   chown root:flowapi /usr/local/etc/go-flow-api/flowapi.keytab
-   chmod 0640 /usr/local/etc/go-flow-api/flowapi.keytab
+   chown root:flowapi /usr/local/etc/flow-api/flowapi.keytab
+   chmod 0640 /usr/local/etc/flow-api/flowapi.keytab
    ```
 
 3. **Acquire the initial ticket cache and sync nested AD groups:**
    ```sh
    su -m flowapi -c 'PATH="/usr/local/bin:$PATH" \
-     KRB5_KTNAME="/usr/local/etc/go-flow-api/flowapi.keytab" \
-     GO_FLOW_API_ENV_FILE=/usr/local/etc/go-flow-api/go-flow-api.env \
-     /opt/flow-api/share/services/kerberos/go-flow-api-krb5-refresh.sh --once'
+     KRB5_KTNAME="/usr/local/etc/flow-api/flowapi.keytab" \
+     FLOW_API_ENV_FILE=/usr/local/etc/flow-api/flow-api.env \
+     /opt/flow-api/share/services/kerberos/flow-api-krb5-refresh.sh --once'
    ```
 
 ---
@@ -202,15 +202,15 @@ pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
 
 1. **Schedule automatic 4-hour ticket renewal** (jails run their own `cron` daemon and scan `/etc/cron.d` out of the box):
    ```sh
-   mkdir -p /var/log/go-flow-api
-   chown flowapi:flowapi /var/log/go-flow-api
+   mkdir -p /var/log/flow-api
+   chown flowapi:flowapi /var/log/flow-api
 
-   cat <<'EOF' > /etc/cron.d/go-flow-api-krb5
+   cat <<'EOF' > /etc/cron.d/flow-api-krb5
    PATH=/usr/local/bin:/usr/bin:/bin
-   0 */4 * * * flowapi GO_FLOW_API_ENV_FILE=/usr/local/etc/go-flow-api/go-flow-api.env /opt/flow-api/share/services/kerberos/go-flow-api-krb5-refresh.sh --once >/var/log/go-flow-api/krb5-refresh.log 2>&1
+   0 */4 * * * flowapi FLOW_API_ENV_FILE=/usr/local/etc/flow-api/flow-api.env /opt/flow-api/share/services/kerberos/flow-api-krb5-refresh.sh --once >/var/log/flow-api/krb5-refresh.log 2>&1
    EOF
 
-   chmod 0644 /etc/cron.d/go-flow-api-krb5
+   chmod 0644 /etc/cron.d/flow-api-krb5
    ```
 
 2. **Enable and start the `go_flow_api` service inside the jail:**
@@ -228,7 +228,7 @@ pkg install -y krb5 openldap26-client cyrus-sasl-gssapi ca_root_nss
 ### Verify Inside the Jail
 ```sh
 # 1. Confirm valid Kerberos TGT for the flowapi user
-su -m flowapi -c 'KRB5CCNAME="FILE:/var/db/go-flow-api/krb5cc" /usr/local/bin/klist -f'
+su -m flowapi -c 'KRB5CCNAME="FILE:/var/db/flow-api/krb5cc" /usr/local/bin/klist -f'
 
 # 2. Confirm SQL Server SPN resolution from inside the jail
 /usr/local/bin/kvno MSSQLSvc/DB.EXAMPLE.COM:1433
@@ -243,6 +243,6 @@ fetch -qo - http://127.0.0.1:5180/api/v1/health
 | :--- | :--- | :--- |
 | **`Clock skew too great` on `kinit`** | The FreeBSD host clock drifted from `DC1.EXAMPLE.com`. | Enable and sync `ntpd` on the **host** (`service ntpd restart`); jails inherit the host clock automatically. |
 | **`Cannot contact any KDC for realm`** | Jail firewall/NAT blocks UDP/TCP `88` or `/etc/resolv.conf` points to a public DNS server instead of AD DNS. | Point `/etc/resolv.conf` inside the jail to your AD DNS IP and allow outbound `88`, `389`, and `1433` in host `pf.conf`. |
-| **`No credentials cache found` in `go-flowAPI`** | `KRB5CCNAME` is unset in `go-flow-api.env` or `KRB5_KTNAME` was left in `go-flow-api.env`. | Ensure `KRB5CCNAME="/var/db/go-flow-api/krb5cc"` is set and `KRB5_KTNAME` is omitted from `go-flow-api.env`. |
+| **`No credentials cache found` in `Flow-API`** | `KRB5CCNAME` is unset in `flow-api.env` or `KRB5_KTNAME` was left in `flow-api.env`. | Ensure `KRB5CCNAME="/var/db/flow-api/krb5cc"` is set and `KRB5_KTNAME` is omitted from `flow-api.env`. |
 | **`pwsh` or `dotnet` crashes inside jail** | Missing `mlock` or `fdescfs` permissions in jail config. | Add `allow.mlock;` and `mount.fdescfs;` to `/etc/jail.conf.d/flowapi.conf` and restart the jail. |
 | **Other jails/host cannot reach `:5180`** | `FLOW_API_ADDR` bound only to loopback or host `pf` blocks jail IP. | Keep `FLOW_API_ADDR=":5180"` (all interfaces) and allow TCP `5180` to `10.10.10.50` in host `pf.conf`. |

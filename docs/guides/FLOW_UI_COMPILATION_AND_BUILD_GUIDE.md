@@ -1,12 +1,12 @@
-# FlowUI (Flow Builder Studio `v1.5.0`)
+# Flow-UI (Flow Builder Studio `v1.5.0`)
 
-> **Version:** `1.5.0` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `go-flowAPI v1.5.0`
+> **Version:** `1.5.0` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `Flow-API v1.5.0`
 
-**FlowUI** is an interactive .NET 10 Blazor Server web application (**Flow Builder Studio**) for visually designing, configuring, signing, encrypting, validating, executing, and monitoring XML ETL pipelines powered by **`go-flow`** and **`go-flowAPI`**.
+**Flow-UI** is an interactive .NET 10 Blazor Server web application (**Flow Builder Studio**) for visually designing, configuring, signing, encrypting, validating, executing, and monitoring XML ETL pipelines powered by **`Flow`** and **`Flow-API`**.
 
 ## What's New in `v1.5.0`
 
-- **Flow `v1.5.0` Schema & Variable Contract**: Full visual designer, XML generator (`<xml_xpath>`), and bundled `FlowUI/xsd/pipeline.xsd` support for explicit `input_variable` / `output_variable` attributes and node-level retry policies (`retries`, `retry_delay`, `retry_backoff`, `retry_max_delay`, `retry_on`).
+- **Flow `v1.5.0` Schema & Variable Contract**: Full visual designer, XML generator (`<xml_xpath>`), and bundled `Flow-UI/xsd/pipeline.xsd` support for explicit `input_variable` / `output_variable` attributes and node-level retry policies (`retries`, `retry_delay`, `retry_backoff`, `retry_max_delay`, `retry_on`).
 - **Hadoop & Big Data Category (31 Components Across 10 Categories)**: Added `<hdfs>`, `<hadoop_job>`, `<livy>`, and `<yarn_job>`, HDFS-staged bulk loading (`stage_store`, `stage_prefix`, `stage_format`) on `<sql_bulk>`, and Hadoop/Hive/Impala/SparkSQL/Trino drivers + `hadoop`/`warehouse` workloads on `<database>` and the Settings DB Connection Tester.
 - **Distributed `<lock>` Container & Templates Tab**: Visual container card and nested child editing for `<lock db="..." key="...">`, plus template library management (`dbo.flow_template_content`) and `dbo.flow_locks` initialization.
 
@@ -26,106 +26,106 @@
 ## 1. Prerequisites & Dependencies
 
 - **.NET SDK**: `.NET 10.0 SDK` (`net10.0`) or newer
-- **Running Backend**: A running instance of **`go-flowAPI`** (for persistence, pipeline validation/execution, user management, and telemetry)
+- **Running Backend**: A running instance of **`Flow-API`** (for persistence, pipeline validation/execution, user management, and telemetry)
 - **NuGet Packages** (restored automatically during build):
   - `Radzen.Blazor` (`12.1.5`) — UI components
   - `Markdig` (`0.40.0`) — Markdown rendering for component guides and the `/handbook`
   - `System.Security.Cryptography.Pkcs` (`10.0.13`) — Local X.509 / PKCS#7 CMS signing & verification fallback
 
-> **Embedded Documentation**: All Markdown guides under `FlowUI/Docs/**/*.md` are compiled into `FlowUI.dll` as `<EmbeddedResource>` items and copied to the output directory (`PreserveNewest`), so component guides and the `/handbook` work even in single-directory or container deployments.
+> **Embedded Documentation**: All Markdown guides under `Flow-UI/Docs/**/*.md` are compiled into `Flow-UI.dll` as `<EmbeddedResource>` items and copied to the output directory (`PreserveNewest`), so component guides and the `/handbook` work even in single-directory or container deployments.
 
 ---
 
-## 2. How to Compile, Run, and Publish FlowUI
+## 2. How to Compile, Run, and Publish Flow-UI
 
-All commands below are run from the repository root (`flowUI/`).
+All commands below are run from the repository root (`Flow-UI/`).
 
 ### Restore & Compile (Debug)
 ```powershell
-dotnet restore FlowUI/FlowUI.csproj
-dotnet build FlowUI/FlowUI.csproj
+dotnet restore Flow-UI/Flow-UI.csproj
+dotnet build Flow-UI/Flow-UI.csproj
 ```
 
 ### Compile for Release
 ```powershell
-dotnet build FlowUI/FlowUI.csproj -c Release
+dotnet build Flow-UI/Flow-UI.csproj -c Release
 ```
 
 ### Run Locally in Development
 ```powershell
-# Set the target go-flowAPI URL and UI port, then launch:
+# Set the target Flow-API URL and UI port, then launch:
 $env:FLOW_API_URL = "http://localhost:8080"
 $env:FLOW_UI_PORT = "5080"
 # Optional: override default HTTPS binding for local HTTP usage
 $env:FLOW_UI_SCHEME = "http"
-dotnet run --project FlowUI/FlowUI.csproj
+dotnet run --project Flow-UI/Flow-UI.csproj
 ```
 
 ### Publish for Deployment
 Framework-dependent deployment (requires .NET 10 ASP.NET Core Runtime on target host):
 ```powershell
-dotnet publish FlowUI/FlowUI.csproj -c Release -o ./publish
+dotnet publish Flow-UI/Flow-UI.csproj -c Release -o ./publish
 ```
 
 Self-contained deployment (bundles the .NET 10 runtime for Windows `win-x64` or Linux `linux-x64`):
 ```powershell
 # Windows x64
-dotnet publish FlowUI/FlowUI.csproj -c Release -r win-x64 --self-contained true -o ./publish/win-x64
+dotnet publish Flow-UI/Flow-UI.csproj -c Release -r win-x64 --self-contained true -o ./publish/win-x64
 
 # Linux x64
-dotnet publish FlowUI/FlowUI.csproj -c Release -r linux-x64 --self-contained true -o ./publish/linux-x64
+dotnet publish Flow-UI/Flow-UI.csproj -c Release -r linux-x64 --self-contained true -o ./publish/linux-x64
 ```
 
 ---
 
 ## 3. Environment Variables & Configuration (`AppConfig`)
 
-`FlowUI` is configured through environment variables read by [`AppConfig.cs`](https://github.com/etl-madness/flowUI/blob/main/FlowUI/Config/AppConfig.cs):
+`Flow-UI` is configured through environment variables read by [`AppConfig.cs`](https://github.com/etl-madness/flow-ui/blob/main/FlowUI/Config/AppConfig.cs):
 
 | Environment Variable | Default | Description |
 | :--- | :--- | :--- |
-| `FLOW_API_URL` | `""` | Full base URL of `go-flowAPI` (e.g., `http://localhost:8080`). Takes precedence over `FLOW_API_HOST` / `FLOW_API_PORT`. |
-| `FLOW_API_HOST` | `""` | Hostname or scheme+host of `go-flowAPI` (e.g., `localhost` or `https://flow-api.internal`) if `FLOW_API_URL` is not set. |
-| `FLOW_API_PORT` | `""` | Port of `go-flowAPI` (e.g., `8080`) combined with `FLOW_API_HOST`. |
-| `FLOW_UI_PORT` | `""` | UI port that `FlowUI` binds to. Combined with `FLOW_UI_SCHEME` and host (`localhost` locally, `0.0.0.0` when `DOTNET_RUNNING_IN_CONTAINER=true`). Ignored if `ASPNETCORE_URLS` is explicitly set. |
+| `FLOW_API_URL` | `""` | Full base URL of `Flow-API` (e.g., `http://localhost:8080`). Takes precedence over `FLOW_API_HOST` / `FLOW_API_PORT`. |
+| `FLOW_API_HOST` | `""` | Hostname or scheme+host of `Flow-API` (e.g., `localhost` or `https://flow-api.internal`) if `FLOW_API_URL` is not set. |
+| `FLOW_API_PORT` | `""` | Port of `Flow-API` (e.g., `8080`) combined with `FLOW_API_HOST`. |
+| `FLOW_UI_PORT` | `""` | UI port that `Flow-UI` binds to. Combined with `FLOW_UI_SCHEME` and host (`localhost` locally, `0.0.0.0` when `DOTNET_RUNNING_IN_CONTAINER=true`). Ignored if `ASPNETCORE_URLS` is explicitly set. |
 | `FLOW_UI_SCHEME` | `"https"` | UI URL scheme used with `FLOW_UI_PORT`. Set to `http` to override the default secure binding when needed (for example, local/dev scenarios without TLS). |
-| `FLOW_UI_AUTH_MODE` | `"ApiBasic"` | Active UI authentication mode: `ApiBasic` (interactive login against `go-flowAPI`) or `Windows` (Windows Integrated / AD identity). |
+| `FLOW_UI_AUTH_MODE` | `"ApiBasic"` | Active UI authentication mode: `ApiBasic` (interactive login against `Flow-API`) or `Windows` (Windows Integrated / AD identity). |
 | `FLOW_API_BASIC_AUTH` | `""` | Optional Base64 `user:password` service token used only when `FLOW_UI_AUTH_MODE=Windows`. |
 | `FLOW_UI_ADMIN_USER` | `""` | Optional bootstrap admin username hint. |
 | `FLOW_UI_ADMIN_PASSWORD` | `""` | Optional bootstrap admin password hint. |
 
 ---
 
-## 4. How FlowUI Relates to `go-flowAPI`
+## 4. How Flow-UI Relates to `Flow-API`
 
 ### Architectural Separation of Concerns
 
-`FlowUI` is **strictly a stateless visual studio and orchestration frontend**. It does **not** connect directly to any application database or execute ETL steps inside the .NET process. Instead, every persistence, validation, execution, database ping, and audit operation flows over HTTP/REST to **`go-flowAPI`**:
+`Flow-UI` is **strictly a stateless visual studio and orchestration frontend**. It does **not** connect directly to any application database or execute ETL steps inside the .NET process. Instead, every persistence, validation, execution, database ping, and audit operation flows over HTTP/REST to **`Flow-API`**:
 
 ```mermaid
 flowchart LR
-    Browser["Browser (User)\nDesigner · Runner · Handbook"] <-->|"SignalR (Blazor Server)"| FlowUI["FlowUI (.NET 10)\nStudioStateService · FlowApiClient"]
-    FlowUI <-->|"REST JSON + SSE Stream\nBasic Auth / Windows Headers\nX-Flow-Secure-Key"| GoFlowAPI["go-flowAPI (Go Backend)\nAuth · ACLs · Artifact Store · Engine"]
-    GoFlowAPI <-->|"SQL / KV Drivers"| StoreDB[("go-flowAPI Store DB (12 Tables)\n& Target ETL Databases")]
+    Browser["Browser (User)\nDesigner · Runner · Handbook"] <-->|"SignalR (Blazor Server)"| Flow-UI["Flow-UI (.NET 10)\nStudioStateService · FlowApiClient"]
+    Flow-UI <-->|"REST JSON + SSE Stream\nBasic Auth / Windows Headers\nX-Flow-Secure-Key"| Flow-API["Flow-API (Go Backend)\nAuth · ACLs · Artifact Store · Engine"]
+    Flow-API <-->|"SQL / KV Drivers"| StoreDB[("Flow-API Store DB (12 Tables)\n& Target ETL Databases")]
 ```
 
 | Layer | Responsibility |
 | :--- | :--- |
-| **FlowUI (`.NET 10 Blazor Server`)** | • Visual AST node tree editor (`<variables>`, `<databases>`, `<preflight>`, `<flow>`)<br>• Bidirectional XML generator (`XmlGeneratorService`) & XML importer (`XmlImporterService`)<br>• 26-component catalog (`CatalogService`) mirroring `go-flow/builder/catalog.go`<br>• Searchable Component Guide Handbook (`/handbook`) with Markdig + Mermaid<br>• Client-side/session AES-256-GCM (`FLOWENC:v1:`) & PKI helper (`FlowCryptoService`)<br>• 5-sub-tab Access Control workspace (`SettingsTab.razor`) & HTTP client (`FlowApiClient`) |
-| **go-flowAPI (`Go REST Service`)** | • Persistent storage of `pipeline` (with group assignments), `config`, and `options` artifacts<br>• Server-side XML validation (`/api/v1/validate`) and ETL execution (`/api/v1/execute`)<br>• Real-time Server-Sent Events (SSE) execution streaming (`/api/v1/execute/stream`)<br>• Users (`/api/v1/users`), User Groups (`/api/v1/groups`), Pipeline Groups (`/api/v1/pipeline-groups`), Granular ACLs (`/api/v1/acls`), and Effective Permissions (`/api/v1/permissions/effective`)<br>• Execution run history (`/api/v1/runs`), step events (`/api/v1/events`), and API audit logs (`/api/v1/audit`)<br>• Database connectivity testing (`/api/v1/db/test`) and server-side crypto (`/api/v1/crypto/*`) |
+| **Flow-UI (`.NET 10 Blazor Server`)** | • Visual AST node tree editor (`<variables>`, `<databases>`, `<preflight>`, `<flow>`)<br>• Bidirectional XML generator (`XmlGeneratorService`) & XML importer (`XmlImporterService`)<br>• 26-component catalog (`CatalogService`) mirroring `Flow/builder/catalog.go`<br>• Searchable Component Guide Handbook (`/handbook`) with Markdig + Mermaid<br>• Client-side/session AES-256-GCM (`FLOWENC:v1:`) & PKI helper (`FlowCryptoService`)<br>• 5-sub-tab Access Control workspace (`SettingsTab.razor`) & HTTP client (`FlowApiClient`) |
+| **Flow-API (`Go REST Service`)** | • Persistent storage of `pipeline` (with group assignments), `config`, and `options` artifacts<br>• Server-side XML validation (`/api/v1/validate`) and ETL execution (`/api/v1/execute`)<br>• Real-time Server-Sent Events (SSE) execution streaming (`/api/v1/execute/stream`)<br>• Users (`/api/v1/users`), User Groups (`/api/v1/groups`), Pipeline Groups (`/api/v1/pipeline-groups`), Granular ACLs (`/api/v1/acls`), and Effective Permissions (`/api/v1/permissions/effective`)<br>• Execution run history (`/api/v1/runs`), step events (`/api/v1/events`), and API audit logs (`/api/v1/audit`)<br>• Database connectivity testing (`/api/v1/db/test`) and server-side crypto (`/api/v1/crypto/*`) |
 
 ---
 
-### Complete `FlowUI` ↔ `go-flowAPI` Endpoint Mapping
+### Complete `Flow-UI` ↔ `Flow-API` Endpoint Mapping
 
-All backend communication is encapsulated in [`FlowApiClient.cs`](https://github.com/etl-madness/flowUI/blob/main/FlowUI/Services/FlowApiClient.cs):
+All backend communication is encapsulated in [`FlowApiClient.cs`](https://github.com/etl-madness/flow-ui/blob/main/FlowUI/Services/FlowApiClient.cs):
 
 #### 1. Health, Identity & Authentication
 - **`GET /api/v1/health`** (`GetAuthenticatedIdentityAsync` / `CheckHealthAsync`):
   - Verifies backend connectivity, database dialect, `db_user`, `authenticated_as`, `groups`, and the caller's effective `permission` level.
-  - **Authentication Headers Sent by `FlowUI`**:
+  - **Authentication Headers Sent by `Flow-UI`**:
     - **API Basic Mode (`ApiBasic`)**: Sends `Authorization: Basic <base64(username:password)>` from the user's interactive login.
-    - **Windows Integrated Mode (`Windows`)**: Sends `Authorization: Basic`, `X-Flow-Windows-User: <DOMAIN\user>`, and `X-Flow-Windows-Groups: <base64(json-groups)>` so `go-flowAPI` can match the user or their AD groups against `dbo.flow_api_users` and `dbo.flow_pipeline_acl`.
+    - **Windows Integrated Mode (`Windows`)**: Sends `Authorization: Basic`, `X-Flow-Windows-User: <DOMAIN\user>`, and `X-Flow-Windows-Groups: <base64(json-groups)>` so `Flow-API` can match the user or their AD groups against `dbo.flow_api_users` and `dbo.flow_pipeline_acl`.
   - **RBAC & Default-Strict Granular ACL Mapping (`FlowApiClient.MapApiPermissionToUser` + `ApplyEffectivePermissions`)**:
     - **Default Strict Pipeline ACLs (`strict_acl: true` by default in `v1.3.1`)**: All non-admin (`non-"all"`) accounts have **zero access to pipelines by default** if that account (or its API/AD groups) has no `allow` rules set in `dbo.flow_pipeline_acl`. `ApplyEffectivePermissions` dynamically revokes or enables UI pipeline `CanCreate` / `CanRead` / `CanUpdate` / `CanDelete` / `CanExecute` capabilities based on `/api/v1/permissions/effective`.
     - `scoped` *(default for new users in Settings)* → **Zero global baseline rights (`ACL-SCOPED`); strictly governed by Pipeline ACL Rules**
@@ -135,12 +135,12 @@ All backend communication is encapsulated in [`FlowApiClient.cs`](https://github
     - `all` / `admin` → **Full Administrator (`ADMIN`, unrestricted access including `/api/v1/users`, `/groups`, `/pipeline-groups`, and `/acls` management)**
 
 #### 2. Artifact Storage (`pipeline`, `config`, `options`)
-`FlowUI` manages three artifact types in `go-flowAPI`:
+`Flow-UI` manages three artifact types in `Flow-API`:
 1. **`pipeline`** (`<pipeline>` XML — full ETL workflow; supports `groups` membership and granular per-pipeline/group ACLs)
 2. **`config`** (`<pipeline>` XML restricted to setup/preflight/config-allowed components)
 3. **`options`** (`<flow_cli_options>` XML — reusable CLI flag sets such as `--var`, `--config`, `--timeout`)
 
-| Operation | `go-flowAPI` Endpoint | `FlowApiClient` Method |
+| Operation | `Flow-API` Endpoint | `FlowApiClient` Method |
 | :--- | :--- | :--- |
 | List artifacts by type | `GET /api/v1/artifacts/{type}?include_content=true` | `ListArtifactsAsync` |
 | Get artifact by ID | `GET /api/v1/artifacts/{type}/id/{id}?decrypt=true` | `GetArtifactByIdAsync` |
@@ -150,31 +150,31 @@ All backend communication is encapsulated in [`FlowApiClient.cs`](https://github
 | Delete artifact by ID | `DELETE /api/v1/artifacts/{type}/id/{id}` | `DeleteArtifactByIdAsync` |
 | Delete artifact by Name | `DELETE /api/v1/artifacts/{type}/{name}` | `DeleteArtifactByNameAsync` |
 
-> **Encrypted Artifact Fallback**: When loading an artifact by ID or name, `FlowUI` first requests `?decrypt=true` (passing `X-Flow-Secure-Key` if configured in the session). If server-side decryption fails because the artifact uses a custom passphrase, `FlowUI` automatically falls back to `?decrypt=false` to retrieve the raw `FLOWENC:v1:` ciphertext and prompts the user to unlock it locally.
+> **Encrypted Artifact Fallback**: When loading an artifact by ID or name, `Flow-UI` first requests `?decrypt=true` (passing `X-Flow-Secure-Key` if configured in the session). If server-side decryption fails because the artifact uses a custom passphrase, `Flow-UI` automatically falls back to `?decrypt=false` to retrieve the raw `FLOWENC:v1:` ciphertext and prompts the user to unlock it locally.
 
 #### 3. Pipeline Validation & Execution (Sync + Real-Time SSE Stream)
-From the **Runner** or **Pipeline Designer** tabs, `FlowUI` packages the active `PipelineXml`, optional `ConfigXml`, optional `OptionsXml` / CLI flags, and runtime variables into an `ExecutePipelineRequest`:
+From the **Runner** or **Pipeline Designer** tabs, `Flow-UI` packages the active `PipelineXml`, optional `ConfigXml`, optional `OptionsXml` / CLI flags, and runtime variables into an `ExecutePipelineRequest`:
 - **`POST /api/v1/validate`** (`ValidatePipelineAsync`): Validates XML syntax, schema, and component attributes without executing side effects (`validate_only: true`).
 - **`POST /api/v1/execute`** (`ExecutePipelineSyncAsync`): Runs the pipeline synchronously and returns the full `ExecutePipelineResponse` (`run_id`, `status`, `duration_ms`, `formatted_output`, `results`, `events`).
 - **`POST /api/v1/execute/stream`** (`ExecutePipelineStreamAsync`): Sends `Accept: text/event-stream` and consumes real-time Server-Sent Events (`event: node` / `event: done`) as each node starts, completes, or fails, updating the Runner UI live.
 
 #### 4. Cryptography, Encryption & Digital Signatures
-`FlowUI` supports both server-delegated crypto (`go-flowAPI`) and local .NET cryptographic operations (`FlowCryptoService`):
-- **Session Secure Key**: Setting a session key in **Settings → Crypto** attaches the `X-Flow-Secure-Key` HTTP header to `go-flowAPI` requests for `FLOWENC:v1:` (PBKDF2-HMAC-SHA256 + AES-256-GCM) encryption/decryption.
+`Flow-UI` supports both server-delegated crypto (`Flow-API`) and local .NET cryptographic operations (`FlowCryptoService`):
+- **Session Secure Key**: Setting a session key in **Settings → Crypto** attaches the `X-Flow-Secure-Key` HTTP header to `Flow-API` requests for `FLOWENC:v1:` (PBKDF2-HMAC-SHA256 + AES-256-GCM) encryption/decryption.
 - **`POST /api/v1/crypto/keygen`** (`CryptoKeygenAsync`): Generates Ed25519, ECDSA P-256/P-384, RSA-2048/4096, X.509 PKCS#7, or GPG keypairs (falls back to `FlowCryptoService.GenerateKeyPairLocal` if offline).
 - **`POST /api/v1/crypto/sign`** (`CryptoSignAsync`) & **`POST /api/v1/crypto/verify`** (`CryptoVerifyAsync`): Signs and verifies XML artifacts using OpenSSL PEM, PKCS#7 CMS/X.509, or GPG envelopes.
-- **`POST /api/v1/crypto/encrypt`** & **`POST /api/v1/crypto/decrypt`**: Encrypts or decrypts payload strings via `go-flowAPI`.
+- **`POST /api/v1/crypto/encrypt`** & **`POST /api/v1/crypto/decrypt`**: Encrypts or decrypts payload strings via `Flow-API`.
 
 #### 5. Telemetry, Execution History & Audit Logs
 Displayed in the **Logs** tab:
-- **`GET /api/v1/runs?limit=150&status=...`** (`GetPipelineRunsAsync`): Lists historical pipeline runs stored by `go-flowAPI`.
+- **`GET /api/v1/runs?limit=150&status=...`** (`GetPipelineRunsAsync`): Lists historical pipeline runs stored by `Flow-API`.
 - **`GET /api/v1/events?run_id={runId}&limit=500`** (`GetPipelineEventsAsync`): Fetches per-node execution telemetry for a specific run.
 - **`GET /api/v1/audit?limit=200`** (`GetApiAuditLogsAsync`): Fetches backend HTTP/API audit trail events.
 
 #### 6. Database Connection Testing, User Admin & Granular Pipeline ACLs
 Displayed in the **Settings** tab (**Database Connection Tester** and **Backend API Users, Groups & ACLs**):
-- **`POST /api/v1/db/test`** (`TestDatabaseViaApiAsync`): Sends a connection string/DSN (or empty string to test `go-flowAPI`'s default store) and returns connection status (`connected`), round-trip latency (`latency_ms`), SQL dialect, `db_user`, and session `spid`.
-- **API Users (`/api/v1/users`)**: `GetApiUsersAsync`, `UpsertApiUserAsync`, `DeleteApiUserAsync` — manages `go-flowAPI` users, AD principals, `scoped` / global roles, and `groups` assignments.
+- **`POST /api/v1/db/test`** (`TestDatabaseViaApiAsync`): Sends a connection string/DSN (or empty string to test `Flow-API`'s default store) and returns connection status (`connected`), round-trip latency (`latency_ms`), SQL dialect, `db_user`, and session `spid`.
+- **API Users (`/api/v1/users`)**: `GetApiUsersAsync`, `UpsertApiUserAsync`, `DeleteApiUserAsync` — manages `Flow-API` users, AD principals, `scoped` / global roles, and `groups` assignments.
 - **API User Groups (`/api/v1/groups`)**: `GetApiGroupsAsync`, `UpsertApiGroupAsync`, `DeleteApiGroupAsync`, `AddApiGroupMembersAsync` (`POST /api/v1/groups/{name}/members`), and `RemoveApiGroupMemberAsync` (`DELETE /api/v1/groups/{name}/members/{username}`).
 - **Pipeline Groups (`/api/v1/pipeline-groups`)**: `GetPipelineGroupsAsync`, `UpsertPipelineGroupAsync` (with optional `name_pattern` globs such as `fin_*`), `DeletePipelineGroupAsync`, `AddPipelinesToGroupAsync` (`POST /api/v1/pipeline-groups/{name}/pipelines`), and `RemovePipelineFromGroupAsync` (`DELETE /api/v1/pipeline-groups/{name}/pipelines/{pipeline}`).
 - **Granular Pipeline ACL Rules (`/api/v1/acls`)**: `GetPipelineAclsAsync`, `UpsertPipelineAclAsync` (`POST /api/v1/acls`), `UpdatePipelineAclAsync` (`PUT /api/v1/acls/{id}`), and `DeletePipelineAclAsync` (`DELETE /api/v1/acls/{id}`) — manages `allow` / `deny` rules for `user` / `group` principals across `pipeline`, `pipeline_group`, or `*` targets (`create`, `read`, `update`, `delete`, `execute`, `all`).
@@ -184,8 +184,8 @@ Displayed in the **Settings** tab (**Database Connection Tester** and **Backend 
 
 ## Related Documentation
 
-- [**FlowUI Docker & Docker Compose Guide**](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)
-- [**go-flowAPI Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
-- [**go-flowAPI Docker & Container Deployment Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
+- [**Flow-UI Docker & Docker Compose Guide**](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)
+- [**Flow-API Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
+- [**Flow-API Docker & Container Deployment Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
 - [**Database Schema Reference (`12 Tables`)**](API_DATABASE_SCHEMA.md)
 - [**Complete API Endpoints, RBAC & Granular ACL Reference**](API_ENDPOINTS_REFERENCE.md)

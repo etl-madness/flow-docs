@@ -46,7 +46,7 @@
             ]]>
 
             <!-- 5. Render Row Data into a Variable Using Go text/template -->
-            <template id="FormatEmployeeRow" output_var="FormattedRow">
+            <template id="FormatEmployeeRow" output_variable="FormattedRow">
 ==================================================
 Employee ID: {{.id}}
 Name:        {{.name}}

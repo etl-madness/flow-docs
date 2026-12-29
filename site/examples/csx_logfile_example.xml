@@ -13,7 +13,7 @@
 
     <flow>
         <!-- Step 1: Query if data is up to date -->
-        <sql id="is_data_uptodate" db="database1" output_var="DATA_UPTODATE"
+        <sql id="is_data_uptodate" db="database1" output_variable="DATA_UPTODATE"
             description="Check if GCP billing data is up to date for the current UTC date">
             <![CDATA[
             SELECT CASE 
@@ -27,7 +27,7 @@
         ]]>
         </sql>
 
-        <if var="DATA_UPTODATE" equals="false">
+        <if input_variable="DATA_UPTODATE" equals="false">
             <then>
                 <!-- Step 2: Parse JIL file command using CSX -->
                 <script id="parse_jil_command" language="csx" output_variable="FilePath">

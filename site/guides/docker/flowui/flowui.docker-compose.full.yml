@@ -1,8 +1,8 @@
 # =============================================================================
-# Combination 3: Full Stack (FlowUI + go-flowAPI + SQL Server 2022)
+# Combination 3: Full Stack (Flow-UI + Flow-API + SQL Server 2022)
 # Automatically provisions SQL Server 2022, initializes the EXAMPLE_DB database
-# schema for go-flowAPI, starts go-flowAPI, and launches FlowUI connected
-# exclusively to go-flowAPI.
+# schema for Flow-API, starts Flow-API, and launches Flow-UI connected
+# exclusively to Flow-API.
 #
 # Usage:
 #   docker compose -f docker-compose.full.yml up -d --build
@@ -55,14 +55,14 @@ services:
         echo "[sqlserver-init] Schema initialization complete."
     restart: "no"
 
-  go-flow-api:
+  flow-api:
     build:
-      context: ../go-flowAPI
+      context: ../Flow-API
       dockerfile: Dockerfile
       additional_contexts:
-        go-flow: ../go-flow
-    image: go-flow-api:latest
-    container_name: go-flow-api
+        flow: ../flow
+    image: flow-api:latest
+    container_name: flow-api
     restart: unless-stopped
     depends_on:
       sqlserver-init:
@@ -78,15 +78,15 @@ services:
       FLOW_SECURE_KEY: "${FLOW_SECURE_KEY:-}"
       FLOW_API_DEBUG: "${FLOW_API_DEBUG:-false}"
 
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: ${FLOW_UI_DOCKERFILE:-Dockerfile}
-    image: FlowUI:latest
-    container_name: FlowUI
+    image: Flow-UI:latest
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      go-flow-api:
+      flow-api:
         condition: service_started
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -94,7 +94,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://flow-api"
       FLOW_API_PORT: "8080"
       FLOW_UI_AUTH_MODE: "${FLOW_UI_AUTH_MODE:-ApiBasic}"
 

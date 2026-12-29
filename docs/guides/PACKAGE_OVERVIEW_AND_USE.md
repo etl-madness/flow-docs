@@ -1,9 +1,9 @@
 # Flow Go Package Guide: Cross-Platform Compilation & API Endpoints
 
-> **Ecosystem Documentation**: This guide is part of the official **ETL Madness Flow** documentation published at [https://etl-madness.github.io/flow-docs](https://etl-madness.github.io/flow-docs).
+> **Ecosystem Documentation**: This guide is part of the official **Flow ETL Platform** documentation published at [https://etl-madness.github.io/flow-docs](https://etl-madness.github.io/flow-docs).
 >
 > - **Core Engine Package (`flow`)**: [github.com/etl-madness/flow](https://github.com/etl-madness/flow)
-> - **CLI & Runtime Implementation (`go-flow`)**: [github.com/etl-madness/go-flow](https://github.com/etl-madness/go-flow)
+> - **CLI & Runtime Implementation (`Flow`)**: [github.com/etl-madness/flow](https://github.com/etl-madness/flow)
 
 ---
 
@@ -123,7 +123,7 @@ Every database driver, key-value engine, and embedded script runtime inside `flo
 
 ```mermaid
 flowchart TD
-    App["Host Go Application\n(e.g., go-flow or custom service)"] --> FlowPkg["github.com/etl-madness/flow\n(CGO_ENABLED=0 Pure Go)"]
+    App["Host Go Application\n(e.g., Flow or custom service)"] --> FlowPkg["github.com/etl-madness/flow\n(CGO_ENABLED=0 Pure Go)"]
 
     subgraph Drivers["Pure-Go Database & KV Drivers"]
         SQL["Relational SQL\n• modernc.org/sqlite (SQLite)\n• github.com/lib/pq (PostgreSQL)\n• github.com/go-sql-driver/mysql (MySQL)\n• github.com/microsoft/go-mssqldb (SQL Server)\n• github.com/sijms/go-ora/v2 (Oracle)"]
@@ -450,7 +450,7 @@ classDiagram
 | **`SetOptionsPath`** | `func (e *Executor) SetOptionsPath(path string)` | Records the configuration/options file path on emitted `ExecutionEvent`s and `RunResult.OptionsPath`. |
 | **`SetWorkDir` / `WorkDir`** | `func (e *Executor) SetWorkDir(dir string)`<br>`func (e *Executor) WorkDir() string` | Confines all script subprocesses (`cmd.Dir`, `TMPDIR`/`TEMP`/`TMP`/`FLOW_JOB_DIR`) and file-based pipeline nodes (`<file_read>`, `<file_save>`, `<excel_read>`, `<excel_write>`, `<template>`, `<xml_xpath>`, `<json_path>`, `<yaml_path>`, and external `<script file_path="...">`) strictly inside `dir`, rejecting `..` traversal, symlink escapes, and external absolute paths. |
 | **`ResolveConfinedPath`** | `func ResolveConfinedPath(workDir, rawPath string) (string, error)` | Utility helper that resolves `rawPath` relative to `workDir` and rejects path traversal or symlink escapes outside `workDir` (pass-through when `workDir == ""`). |
-| **`TableConfig` & `DefaultTableConfig`** | `func DefaultTableConfig() TableConfig`<br>`func LoadTableConfigFile(path string) (TableConfig, error)`<br>`func ParseTableConfigBytes(data []byte) (TableConfig, error)` | Shared schema & table name configuration across `go-flow`, `db_importer`, `builder`, and `go-flowAPI` with build-time `-ldflags "-X github.com/etl-madness/flow.DefaultSchema=..."` defaults, runtime JSON/YAML loading, strict SQL identifier validation, dialect-aware `Resolve(dialect, table)`, and `RenderDDL(dialect)` (`sqlserver`, `postgres`, `mysql`, `sqlite`, `oracle`). |
+| **`TableConfig` & `DefaultTableConfig`** | `func DefaultTableConfig() TableConfig`<br>`func LoadTableConfigFile(path string) (TableConfig, error)`<br>`func ParseTableConfigBytes(data []byte) (TableConfig, error)` | Shared schema & table name configuration across `Flow`, `db_importer`, `builder`, and `Flow-API` with build-time `-ldflags "-X github.com/etl-madness/flow.DefaultSchema=..."` defaults, runtime JSON/YAML loading, strict SQL identifier validation, dialect-aware `Resolve(dialect, table)`, and `RenderDDL(dialect)` (`sqlserver`, `postgres`, `mysql`, `sqlite`, `oracle`). |
 
 ---
 

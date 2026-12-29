@@ -1,10 +1,10 @@
 # Compilation, Git Workflow & Build Options Guide
 
-> **Complete Reference for Cloning, Building, Cross-Compiling, and Packaging the `go-flow` Ecosystem**  
+> **Complete Reference for Cloning, Building, Cross-Compiling, and Packaging the `Flow` Ecosystem**  
 > **Binaries Covered:** `flow` (`flow.exe`), `crypto_tool` (`crypto_tool.exe`), `db_importer` (`db_importer.exe`)  
 > **Go Toolchain:** Go `1.26.5+` | **Pure-Go Static Compilation:** Supported (`CGO_ENABLED=0`)
 
-This guide provides step-by-step instructions for cloning the **Flow (`go-flow`)** repository with Git, managing dependencies (including co-development with the core `github.com/etl-madness/flow` library), and compiling all three ecosystem binaries across Windows, Linux, and macOS using every supported Go compiler option.
+This guide provides step-by-step instructions for cloning the **Flow (`Flow`)** repository with Git, managing dependencies (including co-development with the core `github.com/etl-madness/flow` library), and compiling all three ecosystem binaries across Windows, Linux, and macOS using every supported Go compiler option.
 
 ---
 
@@ -25,11 +25,11 @@ This guide provides step-by-step instructions for cloning the **Flow (`go-flow`)
 
 ## 1. Architecture of the Build Ecosystem
 
-The `go-flow` repository contains **three executable `main` packages** and relies on **100% pure-Go database and cryptographic drivers**, allowing you to compile zero-dependency static binaries without a C compiler (`gcc`/`clang`):
+The `Flow` repository contains **three executable `main` packages** and relies on **100% pure-Go database and cryptographic drivers**, allowing you to compile zero-dependency static binaries without a C compiler (`gcc`/`clang`):
 
 ```mermaid
 flowchart LR
-    subgraph Repo["Git Repository: github.com/etl-madness/go-flow"]
+    subgraph Repo["Git Repository: github.com/etl-madness/flow"]
         M1["Root Package (.)<br/>main.go, builder/, pkg/flowcrypto/"]
         M2["Crypto Utility (./crypto_tool)<br/>crypto_tool/main.go"]
         M3["SQL Importer (./db_importer)<br/>db_importer/mssql_importer.go"]
@@ -87,12 +87,12 @@ go env GOOS GOARCH CGO_ENABLED GOPROXY
 
 ```bash
 # Option A: Clone via HTTPS
-git clone https://github.com/etl-madness/go-flow.git
-cd go-flow
+git clone https://github.com/etl-madness/flow.git
+cd Flow
 
 # Option B: Clone via SSH
-git clone git@github.com:etl-madness/go-flow.git
-cd go-flow
+git clone git@github.com:etl-madness/Flow.git
+cd Flow
 ```
 
 ### 3.2 Checkout a Specific Release Tag (Recommended for Production)
@@ -120,8 +120,8 @@ In automated CI/CD runners (GitHub Actions, GitLab CI, Azure DevOps) where full 
 
 ```bash
 # Clone only the single commit for tag v1.2.2
-git clone --depth 1 --branch v1.2.2 https://github.com/etl-madness/go-flow.git
-cd go-flow
+git clone --depth 1 --branch v1.2.2 https://github.com/etl-madness/flow.git
+cd Flow
 ```
 
 ### 3.4 Updating an Existing Local Clone
@@ -137,15 +137,15 @@ go mod download
 go mod verify
 ```
 
-### 3.5 Co-Developing `go-flow` and `flow` Locally (Go Workspaces)
+### 3.5 Co-Developing `Flow` and `flow` Locally (Go Workspaces)
 
-If you are modifying both `github.com/etl-madness/go-flow` (CLI & Visual Builder) and `github.com/etl-madness/flow` (Core Execution Engine) side-by-side:
+If you are modifying both `github.com/etl-madness/flow` (CLI & Visual Builder) and `github.com/etl-madness/flow` (Core Execution Engine) side-by-side:
 
 ```bash
 # 1. Clone both repositories into the same parent directory (e.g., repos/etl-madness/)
 cd ..
 git clone https://github.com/etl-madness/flow.git
-cd go-flow
+cd Flow
 
 # Option A: Use Go Workspace mode (Recommended — does not dirty go.mod)
 go work init . ../flow
@@ -198,7 +198,7 @@ Below is the comprehensive matrix of Go compiler, linker, and environment option
 
 ### Summary Matrix of Build Options
 
-| Option / Env Var | Category | Effect on `go-flow` Binaries | Recommended For |
+| Option / Env Var | Category | Effect on `Flow` Binaries | Recommended For |
 | :--- | :--- | :--- | :--- |
 | **`-o <path>`** | Output | Sets output executable path and filename (`flow.exe`, `bin/flow`). | All builds |
 | **`CGO_ENABLED=0`** | Linker / Portability | Disables `cgo`, producing a **100% static binary** with zero libc/C dependencies. | Production, Docker `scratch` / `distroless` / Alpine |
@@ -250,8 +250,8 @@ go version -m flow.exe
 *Sample `go version -m` output:*
 ```text
 flow.exe: go1.26.5
-        path    github.com/etl-madness/go-flow
-        mod     github.com/etl-madness/go-flow  (devel)
+        path    github.com/etl-madness/flow
+        mod     github.com/etl-madness/flow  (devel)
         dep     github.com/etl-madness/flow     v1.4.1
         build   -buildmode=exe
         build   -compiler=gc
@@ -318,7 +318,7 @@ go build -x -work -o flow.exe .
 
 ## 6. Cross-Compilation Guide (Windows, Linux, macOS, ARM64)
 
-Because `go-flow` uses pure-Go drivers (`modernc.org/sqlite`, `go-mssqldb`, `lib/pq`, `go-sql-driver/mysql`, `go-ora/v2`, `bbolt`, `badger`), you can cross-compile for **any operating system and CPU architecture from a single workstation** by setting `GOOS`, `GOARCH`, and `CGO_ENABLED=0`.
+Because `Flow` uses pure-Go drivers (`modernc.org/sqlite`, `go-mssqldb`, `lib/pq`, `go-sql-driver/mysql`, `go-ora/v2`, `bbolt`, `badger`), you can cross-compile for **any operating system and CPU architecture from a single workstation** by setting `GOOS`, `GOARCH`, and `CGO_ENABLED=0`.
 
 ### 6.1 Cross-Compiling from Windows (PowerShell)
 
@@ -409,14 +409,14 @@ For enterprise environments where build servers have no outbound internet access
 
 ```bash
 # Step 1 (On a connected machine): Vendor all module dependencies into ./vendor
-git clone https://github.com/etl-madness/go-flow.git
-cd go-flow
+git clone https://github.com/etl-madness/flow.git
+cd Flow
 go mod tidy
 go mod verify
 go mod vendor
 
 # Optional: Commit or archive the repository including ./vendor
-tar -czf go-flow-vendored.tar.gz .
+tar -czf Flow-vendored.tar.gz .
 
 # Step 2 (On the air-gapped build server): Compile strictly from ./vendor
 CGO_ENABLED=0 GOPROXY=off go build -mod=vendor -trimpath -ldflags="-s -w" -o flow.exe .
@@ -570,6 +570,10 @@ echo 'export PATH="$PATH:$HOME/.dotnet/tools"' >> ~/.profile
 # Verify dotnet-script execution
 dotnet-script --version
 dotnet-script eval 'Console.WriteLine("dotnet-script ready on " + Environment.OSVersion);'
+
+# For Flow-API / systemd background services (where ProtectHome=true blocks ~/.dotnet/tools):
+sudo dotnet tool install --tool-path /opt/dotnet-tools dotnet-script
+sudo chmod -R a+rX /opt/dotnet-tools
 ```
 
 ---
@@ -628,7 +632,7 @@ pwsh -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion'
 
 ### 10.3 Installing Git Bash on Windows (for Git CLI & `<script language="bash" | "sh">`)
 
-On Windows, **Git for Windows** installs both the **`git` CLI** (for cloning and building `go-flow`) and **Git Bash** (MSYS2-based `bash.exe`, `sh.exe`, and standard Unix tools like `sed`, `awk`, `grep`, `curl`, and `sha256sum`).
+On Windows, **Git for Windows** installs both the **`git` CLI** (for cloning and building `Flow`) and **Git Bash** (MSYS2-based `bash.exe`, `sh.exe`, and standard Unix tools like `sed`, `awk`, `grep`, `curl`, and `sha256sum`).
 
 When `C:\Program Files\Git\bin` is included in your Windows `PATH`, `flow.exe` can natively execute `<script language="bash">` and `<script language="sh">` pipeline steps on Windows without requiring WSL.
 

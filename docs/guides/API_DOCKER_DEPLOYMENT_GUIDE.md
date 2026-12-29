@@ -1,21 +1,21 @@
 ---
-title: go-flowAPI Docker & Container Deployment Guide
-description: Detailed Docker, BuildKit, and Docker Compose deployment instructions for go-flowAPI across SQLite, PostgreSQL, SQL Server, and External Databases
+title: Flow-API Docker & Container Deployment Guide
+description: Detailed Docker, BuildKit, and Docker Compose deployment instructions for Flow-API across SQLite, PostgreSQL, SQL Server, and External Databases
 ---
 
-# `go-flowAPI` — Detailed Docker & Container Deployment Guide (`v1.3.2`)
+# `Flow-API` — Detailed Docker & Container Deployment Guide (`v1.3.2`)
 
-> **Version:** `1.3.2` | **Production & Quickstart Container Guide for `go-flowAPI`**  
-> **Container Image:** `go-flow-api:latest` / `etlmadness/go-flow-api:1.3.2` (Multi-stage `golang:1.26-alpine` → `10.0-alpine3.24`)  
+> **Version:** `1.3.2` | **Production & Quickstart Container Guide for `Flow-API`**  
+> **Container Image:** `Flow-API:latest` / `etlmadness/Flow-API:1.3.2` (Multi-stage `golang:1.26-alpine` → `10.0-alpine3.24`)  
 > **Default Container Port:** `5180` | **Volume Mount:** `/data`
 
-This guide covers building and deploying **`go-flowAPI`** in Docker using **Docker Compose** (four database stacks and an optional Active Directory Kerberos sidecar profile) or standalone **`docker build` / `docker run`** commands, including multi-architecture builds (`linux/amd64` and `linux/arm64`), automated schema initialization, and host database connectivity.
+This guide covers building and deploying **`Flow-API`** in Docker using **Docker Compose** (four database stacks and an optional Active Directory Kerberos sidecar profile) or standalone **`docker build` / `docker run`** commands, including multi-architecture builds (`linux/amd64` and `linux/arm64`), automated schema initialization, and host database connectivity.
 
 ---
 
 ## Table of Contents
 
-- [`go-flowAPI` — Detailed Docker \& Container Deployment Guide (`v1.3.2`)](#go-flowapi-detailed-docker-container-deployment-guide-v132)
+- [`Flow-API` — Detailed Docker \& Container Deployment Guide (`v1.3.2`)](#flow-api-detailed-docker-container-deployment-guide-v132)
   - [Table of Contents](#table-of-contents)
   - [1. Multi-Stage Docker Build Architecture](#1-multi-stage-docker-build-architecture)
   - [2. Included Docker \& Initialization Files](#2-included-docker--initialization-files)
@@ -57,24 +57,24 @@ This guide covers building and deploying **`go-flowAPI`** in Docker using **Dock
 
 ## 1. Multi-Stage Docker Build Architecture
 
-The Dockerfile uses a standard repository build context. The first stage downloads the Go modules and compiles a 100% static Linux binary (`CGO_ENABLED=0`) with Go 1.26. The final stage uses the .NET 10 SDK on Alpine 3.24 so container diagnostics and operational tooling can run alongside `go-flowAPI`.
+The Dockerfile uses a standard repository build context. The first stage downloads the Go modules and compiles a 100% static Linux binary (`CGO_ENABLED=0`) with Go 1.26. The final stage uses the .NET 10 SDK on Alpine 3.24 so container diagnostics and operational tooling can run alongside `Flow-API`.
 
 ```mermaid
 flowchart LR
     subgraph Context["Build-Time Context"]
-        CTX_MAIN["Primary Context (.)<br/>go-flowAPI/ source &amp;<br/>docker/ scripts"]
+        CTX_MAIN["Primary Context (.)<br/>Flow-API/ source &amp;<br/>docker/ scripts"]
     end
 
     subgraph Stage1["Stage 1: Builder (golang:1.26-alpine)"]
         MOD["COPY go.mod &amp; go.sum<br/>go mod download"]
-        BUILD["CGO_ENABLED=0 <br/>GOOS=linux<br/>go build <br/>-trimpath -ldflags='-s -w'<br/>/out/go-flowAPI"]
+        BUILD["CGO_ENABLED=0 <br/>GOOS=linux<br/>go build <br/>-trimpath -ldflags='-s -w'<br/>/out/Flow-API"]
         MOD --> BUILD
     end
 
     subgraph Stage2["Stage 2: Runtime (.NET 10 SDK / Alpine 3.24)"]
-        BIN["/app/go-flowAPI<br/>(Static Executable)"]
+        BIN["/app/Flow-API<br/>(Static Executable)"]
         INIT["/app/docker/init/*.sql<br/>(SQLite, Postgres,<br/> SQL Server DDLs)"]
-        ENTRY["/usr/local/bin/docker-entrypoint.sh<br/>(Auto-init SQLite +<br/> exec go-flowAPI)"]
+        ENTRY["/usr/local/bin/docker-entrypoint.sh<br/>(Auto-init SQLite +<br/> exec Flow-API)"]
         TOOLING[".NET SDK + dotnet-script<br/>Alpine/Kerberos tools"]
         VOL[("Volume: /data<br/>Port: 5180")]
     end
@@ -93,63 +93,72 @@ flowchart LR
 
 ## 2. Included Docker & Initialization Files
 
-All `go-flowAPI` Docker, Docker Compose, entrypoint, and SQL initialization files are stored with a unique `api.*` prefix under `docs/guides/docker/api/` so they remain completely distinct from the `FlowUI` container files (`docs/guides/docker/flowui/flowui.*` in the [FlowUI Docker & Docker Compose Guide](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)).
+All `Flow-API` Docker, Docker Compose, entrypoint, and SQL initialization files are stored with a unique `api.*` prefix under `docs/guides/docker/api/` so they remain completely distinct from the `Flow-UI` container files (`docs/guides/docker/flowui/flowui.*` in the [Flow-UI Docker & Docker Compose Guide](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)).
 
-| Repository File (`go-flowAPI/`) | Unique Reference File in `flow-docs` | Role & Description |
+| Repository File (`Flow-API/`) | Unique Reference File in `flow-docs` | Role & Description |
 | :--- | :--- | :--- |
 | `Dockerfile` | [`api.Dockerfile`](docker/api/api.Dockerfile) | Multi-stage build (`golang:1.26-alpine` → `.NET 10 SDK on Alpine 3.24`) exposing port `5180` and `/data` volume. |
-| `docker-compose.yml` | [`api.docker-compose.yml`](docker/api/api.docker-compose.yml) | Connects `go-flowAPI` to an external or host database via `FLOW_API_DSN` (`host.docker.internal`). |
+| `docker-compose.yml` | [`api.docker-compose.yml`](docker/api/api.docker-compose.yml) | Connects `Flow-API` to an external or host database via `FLOW_API_DSN` (`host.docker.internal`). |
 | `docker-compose.sqlite.yml` | [`api.docker-compose.sqlite.yml`](docker/api/api.docker-compose.sqlite.yml) | Single-container deployment with a persistent SQLite volume (`/data/flow_api.db`) and auto-schema provisioning. |
-| `docker-compose.postgres.yml` | [`api.docker-compose.postgres.yml`](docker/api/api.docker-compose.postgres.yml) | Multi-container stack: `postgres:16-alpine` + automated `dbo.*` schema init + `go-flowAPI`. |
-| `docker-compose.sqlserver.yml` | [`api.docker-compose.sqlserver.yml`](docker/api/api.docker-compose.sqlserver.yml) | Multi-container stack: `mssql/server:2022-latest` + one-shot `sqlserver-init` schema runner + `go-flowAPI`. |
-| `docker/docker-entrypoint.sh` | [`api.docker-entrypoint.sh`](docker/api/api.docker-entrypoint.sh) | Entrypoint script that normalizes SQLite DSN paths, automatically creates tables via `sqlite3`, and starts `go-flowAPI`. |
-| `docker/init/sqlite-init.sql` | [`api.sqlite-init.sql`](docker/api/api.sqlite-init.sql) | Idempotent SQLite DDL script for all 12 `go-flowAPI` tables (`CREATE TABLE IF NOT EXISTS`). |
+| `docker-compose.postgres.yml` | [`api.docker-compose.postgres.yml`](docker/api/api.docker-compose.postgres.yml) | Multi-container stack: `postgres:16-alpine` + automated `dbo.*` schema init + `Flow-API`. |
+| `docker-compose.sqlserver.yml` | [`api.docker-compose.sqlserver.yml`](docker/api/api.docker-compose.sqlserver.yml) | Multi-container stack: `mssql/server:2022-latest` + one-shot `sqlserver-init` schema runner + `Flow-API`. |
+| `docker/docker-entrypoint.sh` | [`api.docker-entrypoint.sh`](docker/api/api.docker-entrypoint.sh) | Entrypoint script that normalizes SQLite DSN paths, automatically creates tables via `sqlite3`, and starts `Flow-API`. |
+| `docker/init/sqlite-init.sql` | [`api.sqlite-init.sql`](docker/api/api.sqlite-init.sql) | Idempotent SQLite DDL script for all 12 `Flow-API` tables (`CREATE TABLE IF NOT EXISTS`). |
 | `docker/init/postgres-init.sql` | [`api.postgres-init.sql`](docker/api/api.postgres-init.sql) | PostgreSQL initialization script creating the `dbo` schema and all 12 metadata/telemetry/ACL tables. |
 | `docker/init/sqlserver-init.sql` | [`api.sqlserver-init.sql`](docker/api/api.sqlserver-init.sql) | SQL Server initialization script creating the target database and all 12 `dbo.*` tables. |
-| `docker-compose.ad-sidecar.yml` | [`api.docker-compose.ad-sidecar.yml`](docker/api/api.docker-compose.ad-sidecar.yml) | Optional Active Directory Kerberos stack sharing a temporary ticket cache between `krb5-sidecar` and `go-flow-api`. |
+| `docker-compose.ad-sidecar.yml` | [`api.docker-compose.ad-sidecar.yml`](docker/api/api.docker-compose.ad-sidecar.yml) | Optional Active Directory Kerberos stack sharing a temporary ticket cache between `krb5-sidecar` and `Flow-API`. |
 | `docker/krb5.conf` | [`api.krb5.conf`](docker/api/api.krb5.conf) | Example Kerberos configuration to customize for the AD realm and KDC. |
 | `docker/krb5-sidecar-entrypoint.sh` | [`api.krb5-sidecar-entrypoint.sh`](docker/api/api.krb5-sidecar-entrypoint.sh) | Acquires/renews the Kerberos ticket and optionally resolves AD groups using LDAP/GSSAPI. |
 
-For Active Directory integrated authentication, follow the [Active Directory Kerberos sidecar guide](API_KERBEROS_SIDECAR_GUIDE.md). The reference copies above are not a standalone API build context; run the Compose file from the root of the `go-flowAPI` repository.
+For Active Directory integrated authentication, follow the [Active Directory Kerberos sidecar guide](API_KERBEROS_SIDECAR_GUIDE.md). The reference copies above are not a standalone API build context; run the Compose file from the root of the `Flow-API` repository.
 
 ### `Dockerfile` ([`api.Dockerfile`](docker/api/api.Dockerfile))
 
 ```dockerfile
 # syntax=docker/dockerfile:1
 
-# Stage 1: Build go-flowAPI binary
+# Stage 1: Build Flow-API binary
 FROM golang:1.26-alpine AS builder
 
 ENV GOTOOLCHAIN=auto
 RUN apk add --no-cache git ca-certificates
 
-WORKDIR /src/go-flowAPI
+WORKDIR /src/Flow-API
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Copy go-flowAPI source and compile static binary
+# Copy Flow-API source and compile static binary
 COPY . .
 ARG FLOW_EXTRA_LDFLAGS=""
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS}" -o /out/go-flowAPI .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w ${FLOW_EXTRA_LDFLAGS}" -o /out/Flow-API .
 
 # Stage 2: Runtime image with .NET SDK and PowerShell
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine3.24
 
 RUN apk add --no-cache ca-certificates tzdata sqlite wget krb5 krb5-libs \
-    && mkdir -p /app /data /krb5cache
+    && mkdir -p /app /data /krb5cache /opt/dotnet-tools /var/lib/Flow-API/jobs \
+    && chmod 1777 /data /var/lib/Flow-API /var/lib/Flow-API/jobs
 
-RUN dotnet tool install --global dotnet-script
-ENV PATH="$PATH:/root/.dotnet/tools"
+RUN DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+    DOTNET_NOLOGO=1 \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    dotnet tool install --tool-path /opt/dotnet-tools dotnet-script \
+    && chmod -R a+rX /opt/dotnet-tools
+ENV PATH="$PATH:/opt/dotnet-tools" \
+    FLOW_API_DATA_DIR="/var/lib/Flow-API/jobs" \
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1" \
+    DOTNET_NOLOGO="1" \
+    DOTNET_CLI_TELEMETRY_OPTOUT="1"
 
 WORKDIR /app
 
-COPY --from=builder /out/go-flowAPI /app/go-flowAPI
+COPY --from=builder /out/Flow-API /app/Flow-API
 COPY docker/init/ /app/docker/init/
 COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Normalize line endings in case of Windows CRLF checkout and make executable
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
-    && chmod +x /usr/local/bin/docker-entrypoint.sh /app/go-flowAPI
+    && chmod +x /usr/local/bin/docker-entrypoint.sh /app/Flow-API
 
 ENV PORT=5180 \
     FLOW_API_ADDR=:5180
@@ -190,11 +199,11 @@ if [ -n "$FLOW_API_DSN" ] && [ -f "/app/docker/init/sqlite-init.sql" ]; then
     if [ -n "$DB_PATH" ] && [ "$DB_PATH" != ":memory:" ]; then
         mkdir -p "$(dirname "$DB_PATH")"
         echo "[entrypoint] Ensuring SQLite schema is initialized in $DB_PATH..."
-        if [ -x /app/go-flowAPI ]; then
+        if [ -x /app/Flow-API ]; then
             if [ -n "${FLOW_TABLES_CONFIG:-}" ]; then
-                /app/go-flowAPI -tables-config "$FLOW_TABLES_CONFIG" -print-ddl sqlite | sqlite3 "$DB_PATH"
+                /app/Flow-API -tables-config "$FLOW_TABLES_CONFIG" -print-ddl sqlite | sqlite3 "$DB_PATH"
             else
-                /app/go-flowAPI -print-ddl sqlite | sqlite3 "$DB_PATH"
+                /app/Flow-API -print-ddl sqlite | sqlite3 "$DB_PATH"
             fi
         else
             sqlite3 "$DB_PATH" < /app/docker/init/sqlite-init.sql
@@ -202,7 +211,17 @@ if [ -n "$FLOW_API_DSN" ] && [ -f "/app/docker/init/sqlite-init.sql" ]; then
     fi
 fi
 
-exec /app/go-flowAPI "$@"
+export FLOW_API_DATA_DIR="${FLOW_API_DATA_DIR:-/var/lib/Flow-API/jobs}"
+mkdir -p "${FLOW_API_DATA_DIR}" 2>/dev/null || true
+export DOTNET_SKIP_FIRST_TIME_EXPERIENCE="${DOTNET_SKIP_FIRST_TIME_EXPERIENCE:-1}"
+export DOTNET_NOLOGO="${DOTNET_NOLOGO:-1}"
+export DOTNET_CLI_TELEMETRY_OPTOUT="${DOTNET_CLI_TELEMETRY_OPTOUT:-1}"
+if [ -z "${HOME:-}" ] || [ "${HOME}" = "/" ]; then
+    mkdir -p /tmp/flow-dotnet
+    export HOME="/tmp/flow-dotnet"
+fi
+
+exec /app/Flow-API "$@"
 ```
 
 ---
@@ -214,22 +233,22 @@ The four database stacks below cover SQLite, PostgreSQL, SQL Server, and an exis
 ```mermaid
 flowchart TD
     subgraph Stack1["Option 1: docker-compose.sqlite.yml"]
-        S1_API["go-flow-api-sqlite (:5180)"] --> S1_VOL[("Docker Volume: <br/>sqlite_data<br/>/data/flow_api.db")]
+        S1_API["flow-api-sqlite (:5180)"] --> S1_VOL[("Docker Volume: <br/>sqlite_data<br/>/data/flow_api.db")]
     end
 
     subgraph Stack2["Option 2: docker-compose.postgres.yml"]
-        S2_API["go-flow-api-postgres (:5180)<br/>"] -->|"postgres://flow:flowpass@postgres:5432<br/>/flowdb<br/>"| S2_PG["go-flow-postgres (:5432)<br/>postgres:16-alpine<br/>"]
+        S2_API["flow-api-postgres (:5180)<br/>"] -->|"postgres://flow:flowpass@postgres:5432<br/>/flowdb<br/>"| S2_PG["flow-postgres (:5432)<br/>postgres:16-alpine<br/>"]
         S2_PG --> S2_VOL[("Docker Volume: <br/>postgres_data")]
     end
 
     subgraph Stack3["Option 3: docker-compose.sqlserver.yml"]
-        S3_INIT["go-flow-sqlserver-init<br/>(Runs sqlserver-init.sql)<br/>"] -->|"sqlcmd DDL init <br/>"| S3_MS["go-flow-sqlserver (:1433)<br/>mssql/server:2022-latest"]
-        S3_API["go-flow-api-sqlserver (:5180)"] -->|"Depends on sqlserver-init"| S3_MS
+        S3_INIT["Flow-sqlserver-init<br/>(Runs sqlserver-init.sql)<br/>"] -->|"sqlcmd DDL init <br/>"| S3_MS["Flow-sqlserver (:1433)<br/>mssql/server:2022-latest"]
+        S3_API["flow-api-sqlserver (:5180)"] -->|"Depends on sqlserver-init"| S3_MS
         S3_MS --> S3_VOL[("Docker Volume: sqlserver_data")]
     end
 
     subgraph Stack4["Option 4: docker-compose.yml (External / Host DB)"]
-        S4_API["go-flow-api (:5180)"] -->|"FLOW_API_DSN<br/>(host.docker.internal)"| S4_EXT[("Existing Host or Network DB<br/>SQL Server <br/>/ Postgres / MySQL / Oracle")]
+        S4_API["Flow-API (:5180)"] -->|"FLOW_API_DSN<br/>(host.docker.internal)"| S4_EXT[("Existing Host or Network DB<br/>SQL Server <br/>/ Postgres / MySQL / Oracle")]
     end
 ```
 
@@ -247,14 +266,14 @@ Ideal for rapid local evaluation, edge deployments, or single-node runners with 
 #   docker compose -f docker-compose.sqlite.yml up -d --build
 
 services:
-  go-flow-api:
+  Flow-API:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
-    image: go-flow-api:latest
-    container_name: go-flow-api-sqlite
+    image: Flow-API:latest
+    container_name: flow-api-sqlite
     restart: unless-stopped
     ports:
       - "${FLOW_API_HOST_PORT:-5180}:5180"
@@ -297,7 +316,7 @@ docker compose -f docker-compose.sqlite.yml down -v
 
 ## 5. Stack 2: PostgreSQL 16 Container (`docker-compose.postgres.yml`)
 
-Provisions a dedicated `postgres:16-alpine` instance, mounts `docker/init/postgres-init.sql` ([`api.postgres-init.sql`](docker/api/api.postgres-init.sql)) into `/docker-entrypoint-initdb.d/`, waits for the `pg_isready` healthcheck to pass, and starts `go-flowAPI`.
+Provisions a dedicated `postgres:16-alpine` instance, mounts `docker/init/postgres-init.sql` ([`api.postgres-init.sql`](docker/api/api.postgres-init.sql)) into `/docker-entrypoint-initdb.d/`, waits for the `pg_isready` healthcheck to pass, and starts `Flow-API`.
 
 ### `docker-compose.postgres.yml` ([`api.docker-compose.postgres.yml`](docker/api/api.docker-compose.postgres.yml))
 
@@ -309,7 +328,7 @@ Provisions a dedicated `postgres:16-alpine` instance, mounts `docker/init/postgr
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: go-flow-postgres
+    container_name: Flow-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-flow}"
@@ -326,14 +345,14 @@ services:
       timeout: 5s
       retries: 15
 
-  go-flow-api:
+  Flow-API:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
-    image: go-flow-api:latest
-    container_name: go-flow-api-postgres
+    image: Flow-API:latest
+    container_name: flow-api-postgres
     restart: unless-stopped
     depends_on:
       postgres:
@@ -356,11 +375,11 @@ volumes:
 ### Usage
 
 ```bash
-# Start PostgreSQL 16 + go-flowAPI
+# Start PostgreSQL 16 + Flow-API
 docker compose -f docker-compose.postgres.yml up -d --build
 
-# Follow go-flowAPI container logs
-docker compose -f docker-compose.postgres.yml logs -f go-flow-api
+# Follow Flow-API container logs
+docker compose -f docker-compose.postgres.yml logs -f Flow-API
 
 # Stop stack (add -v to remove postgres_data volume)
 docker compose -f docker-compose.postgres.yml down
@@ -374,7 +393,7 @@ docker compose -f docker-compose.postgres.yml down
 
 ## 6. Stack 3: SQL Server 2022 Container (`docker-compose.sqlserver.yml`)
 
-Starts Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), waits for the `sqlcmd` healthcheck to succeed, executes a one-shot `sqlserver-init` container with `docker/init/sqlserver-init.sql` ([`api.sqlserver-init.sql`](docker/api/api.sqlserver-init.sql)) to create the database and all 12 `dbo.*` tables, and then launches `go-flowAPI`.
+Starts Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), waits for the `sqlcmd` healthcheck to succeed, executes a one-shot `sqlserver-init` container with `docker/init/sqlserver-init.sql` ([`api.sqlserver-init.sql`](docker/api/api.sqlserver-init.sql)) to create the database and all 12 `dbo.*` tables, and then launches `Flow-API`.
 
 ### `docker-compose.sqlserver.yml` ([`api.docker-compose.sqlserver.yml`](docker/api/api.docker-compose.sqlserver.yml))
 
@@ -386,7 +405,7 @@ Starts Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`),
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: go-flow-sqlserver
+    container_name: Flow-sqlserver
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
@@ -409,7 +428,7 @@ services:
 
   sqlserver-init:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: go-flow-sqlserver-init
+    container_name: Flow-sqlserver-init
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -421,7 +440,7 @@ services:
       - /bin/bash
       - -c
       - |
-        echo "[sqlserver-init] Provisioning EXAMPLE_DB database and go-flowAPI tables..."
+        echo "[sqlserver-init] Provisioning EXAMPLE_DB database and Flow-API tables..."
         if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then
           /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -i /init/sqlserver-init.sql
         else
@@ -430,14 +449,14 @@ services:
         echo "[sqlserver-init] Schema initialization complete."
     restart: "no"
 
-  go-flow-api:
+  Flow-API:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
-    image: go-flow-api:latest
-    container_name: go-flow-api-sqlserver
+    image: Flow-API:latest
+    container_name: flow-api-sqlserver
     restart: unless-stopped
     depends_on:
       sqlserver-init:
@@ -460,7 +479,7 @@ volumes:
 ### Usage
 
 ```bash
-# Start SQL Server 2022 + schema initializer + go-flowAPI
+# Start SQL Server 2022 + schema initializer + Flow-API
 docker compose -f docker-compose.sqlserver.yml up -d --build
 
 # Follow logs across all 3 services
@@ -483,20 +502,20 @@ Use the repository's `docker-compose.yml` ([`api.docker-compose.yml`](docker/api
 ### `docker-compose.yml` ([`api.docker-compose.yml`](docker/api/api.docker-compose.yml))
 
 ```yaml
-# Default Docker Compose: connects go-flowAPI to an existing/host database via FLOW_API_DSN
+# Default Docker Compose: connects Flow-API to an existing/host database via FLOW_API_DSN
 # Usage:
 #   docker compose up -d --build
 #   FLOW_API_DSN="sqlserver://sa:Pass@dbserver.example.com:1433?database=EXAMPLE_DB&trustServerCertificate=true" docker compose up -d --build
 
 services:
-  go-flow-api:
+  Flow-API:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
-    image: go-flow-api:latest
-    container_name: go-flow-api
+    image: Flow-API:latest
+    container_name: Flow-API
     restart: unless-stopped
     ports:
       - "${FLOW_API_HOST_PORT:-5180}:5180"
@@ -542,12 +561,12 @@ docker compose up -d --build
 
 ## 8. Connecting from a Linux Container to a Windows Host SQL Server
 
-When running `go-flowAPI.exe` natively on Windows, a connection string without credentials (e.g., `sqlserver://T15P:1433?database=PROTO&trustServerCertificate=true`) uses **Windows Integrated Authentication (SSPI)**. Inside a Linux Docker container, connections cross the container network boundary to the Windows host:
+When running `Flow-API.exe` natively on Windows, a connection string without credentials (e.g., `sqlserver://T15P:1433?database=PROTO&trustServerCertificate=true`) uses **Windows Integrated Authentication (SSPI)**. Inside a Linux Docker container, connections cross the container network boundary to the Windows host:
 
 ```mermaid
 flowchart LR
-    subgraph Container["Linux Docker Container (go-flow-api)"]
-        APP["/app/go-flowAPI<br/>Pure-Go go-mssqldb driver"]
+    subgraph Container["Linux Docker Container (Flow-API)"]
+        APP["/app/Flow-API<br/>Pure-Go go-mssqldb driver"]
     end
 
     subgraph Bridge["Docker Host Gateway"]
@@ -592,27 +611,27 @@ flowchart LR
 
 ## 9. Standalone `docker build`, `docker buildx` & `docker run`
 
-If you prefer using the `docker` CLI directly without Docker Compose, build from the root of the `go-flowAPI` repository. The Dockerfile downloads modules and copies the complete source from the standard build context.
+If you prefer using the `docker` CLI directly without Docker Compose, build from the root of the `Flow-API` repository. The Dockerfile downloads modules and copies the complete source from the standard build context.
 
 ### 9.1 Build a Single-Architecture Image
 ```bash
 docker build \
-  -t go-flow-api:latest .
+  -t Flow-API:latest .
 
 # Optional: bake a custom default schema or table names into the image
 docker build \
   --build-arg FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl" \
-  -t go-flow-api:latest .
+  -t Flow-API:latest .
 
 # Generate matching SQL DDL directly from the built image
-docker run --rm --entrypoint /app/go-flowAPI go-flow-api:latest -print-ddl sqlserver > init-etl.sql
+docker run --rm --entrypoint /app/Flow-API Flow-API:latest -print-ddl sqlserver > init-etl.sql
 ```
 
 ### 9.2 Build a Multi-Architecture Image (`linux/amd64` + `linux/arm64`)
 ```bash
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
-  -t myregistry.example.com/etl-madness/go-flow-api:latest \
+  -t myregistry.example.com/etl-madness/Flow-API:latest \
   --push .
 ```
 
@@ -621,18 +640,18 @@ docker buildx build \
 #### A. Against an External / Host SQL Server
 ```bash
 docker run -d \
-  --name go-flow-api \
+  --name Flow-API \
   --restart unless-stopped \
   -p 5180:5180 \
   --add-host=host.docker.internal:host-gateway \
   -e FLOW_API_DSN="sqlserver://flow_api:YourStrong!Passw0rd@host.docker.internal:1433?database=PROTO&trustServerCertificate=true" \
-  go-flow-api:latest
+  Flow-API:latest
 ```
 
 #### B. Self-Contained SQLite Mode with Persistent Volume
 ```bash
 docker run -d \
-  --name go-flow-api-sqlite \
+  --name flow-api-sqlite \
   --restart unless-stopped \
   -p 5180:5180 \
   -e FLOW_API_DSN="sqlite:///data/flow_api.db" \
@@ -640,7 +659,7 @@ docker run -d \
   -e FLOW_API_BOOTSTRAP_PASS="Admin123!" \
   -e FLOW_API_BOOTSTRAP_PERM="all" \
   -v flow_api_sqlite:/data \
-  go-flow-api:latest
+  Flow-API:latest
 ```
 
 ---
@@ -649,7 +668,7 @@ docker run -d \
 
 ## 10. Environment Variables & `.env` Reference
 
-All Docker and Docker Compose deployments can be configured via environment variables or a `.env` file in the `go-flowAPI` directory:
+All Docker and Docker Compose deployments can be configured via environment variables or a `.env` file in the `Flow-API` directory:
 
 | Environment Variable | CLI Flag Equivalent | Default in Container | Description |
 | :--- | :--- | :--- | :--- |
@@ -661,7 +680,7 @@ All Docker and Docker Compose deployments can be configured via environment vari
 | `FLOW_API_BOOTSTRAP_PASS` | `-bootstrap-pass` | `""` (`Admin123!` in quickstarts) | Password for `FLOW_API_BOOTSTRAP_USER` (automatically bcrypt-hashed). |
 | `FLOW_API_BOOTSTRAP_PERM` | `-bootstrap-perm` | `all` | Permission scope for bootstrap user (`all`, `scoped`, `execution-only`, `read-only`, `write`, `upload`). |
 | `FLOW_API_STRICT_ACL` | `-strict-acl` | `true` | Default-strict pipeline ACL enforcement (`true` requires explicit `dbo.flow_pipeline_acl` `allow` rules for all non-admin accounts; set `false` only to opt into legacy global-role fallback). |
-| `FLOW_API_DATA_DIR` | `-data-dir` | `""` | Optional root directory for per-job `<user_login>/<pid>-<run_id>` sandboxed workspaces. Confines all script working directories and relative file inputs/outputs to the job directory and removes it when the job finishes. |
+| `FLOW_API_DATA_DIR` | `--data-dir` / `-data-dir` | `/var/lib/Flow-API/jobs` | Mandatory root directory for per-job `<user_login>/<pid>-<run_id>` sandboxed workspaces (`--data-dir` overrides `FLOW_API_DATA_DIR`). Confines all script working directories, temporary files, per-run `.NET` CLI / NuGet caches (`csx`), and relative file inputs/outputs to the job directory and removes it when the job finishes. |
 | `FLOW_TABLES_CONFIG` | `-tables-config` | `""` | Optional path to a JSON/YAML database schema & table name mapping file (also used by `docker-entrypoint.sh` with `-print-ddl sqlite` for SQLite auto-init). |
 | `FLOW_EXTRA_LDFLAGS` | *(Docker build arg)* | `""` | Optional Go `-ldflags` passed via `--build-arg` or Compose `build.args` to bake custom default schema/table names into the image (e.g., `-X github.com/etl-madness/flow.DefaultSchema=etl`). |
 | `FLOW_SECURE_KEY` | `-secure-key` | `""` | Default AES-256-GCM passphrase for encrypting/decrypting artifacts (`FLOWENC:v1:`). |
@@ -690,18 +709,18 @@ Open **`http://localhost:5180/swagger/`** (or `http://localhost:5180/docs`) in y
 
 ### 4. Inspect Container Logs & Health
 ```bash
-docker ps --filter "name=go-flow"
-docker logs --tail 100 -f go-flow-api
+docker ps --filter "name=Flow"
+docker logs --tail 100 -f Flow-API
 ```
 
 ---
 
 ## Related Documentation
 
-- [**`go-flowAPI` Documentation Hub**](../index.md)
+- [**`Flow-API` Documentation Hub**](../index.md)
 - [**Database Schema Reference (`12 Tables`)**](API_DATABASE_SCHEMA.md)
 - [**Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
 - [**Complete API Endpoints & RBAC Reference**](API_ENDPOINTS_REFERENCE.md)
 - [**Active Directory Kerberos Sidecar Guide**](API_KERBEROS_SIDECAR_GUIDE.md)
-- [**FlowUI Docker & Docker Compose Guide**](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)
-- [**FlowUI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)
+- [**Flow-UI Docker & Docker Compose Guide**](FLOW_UI_DOCKER_DEPLOYMENT_GUIDE.md)
+- [**Flow-UI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)
