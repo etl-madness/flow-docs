@@ -1,6 +1,6 @@
 # Command-Line Arguments Reference: `flow.exe`, `crypto_tool`, and `db_importer`
 
-This document provides a comprehensive command-line reference for all three executable utilities in the **ETL Madness Flow** ecosystem:
+This document provides a comprehensive command-line reference for all three executable utilities in the **Flow ETL Platform** ecosystem:
 
 1. [`flow.exe`](#1-flowexe-core-pipeline-engine-builder-server): The primary pipeline execution engine, preflight validator, XML/AST schema verifier, visual builder server, and database import/export manager.
 2. [`crypto_tool`](#2-crypto_tool-cryptographic-utility): Standalone utility for AES-256-GCM encryption/decryption, digital signature signing/verification (OpenSSL, OpenPGP, PKCS#7/CMS), and cryptographic keypair generation.

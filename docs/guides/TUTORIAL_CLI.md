@@ -2,17 +2,17 @@
 
 note: in progress
 
-Welcome to the tutorial for our ETL Madness flow. In this guide, we will walk you through the steps to set up and use the ETL flow effectively.
+Welcome to the tutorial for our Flow flow. In this guide, we will walk you through the steps to set up and use the ETL flow effectively.
 
 ## Overview
 
-In this tutorial, we will cover the basic steps to set up and use the ETL Madness flow, including installation, configuration, and running the flow command line interface (CLI).
+In this tutorial, we will cover the basic steps to set up and use the Flow flow, including installation, configuration, and running the flow command line interface (CLI).
 
 ## Prerequisites
 
 Before you begin, ensure you have the following installed:
 
-- Flow (go-flow) [https://github.com/etl-madness/go-flow](https://github.com/etl-madness/go-flow)
+- Flow (Flow) [https://github.com/etl-madness/flow](https://github.com/etl-madness/flow)
 - Go 1.26 [https://golang.org/doc/install](https://golang.org/doc/install)
 
 ## Installation
@@ -28,8 +28,8 @@ To install Flow from source locally, you need to clone the repository and build 
 #### Build and Install Flow on Linux, macOS, and FreeBSD
 
 ```bash
-git clone https://github.com/etl-madness/go-flow.git
-cd go-flow
+git clone https://github.com/etl-madness/flow.git
+cd Flow
 go build -o flow .
 sudo mv flow ~/.local/bin/flow
 ```
@@ -37,8 +37,8 @@ sudo mv flow ~/.local/bin/flow
 #### Build and Install Flow on Windows
 
 ```powershell
-git clone https://github.com/etl-madness/go-flow.git
-cd go-flow
+git clone https://github.com/etl-madness/flow.git
+cd Flow
 go build -o flow.exe .
 move flow.exe $env:LOCALAPPDATA\Programs\flow\flow.exe
 ```
@@ -47,13 +47,13 @@ move flow.exe $env:LOCALAPPDATA\Programs\flow\flow.exe
 
 Follow the instructions in the packaging README to install Flow using your preferred OS package format.
 
-[go-flow Packaging README](https://github.com/etl-madness/go-flow/blob/main/packaging/README.md)
+[Flow Packaging README](https://github.com/etl-madness/flow/blob/main/packaging/README.md)
 
 ### Getting Help
 
-If you encounter any issues or have questions while using the ETL Madness flow, you can get help through the following channels:
+If you encounter any issues or have questions while using the Flow flow, you can get help through the following channels:
 
-- Check the [go-flow GitHub repository](https://github.com/etl-madness/go-flow) for issues and discussions.
+- Check the [Flow GitHub repository](https://github.com/etl-madness/flow) for issues and discussions.
 - Refer to the [documentation](https://etl-madness.github.io/flow-docs/) for detailed guides and references.
 - Join the community discussions or reach out to the maintainers for support.
 

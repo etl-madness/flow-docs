@@ -1,15 +1,15 @@
 ---
-title: go-flowAPI Database Schema Reference (v1.5.0)
-description: Complete 14-table DDL schema reference for go-flowAPI and FlowUI across SQL Server, PostgreSQL, MySQL/MariaDB, SQLite, and Oracle
+title: Flow-API Database Schema Reference (v1.5.0)
+description: Complete 14-table DDL schema reference for Flow-API and Flow-UI across SQL Server, PostgreSQL, MySQL/MariaDB, SQLite, and Oracle
 ---
 
-# Database Schema Reference (`go-flowAPI v1.5.0`)
+# Database Schema Reference (`Flow-API v1.5.0`)
 
-`go-flowAPI` (`v1.5.0`) does **not** auto-migrate tables at startup. Provision the **14 required tables** (9 core artifact/template/lock/telemetry/user tables + 5 granular group & pipeline ACL tables) in your target database using the DDL scripts below (or generate them via `go-flowAPI -print-ddl <dialect>`) before starting the API.
+`Flow-API` (`v1.5.0`) does **not** auto-migrate tables at startup. Provision the **14 required tables** (9 core artifact/template/lock/telemetry/user tables + 5 granular group & pipeline ACL tables) in your target database using the DDL scripts below (or generate them via `Flow-API -print-ddl <dialect>`) before starting the API.
 
 ## Adjustable Schema & Table Names (Build-Time & Runtime Overrides)
 
-All 13 shared database table names and the default schema are shared across **`flow`**, **`go-flow`** (CLI, `builder`, `db_importer`), and **`go-flowAPI`** via `flow.TableConfig` (`flow/tables.go`). **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires zero database changes.
+All 13 shared database table names and the default schema are shared across **`flow`**, **`Flow`** (CLI, `builder`, `db_importer`), and **`Flow-API`** via `flow.TableConfig` (`flow/tables.go`). **`Flow-UI`** communicates exclusively with `Flow-API` over HTTP and requires zero database changes.
 
 ### Option 1: Runtime JSON or YAML Mapping File (`-tables-config` / `FLOW_TABLES_CONFIG`)
 Create a `tables.json` (or `tables.yaml`) file overriding only the schema and/or specific table names you want to customize:
@@ -22,10 +22,10 @@ Create a `tables.json` (or `tables.yaml`) file overriding only the schema and/or
 }
 ```
 
-Pass it to `go-flowAPI`, `go-flow`, or `db_importer` via `-tables-config` (or `FLOW_TABLES_CONFIG`):
+Pass it to `Flow-API`, `Flow`, or `db_importer` via `-tables-config` (or `FLOW_TABLES_CONFIG`):
 ```sh
-go-flowAPI -tables-config /etc/go-flow-api/tables.json -addr :5180
-go-flow    -tables-config /etc/go-flow-api/tables.json -file my_pipeline.xml
+Flow-API -tables-config /etc/Flow-api/tables.json -addr :5180
+Flow    -tables-config /etc/Flow-api/tables.json -file my_pipeline.xml
 ```
 
 ### Option 2: Build-Time Overrides (`-ldflags "-X ..."`)
@@ -35,16 +35,16 @@ For custom static enterprise binaries without external config files, override an
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w \
   -X github.com/etl-madness/flow.DefaultSchema=etl_flow \
   -X github.com/etl-madness/flow.DefaultTablePipelineRuns=custom_runs" \
-  -o go-flowAPI .
+  -o Flow-API .
 ```
 
 ### Option 3: Generate Custom DDL (`-print-ddl <dialect>`)
 Generate ready-to-run `CREATE SCHEMA` / `CREATE TABLE` / `CREATE INDEX` SQL matching your active build-time or `-tables-config` names for `sqlserver`, `postgres`, `mysql`, `sqlite`, or `oracle`:
 
 ```sh
-go-flowAPI -tables-config tables.json -print-ddl sqlserver > init-sqlserver.sql
-go-flowAPI -tables-config tables.json -print-ddl postgres  > init-postgres.sql
-go-flowAPI -tables-config tables.json -print-ddl sqlite    | sqlite3 flow_api.db
+Flow-API -tables-config tables.json -print-ddl sqlserver > init-sqlserver.sql
+Flow-API -tables-config tables.json -print-ddl postgres  > init-postgres.sql
+Flow-API -tables-config tables.json -print-ddl sqlite    | sqlite3 flow_api.db
 ```
 
 | JSON/YAML Key | Build-Time `-ldflags` Symbol (`github.com/etl-madness/flow.*`) | Default Value | Description |
@@ -70,7 +70,7 @@ go-flowAPI -tables-config tables.json -print-ddl sqlite    | sqlite3 flow_api.db
 ## 1. Microsoft SQL Server / Azure SQL (`sqlserver`)
 
 ```sql
--- 1. Pipeline Content Table (compatible with go-flow & db_importer)
+-- 1. Pipeline Content Table (compatible with Flow & db_importer)
 IF OBJECT_ID('dbo.flow_pipeline_content', 'U') IS NULL
 CREATE TABLE dbo.flow_pipeline_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -81,7 +81,7 @@ CREATE TABLE dbo.flow_pipeline_content (
     UpdatedAt   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
--- 2. Options Content Table (compatible with go-flow & db_importer)
+-- 2. Options Content Table (compatible with Flow & db_importer)
 IF OBJECT_ID('dbo.flow_options_content', 'U') IS NULL
 CREATE TABLE dbo.flow_options_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -103,7 +103,7 @@ CREATE TABLE dbo.flow_config_content (
     UpdatedAt   DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
--- 4. Pipeline Runs Summary Table (compatible with go-flow observability)
+-- 4. Pipeline Runs Summary Table (compatible with Flow observability)
 IF OBJECT_ID('dbo.pipeline_runs', 'U') IS NULL
 CREATE TABLE dbo.pipeline_runs (
     run_id           NVARCHAR(64)  NOT NULL PRIMARY KEY,
@@ -126,7 +126,7 @@ CREATE TABLE dbo.pipeline_runs (
     error_message    NVARCHAR(MAX) NULL
 );
 
--- 5. Pipeline Events Telemetry Table (compatible with go-flow observability + node_output)
+-- 5. Pipeline Events Telemetry Table (compatible with Flow observability + node_output)
 IF OBJECT_ID('dbo.pipeline_events', 'U') IS NULL
 CREATE TABLE dbo.pipeline_events (
     id               BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -254,7 +254,7 @@ CREATE TABLE dbo.flow_locks (
     expires_at  DATETIME2     NOT NULL
 );
 
--- 14. Reusable Pipeline / Options / Config Templates Table (go-flowAPI v1.4.1+)
+-- 14. Reusable Pipeline / Options / Config Templates Table (Flow-API v1.4.1+)
 IF OBJECT_ID('dbo.flow_template_content', 'U') IS NULL
 CREATE TABLE dbo.flow_template_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,

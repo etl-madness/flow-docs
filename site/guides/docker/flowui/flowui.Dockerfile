@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 # =============================================================================
-# FlowUI - Linux Container Dockerfile (Default)
+# Flow-UI - Linux Container Dockerfile (Default)
 # Target Framework: .NET 10.0 (ASP.NET Core Interactive Server Blazor)
 # Build from repository root:
-#   docker build -t FlowUI:latest -f Dockerfile .
+#   docker build -t Flow-UI:latest -f Dockerfile .
 # =============================================================================
 
 ARG DOTNET_VERSION=10.0
@@ -13,12 +13,12 @@ FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-COPY ["FlowUI/FlowUI.csproj", "FlowUI/"]
-RUN dotnet restore "FlowUI/FlowUI.csproj"
+COPY ["Flow-UI/Flow-UI.csproj", "Flow-UI/"]
+RUN dotnet restore "Flow-UI/Flow-UI.csproj"
 
-COPY ["FlowUI/", "FlowUI/"]
-WORKDIR "/src/FlowUI"
-RUN dotnet publish "FlowUI.csproj" \
+COPY ["Flow-UI/", "Flow-UI/"]
+WORKDIR "/src/Flow-UI"
+RUN dotnet publish "Flow-UI.csproj" \
     -c ${BUILD_CONFIGURATION} \
     -o /app/publish \
     /p:UseAppHost=false
@@ -41,4 +41,4 @@ EXPOSE 5185
 COPY --from=build /app/publish .
 
 USER $APP_UID
-ENTRYPOINT ["dotnet", "FlowUI.dll"]
+ENTRYPOINT ["dotnet", "Flow-UI.dll"]

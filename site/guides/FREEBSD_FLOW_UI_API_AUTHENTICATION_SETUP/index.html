@@ -1,0 +1,4902 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation">
+      
+      
+      
+        <link rel="canonical" href="https://etl-madness.github.io/flow-docs/guides/FREEBSD_FLOW_UI_API_AUTHENTICATION_SETUP/">
+      
+      
+        <link rel="prev" href="../AUTOMATION_ETL_SUMMARY/">
+      
+      
+        <link rel="next" href="../WINDOWS_CA_SSL_CERTITICATES_FOR_FREEBSD_TUTORIAL/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>📚 FreeBSD UI/API — Authentication Setup - Flow ETL Ecosystem — Component Guide Handbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/handbook-nav.css?v=4">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#flow-ui-flow-api-authentication-configuration-guide-ui1examplecom-api1examplecom" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-header__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../../flow-mascot.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Flow ETL Ecosystem — Component Guide Handbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              📚 FreeBSD UI/API — Authentication Setup
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Flow ETL Ecosystem — Component Guide Handbook" class="md-nav__button md-logo" aria-label="Flow ETL Ecosystem — Component Guide Handbook" data-md-component="logo">
+      
+  <img src="../../flow-mascot.png" alt="logo">
+
+    </a>
+    Flow ETL Ecosystem — Component Guide Handbook
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview & Ecosystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 hub — Flow Ecosystem Documentation Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flow_executable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 flow executable — Standalone Flow CLI Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUSINESS_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 summary — Business & Executive Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUILDER_SLIDESHOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 builder — CLI Builtin Visual Builder Tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AUTHENTICATION_ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 Authentication Architecture — FlowUI & FlowAPI AD, SSO & mTLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ENVIRONMENT_VARIABLES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Environment Variables — FlowUI & FlowAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TUTORIAL_CLI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI — Getting Started with the CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_CLIENT_EXAMPLES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API — Connecting to API with code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USING_VARIABLES_BETWEEN_NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Variables Between Nodes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AUTOMATION_ETL_SUMMARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Automating & Scheduling Flow Jobs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI/API — Authentication Setup
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI/API — Authentication Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#architectural-recommendation-ui1examplecom-api1examplecom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architectural Recommendation (ui1.example.com &amp; api1.example.com)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-by-step-configuration-guide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step-by-Step Configuration Guide
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step-by-Step Configuration Guide">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-windows-server-2019-active-directory-keytabs-enterprise-ca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Windows Server 2019: Active Directory, Keytabs &amp; Enterprise CA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-freebsd-api1examplecom-ui1examplecom-os-prerequisites-kerberos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. FreeBSD (api1.example.com &amp; ui1.example.com): OS Prerequisites &amp; Kerberos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-generate-asymmetric-sso-keypair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Generate Asymmetric SSO Keypair
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-configure-flow-api-on-api1examplecom-usrlocaletcflow-apiflow-apienv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Configure Flow-API on api1.example.com (/usr/local/etc/flow-api/flow-api.env)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-configure-flow-ui-on-ui1examplecom-usrlocaletcflow-uiflow-uienv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Configure Flow-UI on ui1.example.com (/usr/local/etc/flow-ui/flow-ui.env)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-grant-ad-permissions-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Grant AD Permissions &amp; Verify
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#understanding-flow_api_tls_require_client_cert-true-vs-false" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Understanding FLOW_API_TLS_REQUIRE_CLIENT_CERT: "true" vs "false"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Understanding FLOW_API_TLS_REQUIRE_CLIENT_CERT: &#34;true&#34; vs &#34;false&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-to-choose-each-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to Choose Each Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#client-setup-examples-when-flow_api_tls_require_client_certtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client Setup Examples When FLOW_API_TLS_REQUIRE_CLIENT_CERT="true"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Client Setup Examples When FLOW_API_TLS_REQUIRE_CLIENT_CERT=&#34;true&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-browser-setup-edge-chrome-firefox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Browser Setup (Edge, Chrome, Firefox)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-c-net-httpclient-socketshttphandler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. C# (.NET HttpClient / SocketsHttpHandler)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. curl
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#supporting-multiple-mtls-clients-multiple-flow-ui-servers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supporting Multiple mTLS Clients &amp; Multiple Flow-UI Servers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WINDOWS_CA_SSL_CERTITICATES_FOR_FREEBSD_TUTORIAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD Windows CA SSL Certificates Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_FLOW_UI_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Build Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GO-FLOW_CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `Flow` with Build-in Web Builder)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW-CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `Flow-CLI` CLI only
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DOCKERHUB-COMPOSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Run Flow UI/API from Docker Hub with Docker Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Compilation and Build Guide — Flow API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_KERBEROS_SIDECAR_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Active Directory Kerberos Sidecar Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_DATABASE_SCHEMA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Database Schema Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_SCHEMA_AND_TABLE_OVERRIDES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Customizing Database Schema & Table Names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_ENDPOINTS_REFERENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API Endpoints Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_UI_COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_UI_DOCKER_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FlowUI Docker Deployment Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline Setup
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pipeline Setup
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variables&gt; — Container for initial pipeline variable declarations, override hierarchy, and runtime scoping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;variable&gt; — Initializes a named pipeline variable with explicit type conversion and variable interpolation support.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USING_VARIABLES_BETWEEN_NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Variables Between Nodes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preflight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;preflight&gt; — A container for pre-execution quality gates, environment readiness checks, and assertions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;flow&gt; — Main execution container for sequential, conditional, iterative, and concurrent pipeline steps.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Control Flow
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;group&gt; — Groups pipeline steps together with conditional execution, atomic transactions, session connection pinning, and timeouts.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../if_then_else/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;if&gt; — Evaluates an expression or variable equality to execute steps in &lt;then&gt; and &lt;else&gt; branches.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foreach/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;foreach&gt; — Iterates over rows returned by a SQL query with constant-memory streaming or optional buffering.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../while/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;while&gt; — Executes inner steps repeatedly while a condition expression remains true.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parallel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;parallel&gt; — Executes child branches or tasks concurrently across multiple goroutines with synchronization.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;lock&gt; — Distributed mutual-exclusion lock container backed by Redis, etcd, or relational SQL databases.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality & Validation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quality & Validation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;assert&gt; — Enforces data quality rules and halts or warns if an expression fails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;script&gt; — Executes dynamic code with cross-platform runtimes (Go, Lua, PowerShell Core, Windows PowerShell, Bash, Cmd, .NET Script).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../golang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 golang — Embedded Go Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 lua — Embedded Lua Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../csx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 csx — C# Scripting Guide (dotnet-script)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../powershell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 powershell — PowerShell Scripting Guide (pwsh & Windows PowerShell)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bash/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 bash — Bash & POSIX Shell Scripting Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database & SQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Database & SQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql&gt; — Executes a SQL statement or query with variable binding and optional result mapping.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query into a destination table (including HDFS-staged Hive/Impala loads).
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sql_and_sql_bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 sql + sql_bulk — SQL & SQL Bulk Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../db_select_template_stdio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 os.stdio — DB Query to Template & Standard I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value & Cache
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Key-Value & Cache
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../kv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kv&gt; / &lt;kv_bulk&gt; — Executes atomic and batch key-value operations against embedded or remote KV stores.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadoop & Big Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hadoop & Big Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../yarn_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Messaging & Streaming
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Messaging & Streaming
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../kafka/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template & Transform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Template & Transform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template_and_template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 template + html — Template & HTML Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template&gt; — Renders text, SQL queries, or configurations using Go text/template with custom pipeline helpers.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template_html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;template_html&gt; — Safely renders contextual HTML templates with automatic escaping for reports and emails.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File & Storage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    File & Storage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../file_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_read&gt; — Reads file contents from disk into a pipeline variable.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../file_save/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;file_save&gt; — Writes variable text, bytes, or template outputs to a file on disk.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../excel_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_read&gt; — Parses Excel worksheets into structured pipeline rows and variables.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../excel_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;excel_write&gt; — Exports SQL query results into styled multi-tab Excel spreadsheets.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Extraction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data Extraction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../json_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;json_path&gt; — Queries JSON strings or documents using JSONPath expressions.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../json_path_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 json_path — JSON Path Deep Dive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../yaml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yaml_path&gt; — Extracts scalar or complex structures from YAML strings and manifests.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../xml_path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;xml_xpath&gt; / &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration & Web
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integration & Web
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../http_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;http_client&gt; — Executes HTTP GET/POST/PUT/DELETE requests with headers and payload handling.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI & Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CLI & Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPLETE_CLI_OPTIONS_AND_ARGUMENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 cli_options — Complete CLI Options & Arguments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SUMMARY_OF_AVAILABLE_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 options — Summary of Available Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFIG_HIERARCHY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 config — Configuration Hierarchy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW_WITH_REMOTE_FILE_SOURCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 remote_source — Remote File Sources (HTTP/S3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USING_DESCRIPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 descriptions — Using Node Descriptions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_UTF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 utf_encoding — UTF-8 & UTF-16 Encoding Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI Utilities
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Companion CLI Utilities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../db_import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ db_import (db_importer) — Database XML Importer & Exporter CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../crypto_tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 crypto_tool — Standalone Cryptographic & Digital Signature CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
+        
+          
+          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security & Cryptography
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_18">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security & Cryptography
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AUTHENTICATION_ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 Authentication Architecture — FlowUI & FlowAPI AD, SSO & mTLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ENCRYPTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 encryption — AES-256-GCM Encryption
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 signatures — Digital Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMBINED_ENCRYPTION_AND_SIGNATURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 crypto_combined — Combined Encryption & Signatures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY_ORDER_AND_OPTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 security_order — Security Order & Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations & Debugging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations & Debugging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TIMEOUTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Timeouts — Overview of how each nodes timeouts are handled
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../database_connection_strings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Database connection strings — Connection Strings & Driver Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_TRANSACTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Transactions — Database Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_LOGGING_CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_logging — Database Logging Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_DATABASE_XML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_xml — Database XML Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README_DB_IMPORTER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 db_importer — DB Importer Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FAILURE_RESPONSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 failure — Failure Response & Retries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEBUGGING_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 debugging — Pipeline Debugging Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_20" >
+        
+          
+          <label class="md-nav__link" for="__nav_20" id="__nav_20_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer & Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_20">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer & Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILATION_AND_BUILD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 CLI Compilation and Build Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PACKAGE_OVERVIEW_AND_USE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Flow Package Overview — Using Flow Packages in your code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_execution_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 execution — Execution Engine Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_observability_usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 observability — Observability & Event Sinks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_builder_modal_tooltips_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 modal_tooltips — Builder Modal & Tooltips Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development_themes_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 themes — Studio Themes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/go_logfile_example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_logfile — Go Logfile Pipeline Example
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/go_logfile_example_results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 go_results — Go Logfile Execution Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prometheus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 prometheus — Prometheus & OpenTelemetry Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="flow-ui-flow-api-authentication-configuration-guide-ui1examplecom-api1examplecom">Flow-UI &amp; Flow-API Authentication Configuration Guide (<code>ui1.example.com</code> &amp; <code>api1.example.com</code>)</h1>
+<p>Based on the <code>Flow-API</code> <code>AUTHENTICATION_ARCHITECTURE.md</code> specification, both <code>Flow-API</code> and <code>Flow-UI</code> support cross-platform Active Directory authentication with native TLS/mTLS, Kerberos/SPNEGO, and <code>ES256</code> signed SSO assertions on FreeBSD without requiring Samba/Winbind domain joins.</p>
+<hr />
+<h2 id="architectural-recommendation-ui1examplecom-api1examplecom">Architectural Recommendation (<code>ui1.example.com</code> &amp; <code>api1.example.com</code>)</h2>
+<ol>
+<li><strong>Separated UI/API Topology with Mutual TLS (<code>mTLS</code>):</strong></li>
+<li>Run <strong><code>Flow-UI</code></strong> on <strong><code>ui1.example.com</code></strong> (<code>:443</code> or <code>:8443</code>) as the user-facing HTTPS portal and <strong><code>Flow-API</code></strong> on <strong><code>api1.example.com</code></strong> (<code>:8444</code>).</li>
+<li>
+<p>Enable <strong>mTLS (<code>FLOW_API_TLS_CLIENT_CA</code>)</strong> alongside the <strong>asymmetric <code>ES256</code> SSO keypair (<code>FLOW_UI_SSO_PRIVATE_KEY</code> / <code>FLOW_UI_SSO_PUBLIC_KEY</code>)</strong>. Because <code>Flow-API</code> never trusts raw proxy headers (<code>X-Flow-Windows-User</code>), binding <code>/api/v1/auth/sso-exchange</code> to both a verified Enterprise CA client certificate and a 30-second single-use <code>ES256</code> JWT prevents unauthorized hosts or scripts from impersonating users.</p>
+</li>
+<li>
+<p><strong>Pure-Go Kerberos + <code>ldapsearch -Y GSSAPI</code> (No Samba/Winbind Needed):</strong></p>
+</li>
+<li>
+<p>On FreeBSD, <code>Flow-API</code> validates interactive AD passwords via pure-Go <code>gokrb5/v8</code> Kerberos <code>AS-REQ</code> directly against your Windows Server 2019 KDC (port <code>88</code>) and resolves transitive nested AD groups via GSSAPI-authenticated <code>ldapsearch</code> using a refreshed service ticket (<code>KRB5CCNAME</code>).</p>
+</li>
+<li>
+<p><strong>Certificate Template Strategy on Windows Server 2019 CA:</strong></p>
+</li>
+<li>Your existing <strong>FreeBSD WebServer</strong> template handles Server Authentication (<code>1.3.6.1.5.5.7.3.1</code>) for <code>ui1.example.com</code> (<code>Flow-UI</code>) and <code>api1.example.com</code> (<code>Flow-API</code>).</li>
+<li>For mTLS between <code>Flow-UI</code> (<code>ui1.example.com</code>) and <code>Flow-API</code> (<code>api1.example.com</code>), ensure your template also includes <strong>Client Authentication (<code>1.3.6.1.5.5.7.3.2</code>)</strong> in Application Policies (Extended Key Usage), or duplicate it into a dedicated <strong>Client Auth</strong> template so <code>Flow-UI</code> can present a verified client certificate to <code>Flow-API</code>.</li>
+</ol>
+<hr />
+<h2 id="step-by-step-configuration-guide">Step-by-Step Configuration Guide</h2>
+<h3 id="1-windows-server-2019-active-directory-keytabs-enterprise-ca">1. Windows Server 2019: Active Directory, Keytabs &amp; Enterprise CA</h3>
+<p>Run the following commands on your Windows Server 2019 Domain Controller / CA (replace <code>EXAMPLE</code> / <code>EXAMPLE.COM</code> if your NetBIOS/realm names differ):</p>
+<ol>
+<li>
+<p><strong>Create Service Accounts &amp; Register SPNs:</strong>
+   Create two standard domain service accounts (<code>svc_flowui</code> and <code>svc_flowapi</code> with <em>"Password never expires"</em> and <strong>AES-256 Kerberos</strong> enabled), then map their HTTP SPNs:
+   <div class="highlight"><pre><span></span><code><span class="n">setspn</span> <span class="n">-S</span> <span class="n">HTTP</span><span class="p">/</span><span class="n">ui1</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">EXAMPLE</span><span class="p">\</span><span class="n">svc_flowui</span>
+<span class="n">setspn</span> <span class="n">-S</span> <span class="n">HTTP</span><span class="p">/</span><span class="n">api1</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">EXAMPLE</span><span class="p">\</span><span class="n">svc_flowapi</span>
+</code></pre></div>
+   <em>(Because <code>ui1.example.com</code> and <code>api1.example.com</code> are distinct hostnames, <code>svc_flowui</code> and <code>svc_flowapi</code> have completely isolated Kerberos principals with no SPN collisions.)</em></p>
+</li>
+<li>
+<p><strong>Export Keytabs for FreeBSD:</strong>
+   <div class="highlight"><pre><span></span><code><span class="n">ktpass</span> <span class="p">/</span><span class="n">princ</span> <span class="n">HTTP</span><span class="p">/</span><span class="n">ui1</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="nv">@EXAMPLE</span><span class="p">.</span><span class="n">COM</span> <span class="p">/</span><span class="n">mapuser</span> <span class="n">EXAMPLE</span><span class="p">\</span><span class="n">svc_flowui</span> <span class="p">/</span><span class="n">crypto</span> <span class="n">AES256-SHA1</span> <span class="p">/</span><span class="n">ptype</span> <span class="n">KRB5_NT_PRINCIPAL</span> <span class="p">/</span><span class="n">pass</span> <span class="p">*</span> <span class="p">/</span><span class="n">out</span> <span class="n">flowui</span><span class="p">.</span><span class="n">keytab</span>
+
+<span class="n">ktpass</span> <span class="p">/</span><span class="n">princ</span> <span class="n">HTTP</span><span class="p">/</span><span class="n">api1</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="nv">@EXAMPLE</span><span class="p">.</span><span class="n">COM</span> <span class="p">/</span><span class="n">mapuser</span> <span class="n">EXAMPLE</span><span class="p">\</span><span class="n">svc_flowapi</span> <span class="p">/</span><span class="n">crypto</span> <span class="n">AES256-SHA1</span> <span class="p">/</span><span class="n">ptype</span> <span class="n">KRB5_NT_PRINCIPAL</span> <span class="p">/</span><span class="n">pass</span> <span class="p">*</span> <span class="p">/</span><span class="n">out</span> <span class="n">flowapi</span><span class="p">.</span><span class="n">keytab</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Issue Certificates from Your Enterprise CA:</strong></p>
+</li>
+<li><strong>Enterprise Root/Intermediate CA Bundle:</strong> Export your Windows CA root (and any intermediate CA) in <strong>Base-64 encoded X.509 (<code>.cer</code>)</strong> format and concatenate them into <code>example-ca.crt</code>.</li>
+<li><strong>Server Certificates (<code>ui1.crt</code> / <code>ui1.key</code> and <code>api1.crt</code> / <code>api1.key</code>):</strong> Request a server certificate for <code>ui1.example.com</code> (<code>CN=ui1.example.com</code>, SAN <code>DNS:ui1.example.com</code>) and a server certificate for <code>api1.example.com</code> (<code>CN=api1.example.com</code>, SAN <code>DNS:api1.example.com</code>) using your <strong>FreeBSD WebServer</strong> template. If exporting from <code>.pfx</code>, convert to PEM:
+     <div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>pkcs12<span class="w"> </span>-in<span class="w"> </span>ui1.pfx<span class="w"> </span>-nocerts<span class="w"> </span>-nodes<span class="w"> </span>-out<span class="w"> </span>ui1.key
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-in<span class="w"> </span>ui1.pfx<span class="w"> </span>-nokeys<span class="w"> </span>-out<span class="w"> </span>ui1.crt
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-in<span class="w"> </span>api1.pfx<span class="w"> </span>-nocerts<span class="w"> </span>-nodes<span class="w"> </span>-out<span class="w"> </span>api1.key
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-in<span class="w"> </span>api1.pfx<span class="w"> </span>-nokeys<span class="w"> </span>-out<span class="w"> </span>api1.crt
+</code></pre></div></li>
+<li><strong>Client mTLS Certificate (<code>flowui-client.crt</code> / <code>flowui-client.key</code>):</strong> Issue a certificate with <strong>Client Authentication (<code>1.3.6.1.5.5.7.3.2</code>)</strong> EKU for <code>CN=ui1.example.com</code> (or reuse <code>ui1.crt</code>/<code>ui1.key</code> <strong>only</strong> if your WebServer template includes both Server and Client Authentication EKUs). Verify the EKU before deploying—a Server-Auth-only cert will fail with <code>x509: certificate specifies an incompatible key usage</code>:
+     <div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>flowui-client.crt<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="s2">"Extended Key Usage"</span>
+<span class="c1"># Must include: TLS Web Client Authentication</span>
+</code></pre></div></li>
+</ol>
+<hr />
+<h3 id="2-freebsd-api1examplecom-ui1examplecom-os-prerequisites-kerberos">2. FreeBSD (<code>api1.example.com</code> &amp; <code>ui1.example.com</code>): OS Prerequisites &amp; Kerberos</h3>
+<ol>
+<li>
+<p><strong>Install Required Packages:</strong>
+   <code>Flow-API</code> uses <code>ldapsearch -Y GSSAPI</code> on FreeBSD for transitive AD group resolution, and <code>Flow-UI</code> requires <code>.NET 10</code> runtime dependencies + MIT Kerberos:
+   <div class="highlight"><pre><span></span><code>pkg<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>krb5<span class="w"> </span>openldap26-client<span class="w"> </span>cyrus-sasl-gssapi<span class="w"> </span>ca_root_nss
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Configure <code>/etc/krb5.conf</code>:</strong>
+   <div class="highlight"><pre><span></span><code><span class="k">[libdefaults]</span>
+<span class="w">    </span><span class="na">default_realm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">EXAMPLE.COM</span>
+<span class="w">    </span><span class="na">dns_lookup_realm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+<span class="w">    </span><span class="na">dns_lookup_kdc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="w">    </span><span class="na">ticket_lifetime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">24h</span>
+<span class="w">    </span><span class="na">renew_lifetime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">7d</span>
+<span class="w">    </span><span class="na">forwardable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+
+<span class="k">[realms]</span>
+<span class="w">    </span><span class="na">EXAMPLE.COM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">{</span>
+<span class="w">        </span><span class="na">kdc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">dc1.example.com</span>
+<span class="w">        </span><span class="na">admin_server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">dc1.example.com</span>
+<span class="w">    </span><span class="na">}</span>
+
+<span class="k">[domain_realm]</span>
+<span class="w">    </span><span class="na">.example.com</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">EXAMPLE.COM</span>
+<span class="w">    </span><span class="na">example.com</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">EXAMPLE.COM</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Stage TLS Certs, Keytabs, and Trust Store on FreeBSD:</strong>
+   Install the Enterprise CA into the FreeBSD system trust store on <strong>both</strong> <code>api1.example.com</code> and <code>ui1.example.com</code>:
+   <div class="highlight"><pre><span></span><code>cp<span class="w"> </span>example-ca.crt<span class="w"> </span>/usr/local/share/certs/example-ca.crt
+certctl<span class="w"> </span>rehash
+</code></pre></div>
+   On <strong><code>api1.example.com</code></strong> (<code>Flow-API</code>):
+   <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/local/etc/flow-api/tls
+chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/usr/local/etc/flow-api/tls
+cp<span class="w"> </span>example-ca.crt<span class="w"> </span>api1.crt<span class="w"> </span>api1.key<span class="w"> </span>flowapi.keytab<span class="w"> </span>/usr/local/etc/flow-api/tls/
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/usr/local/etc/flow-api/tls/*
+</code></pre></div>
+   On <strong><code>ui1.example.com</code></strong> (<code>Flow-UI</code>):
+   <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/usr/local/etc/flow-ui/tls
+chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/usr/local/etc/flow-ui/tls
+cp<span class="w"> </span>example-ca.crt<span class="w"> </span>ui1.crt<span class="w"> </span>ui1.key<span class="w"> </span>flowui-client.crt<span class="w"> </span>flowui-client.key<span class="w"> </span>flowui.keytab<span class="w"> </span>/usr/local/etc/flow-ui/tls/
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/usr/local/etc/flow-ui/tls/*
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Initialize &amp; Maintain Service TGT Cache (<code>KRB5CCNAME</code>) on <code>api1.example.com</code>:</strong>
+   <code>Flow-API</code> needs an active Kerberos ticket cache (<code>KRB5CCNAME</code>) to query Active Directory via <code>ldapsearch -Y GSSAPI</code>:
+   <div class="highlight"><pre><span></span><code>kinit<span class="w"> </span>-kt<span class="w"> </span>/usr/local/etc/flow-api/tls/flowapi.keytab<span class="w"> </span>-c<span class="w"> </span>/var/run/flow-api.ccache<span class="w"> </span>HTTP/api1.example.com@EXAMPLE.COM
+</code></pre></div>
+   <em>(Run <code>flow-api-krb5-refresh.sh --loop</code> or a cron/service job every 6 hours to keep <code>/var/run/flow-api.ccache</code> renewed.)</em></p>
+</li>
+</ol>
+<hr />
+<h3 id="3-generate-asymmetric-sso-keypair">3. Generate Asymmetric SSO Keypair</h3>
+<p>On <code>api1.example.com</code>, generate the <code>ECDSA P-256</code> (<code>ES256</code>) keypair:
+<div class="highlight"><pre><span></span><code>Flow-API<span class="w"> </span>-gen-sso-keys
+</code></pre></div>
+Copy the generated <code>FLOW_UI_SSO_PRIVATE_KEY</code> for <code>Flow-UI</code> (<code>ui1.example.com</code>) and <code>FLOW_UI_SSO_PUBLIC_KEY</code> for <code>Flow-API</code> (<code>api1.example.com</code>).</p>
+<hr />
+<h3 id="4-configure-flow-api-on-api1examplecom-usrlocaletcflow-apiflow-apienv">4. Configure <code>Flow-API</code> on <code>api1.example.com</code> (<code>/usr/local/etc/flow-api/flow-api.env</code>)</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Network &amp; Native TLS / mTLS</span>
+<span class="na">FLOW_API_ADDR</span><span class="o">=</span><span class="s">":8444"</span>
+<span class="na">FLOW_API_TLS_CERT</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-api/tls/api1.crt"</span>
+<span class="na">FLOW_API_TLS_KEY</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-api/tls/api1.key"</span>
+<span class="na">FLOW_API_TLS_CLIENT_CA</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-api/tls/example-ca.crt"</span>
+<span class="na">FLOW_API_TLS_REQUIRE_CLIENT_CERT</span><span class="o">=</span><span class="s">"false"</span>
+<span class="na">FLOW_API_TLS_SSO_ALLOWED_CNS</span><span class="o">=</span><span class="s">"ui1.example.com"</span>
+<span class="c1"># Optional hardening:</span>
+<span class="c1"># FLOW_API_TLS_CRL_PATH="/usr/local/etc/flow-api/tls/example.crl"</span>
+<span class="c1"># FLOW_API_TLS_MIN_VERSION="1.3"</span>
+<span class="c1"># FLOW_API_DISABLE_SWAGGER="true"</span>
+<span class="c1"># FLOW_API_LOGIN_RATE_LIMIT="10"</span>
+<span class="c1"># FLOW_API_LOGIN_RATE_WINDOW="1m"</span>
+
+<span class="c1"># JWT &amp; Asymmetric SSO Verification</span>
+<span class="na">FLOW_API_JWT_SECRET</span><span class="o">=</span><span class="s">"&lt;generate-32-byte-random-hex-secret&gt;"</span>
+<span class="na">FLOW_API_TOKEN_TTL</span><span class="o">=</span><span class="s">"1h"</span>
+<span class="na">FLOW_AD_CACHE_TTL</span><span class="o">=</span><span class="s">"2m"</span>
+<span class="na">FLOW_UI_SSO_PUBLIC_KEY</span><span class="o">=</span><span class="s">"&lt;base64-public-key-from-gen-sso-keys&gt;"</span>
+
+<span class="c1"># Active Directory &amp; FreeBSD Kerberos</span>
+<span class="na">AD_DOMAIN</span><span class="o">=</span><span class="s">"EXAMPLE"</span>
+<span class="na">AD_REALM</span><span class="o">=</span><span class="s">"EXAMPLE.COM"</span>
+<span class="na">AD_DC_HOST</span><span class="o">=</span><span class="s">"dc1.example.com"</span>
+<span class="na">AD_LDAP_BASE_DN</span><span class="o">=</span><span class="s">"DC=example,DC=com"</span>
+<span class="na">KRB5_CONFIG</span><span class="o">=</span><span class="s">"/etc/krb5.conf"</span>
+<span class="na">KRB5_KTNAME</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-api/tls/flowapi.keytab"</span>
+<span class="na">KRB5CCNAME</span><span class="o">=</span><span class="s">"FILE:/var/run/flow-api.ccache"</span>
+</code></pre></div>
+<hr />
+<h3 id="5-configure-flow-ui-on-ui1examplecom-usrlocaletcflow-uiflow-uienv">5. Configure <code>Flow-UI</code> on <code>ui1.example.com</code> (<code>/usr/local/etc/flow-ui/flow-ui.env</code>)</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Frontend HTTPS Listener</span>
+<span class="na">ASPNETCORE_URLS</span><span class="o">=</span><span class="s">"https://0.0.0.0:443"</span>
+
+<span class="c1"># Upstream Flow-API Connection &amp; mTLS Client Cert</span>
+<span class="na">FLOW_API_URL</span><span class="o">=</span><span class="s">"https://api1.example.com:8444"</span>
+<span class="na">FLOW_API_CA_CERT_PATH</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-ui/tls/example-ca.crt"</span>
+<span class="na">FLOW_API_CLIENT_CERT_PATH</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-ui/tls/flowui-client.crt"</span>
+<span class="na">FLOW_API_CLIENT_KEY_PATH</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-ui/tls/flowui-client.key"</span>
+
+<span class="c1"># Windows Browser SSO (SPNEGO) + Signed ES256 Assertion</span>
+<span class="na">FLOW_UI_AUTH_MODE</span><span class="o">=</span><span class="s">"Windows"</span>
+<span class="na">FLOW_UI_NEGOTIATE_SSO</span><span class="o">=</span><span class="s">"true"</span>
+<span class="na">FLOW_UI_SSO_KEY_ID</span><span class="o">=</span><span class="s">"ui1-2026"</span>
+<span class="na">FLOW_UI_SSO_PRIVATE_KEY_FILE</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-ui/tls/sso-private.pem"</span>
+
+<span class="c1"># Active Directory &amp; MIT Kerberos GSSAPI</span>
+<span class="na">AD_DOMAIN</span><span class="o">=</span><span class="s">"EXAMPLE"</span>
+<span class="na">AD_REALM</span><span class="o">=</span><span class="s">"EXAMPLE.COM"</span>
+<span class="na">KRB5_CONFIG</span><span class="o">=</span><span class="s">"/etc/krb5.conf"</span>
+<span class="na">KRB5_KTNAME</span><span class="o">=</span><span class="s">"/usr/local/etc/flow-ui/tls/flowui.keytab"</span>
+</code></pre></div>
+<hr />
+<h3 id="6-grant-ad-permissions-verify">6. Grant AD Permissions &amp; Verify</h3>
+<ol>
+<li>
+<p><strong>Authorize an AD Security Group in your Metadata Database:</strong>
+   <div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">flow_api_users</span><span class="w"> </span><span class="p">(</span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">password_hash</span><span class="p">,</span><span class="w"> </span><span class="n">permission</span><span class="p">,</span><span class="w"> </span><span class="n">is_active</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'EXAMPLE\ETL_Admins'</span><span class="p">,</span><span class="w"> </span><span class="s1">'__WINDOWS_INTEGRATED__'</span><span class="p">,</span><span class="w"> </span><span class="s1">'all'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'AD ETL Administrators'</span><span class="p">);</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Client Browser Intranet Zone:</strong>
+   Ensure <code>*.example.com</code> is in your Windows domain GPO <strong>Local Intranet</strong> zone (or Chrome/Edge <code>AuthServerAllowlist</code>) so browsers automatically send Kerberos <code>Negotiate</code> tickets to <code>https://ui1.example.com</code>.</p>
+</li>
+<li>
+<p><strong>Verify End-to-End:</strong></p>
+</li>
+<li><strong>Test GSSAPI LDAP resolution on <code>api1.example.com</code>:</strong>
+     <div class="highlight"><pre><span></span><code><span class="nv">KRB5CCNAME</span><span class="o">=</span>FILE:/var/run/flow-api.ccache<span class="w"> </span>ldapsearch<span class="w"> </span>-Y<span class="w"> </span>GSSAPI<span class="w"> </span>-H<span class="w"> </span>ldap://dc1.example.com<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=example,DC=com"</span><span class="w"> </span><span class="s2">"(sAMAccountName=svc_flowapi)"</span><span class="w"> </span>dn
+</code></pre></div></li>
+<li><strong>Test API health &amp; mTLS from <code>ui1.example.com</code>:</strong>
+     <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>--cacert<span class="w"> </span>/usr/local/etc/flow-ui/tls/example-ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--cert<span class="w"> </span>/usr/local/etc/flow-ui/tls/flowui-client.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--key<span class="w"> </span>/usr/local/etc/flow-ui/tls/flowui-client.key<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>https://api1.example.com:8444/api/v1/auth/me
+</code></pre></div>
+     <em>(Should return a structured <code>401</code> JSON response.)</em></li>
+<li><strong>Test Browser SSO:</strong> Open <code>https://ui1.example.com</code> from a domain-joined Windows workstation and click <strong>Browser Windows SSO</strong>.</li>
+</ol>
+<hr />
+<h2 id="understanding-flow_api_tls_require_client_cert-true-vs-false">Understanding <code>FLOW_API_TLS_REQUIRE_CLIENT_CERT</code>: <code>"true"</code> vs <code>"false"</code></h2>
+<p>When <code>FLOW_API_TLS_CLIENT_CA</code> is configured, <code>FLOW_API_TLS_REQUIRE_CLIENT_CERT</code> controls how Go's TLS listener handles clients that do <strong>not</strong> present an Enterprise CA-signed client certificate:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Aspect</th>
+<th style="text-align: left;"><code>FLOW_API_TLS_REQUIRE_CLIENT_CERT="false"</code> <em>(default)</em></th>
+<th style="text-align: left;"><code>FLOW_API_TLS_REQUIRE_CLIENT_CERT="true"</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Go TLS <code>ClientAuth</code> mode</strong></td>
+<td style="text-align: left;"><code>tls.VerifyClientCertIfGiven</code></td>
+<td style="text-align: left;"><code>tls.RequireAndVerifyClientCert</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Transport encryption</strong></td>
+<td style="text-align: left;">TLS 1.2+ server auth (same)</td>
+<td style="text-align: left;">TLS 1.2+ mutual auth</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>mTLS on <code>/api/v1/auth/sso-exchange</code></strong></td>
+<td style="text-align: left;"><strong>Still strictly enforced</strong> (<code>VerifySSOAssertion</code> requires a verified client cert whenever <code>FLOW_API_TLS_CLIENT_CA</code> is set)</td>
+<td style="text-align: left;"><strong>Strictly enforced</strong> at both the TLS handshake and handler layer</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Invalid client cert presented</strong></td>
+<td style="text-align: left;">Rejected during TLS handshake</td>
+<td style="text-align: left;">Rejected during TLS handshake</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Public endpoints (<code>/swagger/</code>, <code>/docs/</code>, <code>/api/v1/openapi.json</code>, <code>/api/v1/health</code>, <code>/api/v1/auth/login</code>)</strong></td>
+<td style="text-align: left;">Accessible over standard HTTPS without a client cert</td>
+<td style="text-align: left;"><strong>Blocked at TLS handshake</strong> (<code>tls: client didn't provide a certificate</code>) unless a valid client cert is presented</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Protected API endpoints (<code>/api/v1/execute</code>, <code>/api/v1/artifacts/*</code>, etc.)</strong></td>
+<td style="text-align: left;">Accessible with valid Bearer JWT or Basic Auth from any host that can reach the port</td>
+<td style="text-align: left;">Requires <strong>both</strong> a valid Enterprise CA client cert <strong>and</strong> valid Bearer JWT / Basic Auth</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Stolen Bearer JWT / Basic Auth impact</strong></td>
+<td style="text-align: left;">Usable from any network-reachable host</td>
+<td style="text-align: left;">Unusable from hosts that do not possess a CA-signed client cert + private key</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Pre-auth attack surface</strong></td>
+<td style="text-align: left;">Unauthenticated hosts can reach the HTTP router and <code>/api/v1/auth/login</code></td>
+<td style="text-align: left;">Unknown hosts are dropped during the TLS handshake before any HTTP parsing</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> Trusting or passing the Root CA (<code>example-ca.crt</code>) only lets a client verify the <strong>server's</strong> certificate. It does <strong>not</strong> supply a client identity certificate. When <code>"true"</code> is set, every client must present a <strong>client leaf certificate</strong> (with Extended Key Usage <code>Client Authentication</code>, OID <code>1.3.6.1.5.5.7.3.2</code>) plus its matching private key signed by <code>FLOW_API_TLS_CLIENT_CA</code>.</p>
+</blockquote>
+<h3 id="when-to-choose-each-mode">When to Choose Each Mode</h3>
+<ul>
+<li><strong>Use <code>"false"</code> (with <code>FLOW_API_TLS_CLIENT_CA</code> set)</strong> when human operators, browsers accessing <code>/swagger/</code>, or scripts without client certificates need to connect using Bearer JWT or Basic Auth, while still enforcing mTLS on <code>Flow-UI</code> → <code>Flow-API</code> SSO exchanges. Restrict the <code>Flow-API</code> port at the firewall (<code>pf</code>) to trusted subnets.</li>
+<li><strong>Use <code>"true"</code></strong> when <code>Flow-API</code> is strictly a backend-to-backend service (only <code>Flow-UI</code> and enrolled mTLS clients should ever connect) and you want transport-level defense-in-depth against API discovery, login brute-forcing, and stolen tokens.</li>
+</ul>
+<hr />
+<h2 id="client-setup-examples-when-flow_api_tls_require_client_certtrue">Client Setup Examples When <code>FLOW_API_TLS_REQUIRE_CLIENT_CERT="true"</code></h2>
+<p>First, ensure the client has a <strong>client leaf certificate</strong> (<code>client.crt</code> + <code>client.key</code>) signed by <code>EXAMPLE-DC1-CA</code> with the <strong>Client Authentication (<code>1.3.6.1.5.5.7.3.2</code>)</strong> EKU, plus the Enterprise CA bundle (<code>example-ca.crt</code>).</p>
+<h3 id="1-browser-setup-edge-chrome-firefox">1. Browser Setup (Edge, Chrome, Firefox)</h3>
+<p>Browsers require the client certificate and private key packaged as a password-protected PKCS#12 (<code>.pfx</code> / <code>.p12</code>) file:</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>pkcs12<span class="w"> </span>-export<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-inkey<span class="w"> </span>client.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span>client.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-certfile<span class="w"> </span>example-ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span>flowapi-client.pfx
+</code></pre></div>
+<ul>
+<li><strong>Windows (Edge &amp; Chrome — uses the Windows Certificate Store):</strong></li>
+<li>Ensure <code>example-ca.crt</code> is installed in <strong>Trusted Root Certification Authorities</strong> (automatic on domain-joined Windows machines via AD GPO).</li>
+<li>Double-click <code>flowapi-client.pfx</code> (or run <code>Import-PfxCertificate -FilePath .\flowapi-client.pfx -CertStoreLocation Cert:\CurrentUser\My</code> in PowerShell) to import it into <strong>Current User → Personal</strong>.</li>
+<li>Restart the browser and navigate to <code>https://api1.example.com:8444/swagger/</code>. Select the imported client certificate when prompted.</li>
+<li><strong>macOS (Safari &amp; Chrome):</strong></li>
+<li>Import <code>example-ca.crt</code> into <strong>Keychain Access → System</strong> and mark it <em>Always Trust</em>.</li>
+<li>Double-click <code>flowapi-client.pfx</code> to import it into the <strong>login</strong> keychain.</li>
+<li><strong>Firefox (uses its own certificate store):</strong></li>
+<li>Open <strong>Settings → Privacy &amp; Security → Certificates → View Certificates</strong>.</li>
+<li>Under <strong>Authorities</strong>, import <code>example-ca.crt</code> (check <em>Trust this CA to identify websites</em>).</li>
+<li>Under <strong>Your Certificates</strong>, click <strong>Import…</strong> and select <code>flowapi-client.pfx</code>.</li>
+</ul>
+<h3 id="2-c-net-httpclient-socketshttphandler">2. C# (.NET <code>HttpClient</code> / <code>SocketsHttpHandler</code>)</h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">System.Net.Http.Headers</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">System.Net.Security</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">System.Security.Cryptography.X509Certificates</span><span class="p">;</span>
+
+<span class="c1">// Load the client leaf cert + private key (PEM files; on Windows, copy to ephemeral/exportable storage if needed)</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">rawClientCert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">X509Certificate2</span><span class="p">.</span><span class="n">CreateFromPemFile</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"/path/to/client.crt"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"/path/to/client.key"</span><span class="p">);</span>
+<span class="c1">// Note: On Windows, SChannel requires a persisted/PKCS12-backed key handle:</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">clientCert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">X509CertificateLoader</span><span class="p">.</span><span class="n">LoadPkcs12</span><span class="p">(</span>
+<span class="w">    </span><span class="n">rawClientCert</span><span class="p">.</span><span class="n">Export</span><span class="p">(</span><span class="n">X509ContentType</span><span class="p">.</span><span class="n">Pkcs12</span><span class="p">),</span>
+<span class="w">    </span><span class="n">password</span><span class="p">:</span><span class="w"> </span><span class="k">null</span><span class="p">);</span>
+
+<span class="c1">// Optional: load the Enterprise CA if it is not installed in the OS trust store</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">customCaCollection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">X509Certificate2Collection</span><span class="p">();</span>
+<span class="n">customCaCollection</span><span class="p">.</span><span class="n">ImportFromPemFile</span><span class="p">(</span><span class="s">"/path/to/example-ca.crt"</span><span class="p">);</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">handler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SocketsHttpHandler</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">SslOptions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SslClientAuthenticationOptions</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ClientCertificates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">X509CertificateCollection</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">clientCert</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="n">RemoteCertificateValidationCallback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">sender</span><span class="p">,</span><span class="w"> </span><span class="n">cert</span><span class="p">,</span><span class="w"> </span><span class="n">chain</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">errors</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SslPolicyErrors</span><span class="p">.</span><span class="n">None</span><span class="p">)</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cert</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">false</span><span class="p">;</span>
+
+<span class="w">            </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">customChain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">X509Chain</span><span class="p">();</span>
+<span class="w">            </span><span class="n">customChain</span><span class="p">.</span><span class="n">ChainPolicy</span><span class="p">.</span><span class="n">TrustMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">X509ChainTrustMode</span><span class="p">.</span><span class="n">CustomRootTrust</span><span class="p">;</span>
+<span class="w">            </span><span class="n">customChain</span><span class="p">.</span><span class="n">ChainPolicy</span><span class="p">.</span><span class="n">CustomTrustStore</span><span class="p">.</span><span class="n">AddRange</span><span class="p">(</span><span class="n">customCaCollection</span><span class="p">);</span>
+<span class="w">            </span><span class="n">customChain</span><span class="p">.</span><span class="n">ChainPolicy</span><span class="p">.</span><span class="n">RevocationMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">X509RevocationMode</span><span class="p">.</span><span class="n">NoCheck</span><span class="p">;</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">customChain</span><span class="p">.</span><span class="n">Build</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">X509Certificate2</span><span class="p">(</span><span class="n">cert</span><span class="p">));</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">BaseAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Uri</span><span class="p">(</span><span class="s">"https://api1.example.com:8444"</span><span class="p">)</span>
+<span class="p">};</span>
+
+<span class="c1">// Authenticate with a Bearer JWT (or BasicAuth)</span>
+<span class="n">http</span><span class="p">.</span><span class="n">DefaultRequestHeaders</span><span class="p">.</span><span class="n">Authorization</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AuthenticationHeaderValue</span><span class="p">(</span><span class="s">"Bearer"</span><span class="p">,</span><span class="w"> </span><span class="s">"&lt;your-jwt-token&gt;"</span><span class="p">);</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">resp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">(</span><span class="s">"/api/v1/auth/me"</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"{(int)resp.StatusCode}: {await resp.Content.ReadAsStringAsync()}"</span><span class="p">);</span>
+</code></pre></div>
+<p><em>(If you already have a <code>.pfx</code> file instead of PEM files, replace the <code>CreateFromPemFile</code> lines with <code>X509CertificateLoader.LoadPkcs12FromFile("/path/to/flowapi-client.pfx", "pfx-password")</code>.)</em></p>
+<h3 id="3-curl">3. <code>curl</code></h3>
+<ul>
+<li>
+<p><strong>With PEM client certificate and key:</strong>
+  <div class="highlight"><pre><span></span><code><span class="c1"># Access Swagger UI / OpenAPI spec</span>
+curl<span class="w"> </span>--cacert<span class="w"> </span>/path/to/example-ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--cert<span class="w"> </span>/path/to/client.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--key<span class="w"> </span>/path/to/client.key<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>https://api1.example.com:8444/swagger/
+
+<span class="c1"># Call an authenticated API endpoint with Bearer JWT</span>
+curl<span class="w"> </span>--cacert<span class="w"> </span>/path/to/example-ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--cert<span class="w"> </span>/path/to/client.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--key<span class="w"> </span>/path/to/client.key<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;your-jwt-token&gt;"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>https://api1.example.com:8444/api/v1/auth/me
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>With a PKCS#12 (<code>.pfx</code> / <code>.p12</code>) bundle:</strong>
+  <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>--cacert<span class="w"> </span>/path/to/example-ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--cert-type<span class="w"> </span>P12<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--cert<span class="w"> </span>/path/to/flowapi-client.pfx:&lt;pfx-password&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>https://api1.example.com:8444/api/v1/health
+</code></pre></div></p>
+</li>
+</ul>
+<hr />
+<h2 id="supporting-multiple-mtls-clients-multiple-flow-ui-servers">Supporting Multiple mTLS Clients &amp; Multiple <code>Flow-UI</code> Servers</h2>
+<p><code>Flow-API</code> does <strong>not</strong> pin a single client certificate or Common Name (CN). Instead, it loads <code>FLOW_API_TLS_CLIENT_CA</code> into a Go <code>x509.CertPool</code> and accepts <strong>any</strong> valid, unexpired client certificate with the <strong>Client Authentication (<code>1.3.6.1.5.5.7.3.2</code>)</strong> EKU that chains to a CA in that bundle.</p>
+<ol>
+<li><strong>Issue Unique Client Certificates per Host / Client:</strong></li>
+<li>Rather than copying one private key across machines, issue a dedicated client certificate from <code>EXAMPLE-DC1-CA</code> for each consumer (e.g., <code>ui1-client</code>, <code>ui2-client</code>, <code>ci-runner-1</code>, individual operator browsers).</li>
+<li>
+<p>No configuration change or restart is required on <code>api1.example.com</code> when adding new clients signed by the same CA.</p>
+</li>
+<li>
+<p><strong>Adding Additional <code>Flow-UI</code> Servers (e.g., <code>ui2.example.com</code>):</strong></p>
+</li>
+<li>Register its own SPN and keytab (<code>HTTP/ui2.example.com@EXAMPLE.COM</code> → <code>flowui-ui2.keytab</code>).</li>
+<li>Issue its own server cert (<code>ui2.crt</code> / <code>ui2.key</code>) and mTLS client cert (<code>ui2-client.crt</code> / <code>ui2-client.key</code>), and add <code>ui2.example.com</code> to <code>FLOW_API_TLS_SSO_ALLOWED_CNS="ui1.example.com,ui2.example.com"</code> on <code>api1.example.com</code>.</li>
+<li>
+<p>Generate a dedicated SSO keypair (<code>Flow-API -gen-sso-keys</code>), set <code>FLOW_UI_SSO_KEY_ID="ui2-2026"</code> + <code>FLOW_UI_SSO_PRIVATE_KEY_FILE</code> on <code>ui2.example.com</code>, and add both public keys to <code>FLOW_UI_SSO_PUBLIC_KEYS</code> (<code>{"ui1-2026":"...","ui2-2026":"..."}</code>) on <code>api1.example.com</code> for zero-downtime key rotation and per-node isolation.</p>
+</li>
+<li>
+<p><strong>Trusting Multiple CAs in <code>FLOW_API_TLS_CLIENT_CA</code> (Optional):</strong></p>
+</li>
+<li>If client certificates are issued by more than one Root or Subordinate CA, concatenate their PEM certificates into the single <code>FLOW_API_TLS_CLIENT_CA</code> bundle and restart <code>Flow-API</code>:
+     <div class="highlight"><pre><span></span><code>cat<span class="w"> </span>example-root-ca.crt<span class="w"> </span>example-sub-ca.crt<span class="w"> </span>&gt;<span class="w"> </span>/usr/local/etc/flow-api/tls/example-ca.crt
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/usr/local/etc/flow-api/tls/example-ca.crt
+</code></pre></div></li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../javascripts/mermaid.js?v=1"></script>
+      
+        <script src="../../javascripts/handbook-nav.js?v=4"></script>
+      
+    
+  </body>
+</html>

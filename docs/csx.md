@@ -42,9 +42,11 @@ flowchart LR
    - If `file_path` (`file` or `path`) is set, Flow expands any `{{VarName}}` placeholders in the path, reads the external `.csx` file from disk, and decodes UTF-8, UTF-16LE, or UTF-16BE encodings.
    - If `input_variable` is set, Flow loads the C# source code from that pipeline variable.
    - Otherwise, Flow reads the inline `<script>` body and strips any outer `<![CDATA[ ... ]]>` wrapper.
-2. **Temporary `.csx` Materialization**: Flow writes the resolved C# code to a temporary file (`flow_script_*.csx`) in the OS temp directory and schedules automatic removal (`defer os.Remove(tempPath)`).
-3. **Environment Variable Bridge**: Flow snapshots all variables in the active `Registry` (`e.registry.CopyVariables()`) and appends each `NAME=VALUE` pair to the child process environment (`cmd.Env`).
-4. **Executable Resolution**: Flow checks `exec.LookPath("dotnet-script")`. If found, it executes `dotnet-script <tempPath>`; otherwise, it falls back to `dotnet script <tempPath>`.
+2. **Temporary `.csx` Materialization**: Flow writes the resolved C# code to a temporary file (`flow_script_*.csx`) in the active job working directory (or OS temp directory) and schedules automatic removal (`defer os.Remove(tempPath)`).
+3. **Environment Variable Bridge & Per-Run `.NET` Isolation**: Flow snapshots all variables in the active `Registry` (`e.registry.CopyVariables()`) into `cmd.Env`, sets `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`, `DOTNET_NOLOGO=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `MSBUILDDISABLENODEREUSE=1`, and `DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1` by default (preventing first-run banners from polluting `output_variable` and avoiding lingering MSBuild server handles), and configures isolated `.NET` & `dotnet-script` directories:
+   - When a per-job `workDir` is set (such as `go-flowAPI`'s mandatory `FLOW_API_DATA_DIR` workspace), `DOTNET_CLI_HOME`, `HOME`/`USERPROFILE`, `NUGET_PACKAGES`, `XDG_CACHE_HOME`, `DOTNET_SCRIPT_CACHE_LOCATION` (`script-cache`), and `TMPDIR`/`TEMP`/`TMP` (`tmp`) are isolated inside dedicated subdirectories under `<workDir>/.dotnet_home`—strictly disjoint from `<workDir>/flow_script_*.csx` so `dotnet-script` never collides with the script file on FreeBSD/Unix—and deleted automatically when the job finishes.
+   - When `workDir` is empty and `HOME` is unset, `/`, or unwritable (e.g., `systemd` `ProtectHome=true` or non-root containers), Flow falls back to a writable directory under `os.TempDir()` and materializes standalone `.csx` files in a dedicated temporary subdirectory.
+4. **Executable Resolution**: Flow checks `exec.LookPath("dotnet-script")` first, then standard tool paths (`~/.dotnet/tools`, `/opt/dotnet-tools`, `/usr/local/bin`) when `dotnet` is on `PATH`, falling back to `dotnet script`, and invokes `dotnet-script` with `--no-cache <tempPath>` on Windows/Linux/macOS (or `--no-cache eval '#load "<tempPath>"'` on FreeBSD/BSD to bypass upstream `dotnet-script`'s Windows platform-ID fallback on BSD).
 5. **Output Capture**: Combined standard output and error (`Console.Write` / `Console.WriteLine`) are captured. On exit code `0`, trailing whitespace is trimmed and the result is stored in `LAST_OUTPUT` and `output_variable`.
 
 ---
@@ -74,7 +76,7 @@ brew install --cask dotnet-sdk
 sudo pkg install -y dotnet
 ```
 
-### Step 2: Install `dotnet-script` Globally & Verify `PATH`
+### Step 2 (Option 1): Install `dotnet-script` Globally & Verify `PATH` for CLI Execution
 
 ```bash
 # Install the latest dotnet-script global tool
@@ -86,10 +88,42 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 # Verify installation
 dotnet-script --version
 dotnet-script eval 'Console.WriteLine($"dotnet-script ready on {Environment.OSVersion}");'
+
+# For go-flowAPI / systemd background services (where ProtectHome=true hides ~/.dotnet/tools):
+sudo dotnet tool install --tool-path /opt/dotnet-tools dotnet-script
+sudo chmod -R a+rX /opt/dotnet-tools
 ```
 
 > [!NOTE]
 > For offline/pinned CI installations and full platform setup details, see [Section 10.1 of the Compilation & Build Guide](guides/COMPILATION_AND_BUILD_GUIDE.md#101-installing-dotnet-script-via-command-line-for-script-languagecsx).
+
+### Step 2 (Option 2): Install `dotnet-script` for Systemd / Background Services (go-flowAPI)
+
+```bash
+# Install the latest dotnet-script global tool
+sudo dotnet tool install --tool-path /usr/local/bin dotnet-script
+
+# Verify installation
+dotnet-script --version
+dotnet-script eval 'Console.WriteLine($"dotnet-script ready on {Environment.OSVersion}");'
+
+```
+
+> [!NOTE]
+> For offline/pinned CI installations and full platform setup details, see [Section 10.1 of the Compilation & Build Guide](guides/COMPILATION_AND_BUILD_GUIDE.md#101-installing-dotnet-script-via-command-line-for-script-languagecsx).
+
+### Step 2 (Option 3): Install `dotnet-script` if go-flowAPI runs in Docker (e.g., as a non-root user)
+
+```yaml
+environment:
+  HOME: "/data"
+  DOTNET_CLI_HOME: "/data"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  NUGET_PACKAGES: "/data/.nuget/packages"
+
+```
 
 ---
 

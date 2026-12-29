@@ -8,13 +8,13 @@ This guide gives the prerequisites, dependencies, build, and runtime decisions f
 | --- | --- | --- | --- |
 | **flow** | Shared Go package used by all Go-based Flow ecosystem products. It provides common data structures and shared Flow functionality. | Go 1.27 | Developers who build Go-based Flow products or extend the Flow ecosystem. |
 | **flow-cli** | This product gives a command-line interface for the Flow ecosystem. It does not include a graphical interface. It is for terminal use and script-based workflow automation. | Go 1.27 | Use this product if you prefer terminal operations. Use this product if you want to automate tasks and workflows with scripts. |
-| **go-flow** | This product gives a command-line interface for the Flow ecosystem. It includes a graphical interface and internal SQLite database storage. It develops pipelines, options, and configuration files for a Flow package. It can operate alone for local development and testing. It can also operate with the Flow API and Flow UI. | Go 1.27 | Use this product if you do not plan to implement the Flow API and Flow UI. Use this product if you need local graphical development and testing. |
-| **flowAPI** | This product gives programmatic access to the Flow resources. | Go 1.27 | Use this product if an application must access Flow resources through an API. |
-| **FlowUI** | This product gives a graphical interface to manage Flow resources. It shows pipelines, configurations, and related resources. | .NET 10 | Use this product if you prefer a graphical interface. Use this product if you do not use a command line. |
+| **Flow** | This product gives a command-line interface for the Flow ecosystem. It includes a graphical interface and internal SQLite database storage. It develops pipelines, options, and configuration files for a Flow package. It can operate alone for local development and testing. It can also operate with the Flow API and Flow UI. | Go 1.27 | Use this product if you do not plan to implement the Flow API and Flow UI. Use this product if you need local graphical development and testing. |
+| **Flow-API** | This product gives programmatic access to the Flow resources. | Go 1.27 | Use this product if an application must access Flow resources through an API. |
+| **Flow-UI** | This product gives a graphical interface to manage Flow resources. It shows pipelines, configurations, and related resources. | .NET 10 | Use this product if you prefer a graphical interface. Use this product if you do not use a command line. |
 
-FlowUI depends on go-flowAPI. You can implement all other components separately.
+Flow-UI depends on Flow-API. You can implement all other components separately.
 
-You can deploy only go-flowAPI when you want to develop a different user interface. You can install flow-cli or go-flow. Each command-line product can use go-flowAPI or operate independently.
+You can deploy only Flow-API when you want to develop a different user interface. You can install flow-cli or Flow. Each command-line product can use Flow-API or operate independently.
 
 Windows, Linux, macOS, FreeBSD, OpenBSD, and other BSD variations support all Flow ecosystem products.
 
@@ -47,20 +47,20 @@ See [Database Schema and Table Name Overrides](https://etl-madness.github.io/flo
 
 | Object | JSON/YAML key | Build-time `-ldflags` symbol | Default | Impacted products | How it is customized |
 | --- | --- | --- | --- | --- | --- |
-| Default schema | `schema` | `github.com/etl-madness/flow.DefaultSchema` | `dbo` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Set the default prefix for all unqualified tables. Use `""` to remove the prefix. |
-| Pipeline artifacts | `pipeline_content` | `github.com/etl-madness/flow.DefaultTablePipelineContent` | `flow_pipeline_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores pipeline XML definitions. |
-| Options artifacts | `options_content` | `github.com/etl-madness/flow.DefaultTableOptionsContent` | `flow_options_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores execution-options XML. |
-| Configuration artifacts | `config_content` | `github.com/etl-madness/flow.DefaultTableConfigContent` | `flow_config_content` | flow-cli, go-flow, db_importer, go-flowAPI, FlowUI | Change the table that stores configuration XML profiles. |
-| Pipeline run summaries | `pipeline_runs` | `github.com/etl-madness/flow.DefaultTablePipelineRuns` | `pipeline_runs` | go-flow, go-flowAPI, FlowUI | Change the table that stores high-level pipeline run data. |
-| Pipeline events | `pipeline_events` | `github.com/etl-madness/flow.DefaultTablePipelineEvents` | `pipeline_events` | go-flow, go-flowAPI, FlowUI | Change the table that stores node events and node output. |
-| API audit events | `api_events` | `github.com/etl-madness/flow.DefaultTableAPIAuditEvents` | `flow_api_events` | go-flowAPI, FlowUI | Change the table that stores API HTTP audit records. |
-| API users | `api_users` | `github.com/etl-madness/flow.DefaultTableAPIUsers` | `flow_api_users` | go-flowAPI, FlowUI | Change the table that stores API and Basic Authentication users. |
-| API groups | `api_groups` | `github.com/etl-madness/flow.DefaultTableAPIGroups` | `flow_api_groups` | go-flowAPI, FlowUI | Change the table that stores API groups. |
-| API user memberships | `api_user_groups` | `github.com/etl-madness/flow.DefaultTableAPIUserGroups` | `flow_api_user_groups` | go-flowAPI, FlowUI | Change the table that associates API users with groups. |
-| Pipeline groups | `pipeline_groups` | `github.com/etl-madness/flow.DefaultTablePipelineGroups` | `flow_pipeline_groups` | go-flowAPI, FlowUI | Change the table that stores pipeline groups and glob patterns. |
-| Pipeline group memberships | `pipeline_group_members` | `github.com/etl-madness/flow.DefaultTablePipelineGroupMembers` | `flow_pipeline_group_members` | go-flowAPI, FlowUI | Change the table that associates pipelines with pipeline groups. |
-| Pipeline ACL rules | `pipeline_acl` | `github.com/etl-madness/flow.DefaultTablePipelineACL` | `flow_pipeline_acl` | go-flowAPI, FlowUI | Change the table that stores user and group allow rules and deny rules. |
-| API templates | _API only_ | `main.DefaultTableTemplateContent` | `flow_template_content` | go-flowAPI, FlowUI | Change the `go-flowAPI` table that stores reusable pipeline, options, and configuration templates. |
+| Default schema | `schema` | `github.com/etl-madness/flow.DefaultSchema` | `dbo` | flow-cli, Flow, db_importer, Flow-API, Flow-UI | Set the default prefix for all unqualified tables. Use `""` to remove the prefix. |
+| Pipeline artifacts | `pipeline_content` | `github.com/etl-madness/flow.DefaultTablePipelineContent` | `flow_pipeline_content` | flow-cli, Flow, db_importer, Flow-API, Flow-UI | Change the table that stores pipeline XML definitions. |
+| Options artifacts | `options_content` | `github.com/etl-madness/flow.DefaultTableOptionsContent` | `flow_options_content` | flow-cli, Flow, db_importer, Flow-API, Flow-UI | Change the table that stores execution-options XML. |
+| Configuration artifacts | `config_content` | `github.com/etl-madness/flow.DefaultTableConfigContent` | `flow_config_content` | flow-cli, Flow, db_importer, Flow-API, Flow-UI | Change the table that stores configuration XML profiles. |
+| Pipeline run summaries | `pipeline_runs` | `github.com/etl-madness/flow.DefaultTablePipelineRuns` | `pipeline_runs` | Flow, Flow-API, Flow-UI | Change the table that stores high-level pipeline run data. |
+| Pipeline events | `pipeline_events` | `github.com/etl-madness/flow.DefaultTablePipelineEvents` | `pipeline_events` | Flow, Flow-API, Flow-UI | Change the table that stores node events and node output. |
+| API audit events | `api_events` | `github.com/etl-madness/flow.DefaultTableAPIAuditEvents` | `flow_api_events` | Flow-API, Flow-UI | Change the table that stores API HTTP audit records. |
+| API users | `api_users` | `github.com/etl-madness/flow.DefaultTableAPIUsers` | `flow_api_users` | Flow-API, Flow-UI | Change the table that stores API and Basic Authentication users. |
+| API groups | `api_groups` | `github.com/etl-madness/flow.DefaultTableAPIGroups` | `flow_api_groups` | Flow-API, Flow-UI | Change the table that stores API groups. |
+| API user memberships | `api_user_groups` | `github.com/etl-madness/flow.DefaultTableAPIUserGroups` | `flow_api_user_groups` | Flow-API, Flow-UI | Change the table that associates API users with groups. |
+| Pipeline groups | `pipeline_groups` | `github.com/etl-madness/flow.DefaultTablePipelineGroups` | `flow_pipeline_groups` | Flow-API, Flow-UI | Change the table that stores pipeline groups and glob patterns. |
+| Pipeline group memberships | `pipeline_group_members` | `github.com/etl-madness/flow.DefaultTablePipelineGroupMembers` | `flow_pipeline_group_members` | Flow-API, Flow-UI | Change the table that associates pipelines with pipeline groups. |
+| Pipeline ACL rules | `pipeline_acl` | `github.com/etl-madness/flow.DefaultTablePipelineACL` | `flow_pipeline_acl` | Flow-API, Flow-UI | Change the table that stores user and group allow rules and deny rules. |
+| API templates | _API only_ | `main.DefaultTableTemplateContent` | `flow_template_content` | Flow-API, Flow-UI | Change the `Flow-API` table that stores reusable pipeline, options, and configuration templates. |
 
 #### Compile with Custom Schema
 
@@ -82,7 +82,7 @@ Generate SQL Server creation commands:
 
 The command generates DDL statements for the default `etl` schema and the configured Flow database objects.
 
-<!-- Comment: The DDL output from any Flow ecosystem component includes all related schema objects, not only the objects used by that component. For example, flow-cli -print-ddl sqlserver includes the objects used by flow-cli, go-flowAPI, and FlowUI. Use the same build-time or runtime table configuration in every component. -->
+<!-- Comment: The DDL output from any Flow ecosystem component includes all related schema objects, not only the objects used by that component. For example, flow-cli -print-ddl sqlserver includes the objects used by flow-cli, Flow-API, and Flow-UI. Use the same build-time or runtime table configuration in every component. -->
 
 Save the SQL Server creation commands to a file:
 

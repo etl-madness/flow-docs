@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://etl-madness.github.io/flow-docs/guides/AUTOMATION_ETL_SUMMARY/">
       
       
-        <link rel="prev" href="../../BUILDER_SLIDESHOW/">
+        <link rel="prev" href="../USING_VARIABLES_BETWEEN_NODES/">
       
       
-        <link rel="next" href="../TUTORIAL_CLI/">
+        <link rel="next" href="../FREEBSD_FLOW_UI_API_AUTHENTICATION_SETUP/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>📚 etl — Automation & ETL Summary - Flow ETL Ecosystem — Component Guide Handbook</title>
+        <title>📚 Automating & Scheduling Flow Jobs - Flow ETL Ecosystem — Component Guide Handbook</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#core-system-architecture-cli-interface" class="md-skip">
+        <a href="#flow-automation-and-etl-summary" class="md-skip">
           Skip to content
         </a>
       
@@ -115,7 +115,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              📚 etl — Automation & ETL Summary
+              📚 Automating & Scheduling Flow Jobs
             
           </span>
         </div>
@@ -235,8 +235,6 @@
       
   
   
-    
-  
   
   
     
@@ -249,11 +247,13 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
         
           
           <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
@@ -274,7 +274,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_1">
             <span class="md-nav__icon md-icon"></span>
             
@@ -401,42 +401,17 @@
                 
   
   
-    
   
   
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    📚 etl — Automation & ETL Summary
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
+    <li class="md-nav__item">
+      <a href="../AUTHENTICATION_ARCHITECTURE/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    📚 etl — Automation & ETL Summary
+    🔐 Authentication Architecture — FlowUI & FlowAPI AD, SSO & mTLS
   
 
     
@@ -445,85 +420,34 @@
   
 
       </a>
-      
-        
+    </li>
+  
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+              
+            
+              
+                
   
   
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#core-system-architecture-cli-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Core System Architecture &amp; CLI Interface
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#orchestration-control-flow-primitives" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Orchestration &amp; Control Flow Primitives
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#multi-dialect-database-support-telemetry-sinks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-Dialect Database Support &amp; Telemetry Sinks
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Multi-Dialect Database Support &amp; Telemetry Sinks">
-      <ul class="md-nav__list">
+    <li class="md-nav__item">
+      <a href="../ENVIRONMENT_VARIABLES/" class="md-nav__link">
         
-          <li class="md-nav__item">
-  <a href="#operational-logging-audit-schemas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Operational Logging &amp; Audit Schemas
-      
-    </span>
-  </a>
   
-</li>
-        
-      </ul>
-    </nav>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#automation-lifecycle-validation-and-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Automation Lifecycle, Validation, and Documentation
-      
-    </span>
-  </a>
+  <span class="md-ellipsis">
+    
   
-</li>
-      
-    </ul>
+    📚 Environment Variables — FlowUI & FlowAPI
   
-</nav>
-      
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -540,8 +464,10 @@
       
   
   
+    
   
   
+  
     
     
     
@@ -552,13 +478,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
           <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
@@ -579,7 +503,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -605,6 +529,537 @@
     
   
     📚 CLI — Getting Started with the CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_CLIENT_EXAMPLES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 API — Connecting to API with code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USING_VARIABLES_BETWEEN_NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Variables Between Nodes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Automating & Scheduling Flow Jobs
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Automating & Scheduling Flow Jobs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#flowexe-vs-flow-cliexe-etl-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        flow.exe vs flow-cli.exe ETL Support
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipeline-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-etl-automation-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared ETL Automation Interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-and-resource-precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration and Resource Precedence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#orchestration-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Orchestration Nodes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-and-integration-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data and Integration Support
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data and Integration Support">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#relational-databases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relational databases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#key-value-and-distributed-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key-value and distributed stores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messaging-and-cluster-computing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Messaging and cluster computing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#observability-and-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observability and Audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flow-api-automation-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flow-API Automation Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flow-API Automation Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        curl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-net-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C# (.NET 10)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scheduled-execution-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled Execution Examples
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scheduled Execution Examples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cron
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-task-scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows Task Scheduler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#autosys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AutoSys
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation-and-self-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation and Self-Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_FLOW_UI_API_AUTHENTICATION_SETUP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI/API — Authentication Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WINDOWS_CA_SSL_CERTITICATES_FOR_FREEBSD_TUTORIAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD Windows CA SSL Certificates Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API Active Directory Integration Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_API_JAIL_AD_DEPLOYMENT_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD API JAILS (Beta) with AD — Running API with AD in JAILS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FREEBSD_FLOW_UI_AD_INTEGRATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 FreeBSD UI Active Directory Integration Guide
   
 
     
@@ -678,6 +1133,62 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GO-FLOW_CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `Flow` with Build-in Web Builder)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOW-CLI_GETTING_STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Compile and Install `Flow-CLI` CLI only
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -834,6 +1345,34 @@
     
   
     📚 API Database Schema Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATABASE_SCHEMA_AND_TABLE_OVERRIDES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Customizing Database Schema & Table Names
   
 
     
@@ -1055,6 +1594,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../USING_VARIABLES_BETWEEN_NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Variables Between Nodes Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../databases/" class="md-nav__link">
         
   
@@ -1062,7 +1629,7 @@
   <span class="md-ellipsis">
     
   
-    &lt;databases&gt; — Container for relational SQL and Key-Value database connection pools and pipeline lifecycle integration.
+    &lt;databases&gt; — Container for SQL, Key-Value, HDFS/WebHDFS, and SQL-on-Hadoop connection pools and lifecycle integration.
   
 
     
@@ -1090,7 +1657,7 @@
   <span class="md-ellipsis">
     
   
-    &lt;database&gt; — Defines a named database connection pool (MSSQL, PostgreSQL, MySQL, SQLite, Oracle, KV).
+    &lt;database&gt; — Defines a named database or storage connection pool (SQL, KV, HDFS/WebHDFS, Hive/Impala/SparkSQL, Trino).
   
 
     
@@ -1348,6 +1915,34 @@
     
   
     &lt;parallel&gt; — Executes child branches or tasks concurrently across multiple goroutines with synchronization.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;lock&gt; — Distributed mutual-exclusion lock container backed by Redis, etcd, or relational SQL databases.
   
 
     
@@ -1782,7 +2377,7 @@
   <span class="md-ellipsis">
     
   
-    &lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query directly into a destination table.
+    &lt;sql_bulk&gt; — High-performance bulk stream copy of rows from a source SQL query into a destination table (including HDFS-staged Hive/Impala loads).
   
 
     
@@ -1980,7 +2575,7 @@
   <span class="md-ellipsis">
     
   
-    Template & Transform
+    Hadoop & Big Data
   
 
     
@@ -1993,6 +2588,240 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hadoop & Big Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hdfs&gt; — Pure-Go HDFS, WebHDFS & Apache Knox file operations, Hive/Impala/SparkSQL/Trino SQL, and HDFS-staged bulk loading.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hadoop_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;hadoop_job&gt; / &lt;livy&gt; — Submits, polls, and cancels Apache Livy Spark batch jobs and Hadoop REST workloads.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../yarn_job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;yarn_job&gt; — Submits, polls, and cancels YARN ResourceManager MapReduce and custom cluster applications.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Messaging & Streaming
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Messaging & Streaming
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../kafka/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    &lt;kafka&gt; — Reads bounded batches from Apache Kafka topics into variables or SQL tables, and publishes messages from variables or SQL queries.
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template & Transform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2115,10 +2944,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
         
           
-          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
             
   
   
@@ -2136,8 +2965,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_11">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2288,10 +3117,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
         
           
-          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
             
   
   
@@ -2309,8 +3138,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_12">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2418,7 +3247,7 @@
   <span class="md-ellipsis">
     
   
-    &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.
+    &lt;xml_xpath&gt; / &lt;xml_path&gt; — Evaluates XPath expressions against XML documents.
   
 
     
@@ -2461,10 +3290,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
         
           
-          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
             
   
   
@@ -2482,8 +3311,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_13">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2550,10 +3379,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
             
   
   
@@ -2571,8 +3400,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2779,10 +3608,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
         
           
-          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
             
   
   
@@ -2800,8 +3629,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_15">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2896,10 +3725,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
         
           
-          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
+          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
             
   
   
@@ -2917,8 +3746,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_16">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_18">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2927,6 +3756,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AUTHENTICATION_ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 Authentication Architecture — FlowUI & FlowAPI AD, SSO & mTLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -3069,10 +3926,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_19" >
         
           
-          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
             
   
   
@@ -3090,8 +3947,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_17">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3354,10 +4211,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_20" >
         
           
-          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
+          <label class="md-nav__link" for="__nav_20" id="__nav_20_label" tabindex="">
             
   
   
@@ -3375,8 +4232,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_18">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_20">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3610,6 +4467,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prometheus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 prometheus — Prometheus & OpenTelemetry Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3634,228 +4519,810 @@
 
 
 
-  <h1>📚 etl — Automation & ETL Summary</h1>
-
-<p><strong>Flow</strong> is a Go-based, enterprise-grade ETL orchestration engine and pipeline executor driven by XML pipeline definitions and an optional HTMX visual web UI. It bridges declarative pipeline design with execution, supporting multi-dialect relational and key-value database operations, parallel processing, embedded scripting (via the Yaegi Go interpreter), multi-sink event telemetry, and automated diagram generation.</p>
-<hr />
-<h3 id="core-system-architecture-cli-interface">Core System Architecture &amp; CLI Interface</h3>
-<p>The application functions as a zero-dependency binary CLI runner and interactive server. Pipeline behavior, inputs, and environments are managed through CLI flags, XML configurations, and variable injection mechanisms.</p>
+<h1 id="flow-automation-and-etl-summary">Flow Automation and ETL Summary</h1>
+<p><strong><code>flow.exe</code></strong> and <strong><code>flow-cli.exe</code></strong> are cross-platform Go ETL runtimes that execute the same declarative XML pipeline format. Both provide the same core parser, execution engine, configuration hierarchy, database access, scripting, security, and observability capabilities. <code>flow.exe</code> additionally provides an embedded HTMX visual builder and SQLite builder database management; <code>flow-cli.exe</code> is terminal-only.</p>
+<p>Use Flow for interactive local pipeline authoring and scheduled standalone execution. Use Flow-CLI for headless automation, containers, CI/CD, AutoSys, cron, and Windows Task Scheduler.</p>
+<h2 id="flowexe-vs-flow-cliexe-etl-support"><code>flow.exe</code> vs <code>flow-cli.exe</code> ETL Support</h2>
 <table>
 <thead>
 <tr>
-<th>Flag / Parameter</th>
-<th>Type</th>
+<th>ETL and automation capability</th>
+<th><code>flow.exe</code></th>
+<th><code>flow-cli.exe</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execute XML pipelines</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Load pipelines from local XML</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Load pipelines from database/file resources</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Environment overrides through <code>-config</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>CLI option profiles through <code>-options</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Runtime variable overrides through <code>-vars</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>XSD and AST validation through <code>-validate</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Preflight-only execution through <code>-preflight</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Structured output and live streams through <code>-format</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>XSLT 3.0 transformation through <code>-xslt</code> / <code>-out</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Database audit and <code>-node-output</code> logging</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Relational, key-value, Kafka, HDFS/Hadoop, scripting, and retry nodes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Encryption and digital-signature verification</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Custom table/schema configuration through <code>-tables-config</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Embedded HTMX visual builder through <code>-builder</code></td>
+<td>Yes</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>SQLite builder database through <code>-builder-db</code></td>
+<td>Yes</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Purge builder data through <code>-purge-db</code></td>
+<td>Yes</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Builder/import/export operations through <code>-import-*</code>, <code>-export-*</code>, and <code>-dsn</code></td>
+<td>Yes</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Terminal/CI/CD/cron/Task Scheduler execution</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>In short:</p>
+<ul>
+<li><strong>Use <code>flow.exe</code></strong> when pipeline execution, scheduled automation, and the optional local visual builder are all required.</li>
+<li><strong>Use <code>flow-cli.exe</code></strong> for headless, terminal-only automation. It has the complete ETL engine but intentionally excludes the visual builder and SQLite builder database.</li>
+</ul>
+<h2 id="pipeline-model">Pipeline Model</h2>
+<p>Every pipeline is an XML document containing optional <code>&lt;variables&gt;</code>, <code>&lt;databases&gt;</code>, <code>&lt;preflight&gt;</code>, and <code>&lt;flow&gt;</code> sections.</p>
+<ul>
+<li><code>&lt;variables&gt;</code> defines typed pipeline variables.</li>
+<li><code>&lt;databases&gt;</code> defines named relational, key-value, and Hadoop-backed connection handles.</li>
+<li><code>&lt;preflight&gt;</code> defines readiness and validation tasks that run before the main flow.</li>
+<li><code>&lt;flow&gt;</code> defines sequential or nested pipeline execution.</li>
+</ul>
+<p>The runtime parses XML, validates the XSD and abstract syntax tree, initializes variables and database pools, executes the preflight section, and then executes the main flow.</p>
+<h2 id="shared-etl-automation-interfaces">Shared ETL Automation Interfaces</h2>
+<p>The following options are supported by both <code>flow.exe</code> and <code>flow-cli.exe</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
 <th>Default</th>
-<th>Automation &amp; ETL Purpose</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-file</code></td>
+<td><code>scripts.xml</code></td>
+<td>Base pipeline XML or supported database/file resource.</td>
+</tr>
+<tr>
+<td><code>-config</code></td>
+<td><code>""</code></td>
+<td>Environment override XML or database resource.</td>
+</tr>
+<tr>
+<td><code>-options</code></td>
+<td><code>""</code></td>
+<td>XML CLI option profile; explicit command-line values take precedence.</td>
+</tr>
+<tr>
+<td><code>-vars</code></td>
+<td><code>""</code></td>
+<td>Comma-separated runtime <code>key=value</code> overrides.</td>
+</tr>
+<tr>
+<td><code>-validate</code></td>
+<td><code>false</code></td>
+<td>Validate XML structure and AST semantics without executing the pipeline.</td>
+</tr>
+<tr>
+<td><code>-preflight</code></td>
+<td><code>false</code></td>
+<td>Execute only the <code>&lt;preflight&gt;</code> section.</td>
+</tr>
+<tr>
+<td><code>-format</code></td>
+<td><code>csv</code></td>
+<td>Render results as <code>csv</code>, <code>json</code>, <code>jsonpretty</code>, <code>text</code>, <code>markdown</code>, or <code>stream</code>.</td>
+</tr>
+<tr>
+<td><code>-debug</code></td>
+<td><code>false</code></td>
+<td>Enable verbose console logging.</td>
+</tr>
+<tr>
+<td><code>-xsd</code></td>
+<td><code>""</code></td>
+<td>Optional alternate XSD file.</td>
+</tr>
+<tr>
+<td><code>-xslt</code></td>
+<td><code>""</code></td>
+<td>XSLT 3.0 stylesheet for output transformation.</td>
+</tr>
+<tr>
+<td><code>-out</code></td>
+<td><code>""</code></td>
+<td>Destination file for transformed output.</td>
+</tr>
+<tr>
+<td><code>-node-output</code></td>
+<td><code>false</code></td>
+<td>Persist redacted node output to <code>pipeline_events.node_output</code>.</td>
+</tr>
+<tr>
+<td><code>-gopath</code></td>
+<td><code>$GOPATH</code></td>
+<td>Go package search path for dynamic Go scripts.</td>
+</tr>
+<tr>
+<td><code>-tables-config</code></td>
+<td><code>""</code></td>
+<td>JSON/YAML table-name and schema mapping file, or <code>FLOW_TABLES_CONFIG</code>.</td>
+</tr>
+<tr>
+<td><code>-print-ddl</code></td>
+<td><code>""</code></td>
+<td>Print dialect DDL and exit.</td>
+</tr>
+</tbody>
+</table>
+<p>The following options are supported only by <code>flow.exe</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>-builder</code></td>
-<td><code>bool</code></td>
 <td><code>false</code></td>
-<td>Launches the interactive HTMX web server backed by <code>flow_builder.db</code> for visual pipeline design.</td>
+<td>Start the embedded HTMX visual builder.</td>
 </tr>
 <tr>
 <td><code>-builder-port</code></td>
-<td><code>int</code></td>
 <td><code>0</code></td>
-<td>Specifies the listening port for the visual builder web server (default <code>0</code> for dynamic ephemeral port).</td>
+<td>Builder listening port; <code>0</code> selects an ephemeral port.</td>
 </tr>
 <tr>
-<td><code>-file</code></td>
-<td><code>string</code></td>
-<td><code>scripts.xml</code></td>
-<td>Specifies the primary XML configuration file containing pipeline nodes, variables, and DB definitions.</td>
+<td><code>-builder-db</code></td>
+<td><code>flow_builder.db</code></td>
+<td>SQLite file used by the visual builder.</td>
 </tr>
 <tr>
-<td><code>-config</code></td>
-<td><code>string</code></td>
-<td><code>""</code></td>
-<td>Secondary XML configuration file path for environment-specific overrides (DBs, variables, preflight nodes).</td>
-</tr>
-<tr>
-<td><code>-vars</code></td>
-<td><code>string</code></td>
-<td><code>""</code></td>
-<td>Comma-separated <code>key=value</code> runtime variable overrides (e.g., <code>-vars "TargetTable=foo,Limit=100"</code>).</td>
-</tr>
-<tr>
-<td><code>-options</code></td>
-<td><code>string</code></td>
-<td><code>""</code></td>
-<td>XML file containing pre-configured default CLI flag options (applies options only if not explicitly set on CLI).</td>
-</tr>
-<tr>
-<td><code>-validate</code></td>
-<td><code>bool</code></td>
+<td><code>-purge-db</code></td>
 <td><code>false</code></td>
-<td>Runs non-executing validation passes (XSD schema validation and semantic AST check).</td>
+<td>Purge the builder database and exit.</td>
 </tr>
 <tr>
-<td><code>-preflight</code></td>
-<td><code>bool</code></td>
-<td><code>false</code></td>
-<td>Executes preflight validation nodes only (e.g., source file checks, staging table verification) without running main flow.</td>
-</tr>
-<tr>
-<td><code>-format</code></td>
-<td><code>string</code></td>
-<td><code>csv</code></td>
-<td>Execution result output renderer (<code>json</code>, <code>jsonpretty</code>, <code>text</code>, <code>markdown</code>, <code>csv</code>, <code>stream</code>).</td>
-</tr>
-<tr>
-<td><code>-xslt</code> / <code>-out</code></td>
-<td><code>string</code></td>
+<td><code>-import-file</code></td>
 <td><code>""</code></td>
-<td>Path to XSLT stylesheet and output file to transform pipeline XML and inject generated Mermaid diagrams.</td>
+<td>Import pipeline, options, or config XML.</td>
+</tr>
+<tr>
+<td><code>-export-file</code></td>
+<td><code>""</code></td>
+<td>Export pipeline, options, or config XML.</td>
+</tr>
+<tr>
+<td><code>-dsn</code></td>
+<td><code>""</code></td>
+<td>External database DSN for builder import/export operations.</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h3 id="orchestration-control-flow-primitives">Orchestration &amp; Control Flow Primitives</h3>
-<p>Flow builds an Abstract Syntax Tree (AST) from XML definitions, supporting complex execution topologies, branching logic, and streaming data movement.</p>
+<p>The following security options are also supported by both executables:</p>
 <table>
 <thead>
 <tr>
-<th>AST Element</th>
-<th>Execution Semantics &amp; Capabilities</th>
+<th>Option</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;script&gt;</code></td>
-<td>Executes script logic in specified languages (e.g., Go via Yaegi, SQL) with optional target database row-streaming (<code>target_db</code>).</td>
+<td><code>-encrypted</code></td>
+<td>Treat pipeline/config/options resources as encrypted, or encrypt supported export operations.</td>
 </tr>
 <tr>
-<td><code>&lt;sql&gt;</code> / <code>&lt;sql_bulk&gt;</code></td>
-<td>Executes single or bulk SQL operations against registered relational or K/V database connections.</td>
+<td><code>-key-file</code></td>
+<td>Read the AES-256-GCM key or passphrase from a file.</td>
+</tr>
+<tr>
+<td><code>-secure-key</code></td>
+<td>Supply the key directly; prefer <code>-key-file</code> or <code>FLOW_SECURE_KEY</code> for automation.</td>
+</tr>
+<tr>
+<td><code>-verify-signature</code></td>
+<td>Verify a signature before decrypting or executing a resource.</td>
+</tr>
+<tr>
+<td><code>-public-key</code></td>
+<td>Supply a PEM or OpenPGP public key for signature verification.</td>
+</tr>
+<tr>
+<td><code>-cert</code></td>
+<td>Supply an X.509 certificate for signature verification.</td>
+</tr>
+<tr>
+<td><code>-ca-cert</code></td>
+<td>Supply a root CA certificate for certificate-chain validation.</td>
+</tr>
+<tr>
+<td><code>-keyring</code></td>
+<td>Supply an OpenPGP armored public keyring.</td>
+</tr>
+<tr>
+<td><code>-signature</code></td>
+<td>Supply a detached signature file or companion <code>.sig</code>, <code>.asc</code>, or <code>.p7s</code> file.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="configuration-and-resource-precedence">Configuration and Resource Precedence</h2>
+<p>Configuration is merged in this order:</p>
+<ol>
+<li>Base pipeline XML.</li>
+<li>XML <code>-options</code> profile.</li>
+<li>XML <code>-config</code> overrides.</li>
+<li>CLI <code>-vars</code> runtime overrides.</li>
+</ol>
+<p>File paths and database URIs can supply pipeline and override resources. Nested <code>{{VariableName}}</code> references in connection strings and configuration values are resolved without exposing secrets in logs.</p>
+<h2 id="orchestration-nodes">Orchestration Nodes</h2>
+<table>
+<thead>
+<tr>
+<th>XML Node</th>
+<th>Automation Capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;preflight&gt;</code></td>
+<td>Run readiness checks before the main flow.</td>
 </tr>
 <tr>
 <td><code>&lt;group&gt;</code></td>
-<td>Groups related execution steps into a logical sequential unit.</td>
+<td>Group steps, apply timeouts, pin a database session, and optionally wrap database transactions.</td>
+</tr>
+<tr>
+<td><code>&lt;if&gt;</code> / <code>&lt;then&gt;</code> / <code>&lt;else&gt;</code></td>
+<td>Evaluate variables or expressions and route execution.</td>
+</tr>
+<tr>
+<td><code>&lt;foreach&gt;</code></td>
+<td>Iterate over SQL rows, files, or in-memory values with bounded streaming or buffering.</td>
+</tr>
+<tr>
+<td><code>&lt;while&gt;</code></td>
+<td>Repeat child nodes until a bounded condition is satisfied.</td>
 </tr>
 <tr>
 <td><code>&lt;parallel&gt;</code></td>
-<td>Executes child pipeline nodes concurrently across threads and joins them at completion.</td>
+<td>Run child branches concurrently with worker limits and isolated variable registries.</td>
 </tr>
 <tr>
-<td><code>&lt;if&gt;</code></td>
-<td>Evaluates dynamic conditions (<code>condition</code> string or <code>var == equals</code>) to branch into <code>&lt;then&gt;</code> or <code>&lt;else&gt;</code> blocks.</td>
+<td><code>&lt;lock&gt;</code></td>
+<td>Coordinate distributed mutual exclusion with Redis, etcd, SQL, or other supported lock backends.</td>
 </tr>
 <tr>
-<td><code>&lt;foreach&gt;</code> / <code>&lt;loop&gt;</code> / <code>&lt;while&gt;</code></td>
-<td>Iterates over dataset records or variable criteria, executing child nodes per row until completion.</td>
+<td><code>&lt;assert&gt;</code></td>
+<td>Enforce data-quality or pipeline conditions and optionally invoke failure fallback nodes.</td>
 </tr>
 <tr>
-<td><code>&lt;preflight&gt;</code></td>
-<td>Dedicated execution phase intended for schema sanity checks, target table truncations, and prerequisite validation.</td>
+<td><code>&lt;sql&gt;</code></td>
+<td>Execute parameterized SQL statements or queries.</td>
+</tr>
+<tr>
+<td><code>&lt;sql_bulk&gt;</code></td>
+<td>Stream rows into another database or stage bulk loads to Hadoop/Hive targets.</td>
+</tr>
+<tr>
+<td><code>&lt;kv&gt;</code> / <code>&lt;kv_bulk&gt;</code></td>
+<td>Perform key-value lookup, set, delete, or bulk operations.</td>
+</tr>
+<tr>
+<td><code>&lt;script&gt;</code></td>
+<td>Execute embedded Go, Lua, C#, PowerShell, Bash, or other supported shell runtimes.</td>
+</tr>
+<tr>
+<td><code>&lt;http_client&gt;</code></td>
+<td>Perform authenticated HTTP requests with headers, payloads, redirects, and TLS controls.</td>
+</tr>
+<tr>
+<td><code>&lt;file_read&gt;</code> / <code>&lt;file_save&gt;</code></td>
+<td>Read and write local or remote file content.</td>
+</tr>
+<tr>
+<td><code>&lt;excel_read&gt;</code> / <code>&lt;excel_write&gt;</code></td>
+<td>Import worksheets or export styled Excel workbooks.</td>
+</tr>
+<tr>
+<td><code>&lt;template&gt;</code> / <code>&lt;template_html&gt;</code></td>
+<td>Render text or safely escaped HTML from pipeline variables and SQL results.</td>
+</tr>
+<tr>
+<td><code>&lt;json_path&gt;</code> / <code>&lt;yaml_path&gt;</code> / <code>&lt;xml_xpath&gt;</code></td>
+<td>Extract values from JSON, YAML, and XML documents.</td>
+</tr>
+<tr>
+<td><code>&lt;kafka&gt;</code></td>
+<td>Read bounded Kafka records or publish JSON, variable, or SQL-backed messages.</td>
+</tr>
+<tr>
+<td><code>&lt;hdfs&gt;</code> / <code>&lt;hadoop_job&gt;</code> / <code>&lt;livy&gt;</code> / <code>&lt;yarn_job&gt;</code></td>
+<td>Move files and submit, monitor, or cancel Hadoop cluster workloads.</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h3 id="multi-dialect-database-support-telemetry-sinks">Multi-Dialect Database Support &amp; Telemetry Sinks</h3>
-<p>Flow provides abstract database handling across both traditional relational engines and Key-Value stores. Connection strings support dynamic variable template resolution (e.g., <code>{{log_db_cs}}</code>).</p>
+<p>SQL, key-value, HTTP, script, HDFS, and Hadoop operations support node-level retry settings such as <code>retries</code>, <code>retry_delay</code>, <code>retry_backoff</code>, <code>retry_max_delay</code>, and <code>retry_on</code>.</p>
+<h2 id="data-and-integration-support">Data and Integration Support</h2>
+<h3 id="relational-databases">Relational databases</h3>
+<p>Flow supports SQL Server and Azure SQL, PostgreSQL, MySQL/MariaDB, Oracle, SQLite, Hive, Impala, Spark SQL, and Trino. Placeholder syntax is normalized across dialects:</p>
 <table>
 <thead>
 <tr>
-<th>Storage Engine / Dialect</th>
-<th>Parameter Placeholder</th>
-<th>Special SQL Dialect Handling</th>
+<th>Dialect</th>
+<th>Placeholder Style</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>PostgreSQL</strong></td>
-<td><code>$1, $2, $3</code></td>
-<td>Auto-detected from <code>postgres://</code> or <code>dbname=</code> connection strings.</td>
+<td>SQL Server / Azure SQL</td>
+<td><code>@p1</code>, <code>@p2</code>, ...</td>
 </tr>
 <tr>
-<td><strong>Microsoft SQL Server</strong></td>
-<td><code>@p1, @p2, @p3</code></td>
-<td>Auto-detects driver; prepends <code>dbo.</code> to table names if schema is omitted.</td>
+<td>PostgreSQL</td>
+<td><code>$1</code>, <code>$2</code>, ...</td>
 </tr>
 <tr>
-<td><strong>Oracle</strong></td>
-<td><code>:1, :2, :3</code></td>
-<td>Auto-detected via <code>oracle://</code> or driver reflection (<code>godror</code>, <code>oracle</code>).</td>
+<td>Oracle</td>
+<td><code>:1</code>, <code>:2</code>, ...</td>
 </tr>
 <tr>
-<td><strong>MySQL / SQLite / K/V</strong></td>
-<td><code>?, ?, ?</code></td>
-<td>Standard positional binding; handles K/V lookup state and SQL dialects.</td>
+<td>MySQL / SQLite</td>
+<td><code>?</code>, <code>?</code>, ...</td>
 </tr>
 </tbody>
 </table>
-<h4 id="operational-logging-audit-schemas">Operational Logging &amp; Audit Schemas</h4>
-<p>When a <code>log_db</code> database connection is configured, Flow automatically logs telemetry via <code>DatabaseSink</code> into two standardized tables:</p>
-<ol>
-<li><strong><code>pipeline_runs</code> (Pipeline-Level Summary Log):</strong></li>
-<li>
-<p>Fields: <code>run_id</code>, <code>file_path</code>, <code>config_path</code>, <code>status</code>, <code>started_at</code>, <code>finished_at</code>, <code>duration_ms</code>, <code>task_count</code>, <code>error_class</code>, <code>error_message</code>.</p>
-</li>
-<li>
-<p><strong><code>pipeline_events</code> (Step-Level Event Audit):</strong></p>
-</li>
-<li>Fields: <code>run_id</code>, <code>execution_id</code>, <code>sequence_num</code>, <code>occurred_at</code>, <code>event_type</code>, <code>node_kind</code>, <code>node_id</code>, <code>status</code>, <code>error_message</code>, <code>rows_read</code>, <code>rows_written</code>, <code>rows_affected</code>.</li>
-</ol>
-<hr />
-<h3 id="automation-lifecycle-validation-and-documentation">Automation Lifecycle, Validation, and Documentation</h3>
-<pre class="mermaid"><code>flowchart LR
-    A["XML Script + Option Profile"] --&gt; B["XSD &amp; AST Validation"]
-    B --&gt; C["Preflight Nodes"]
-    C --&gt; D["Parallel / Sequential Execution"]
-    D --&gt; E["Multi-Sink Audit Logging"]
-
-    A --&gt; A1["CLI Flags\n-file, -config, -vars, -options"]
-    A --&gt; A2["Variable Injection\nConfig Inheritance"]
-    D --&gt; D1["&lt;script&gt;\nGo / SQL / Yaegi"]
-    D --&gt; D2["&lt;sql&gt; / &lt;sql_bulk&gt;"]
-    D --&gt; D3["&lt;group&gt;"]
-    D --&gt; D4["&lt;parallel&gt;"]
-    D --&gt; D5["&lt;if&gt; / &lt;then&gt; / &lt;else&gt;"]
-    D --&gt; D6["&lt;foreach&gt; / &lt;loop&gt; / &lt;while&gt;"]
-    D --&gt; D7["&lt;preflight&gt;"]
-
-    E --&gt; E1["Console Output\nJSON / CSV / Markdown"]
-    E --&gt; E2["Mermaid Diagram\n&amp; XSLT Report"]
-    E --&gt; E3["DatabaseSink\nPipeline Runs + Events"]
-
-    subgraph Inputs["Runtime Inputs"]
-        I1["Base XML\n scripts.xml"]
-        I2["Override XML\n-config"]
-        I3["Runtime Vars\n-vars"]
-        I4["Connection Strings\n{{db_password}} / {{log_db_cs}}"]
-    end
-
-    I1 --&gt; A
-    I2 --&gt; A
-    I3 --&gt; A
-    I4 --&gt; D
-
-    subgraph Outputs["Documented Output"]
-        O1["JSON / CSV / Markdown\nConsole"]
-        O2["Mermaid.js Flowchart"]
-        O3["XSLT 3.0 Report"]
-    end
-
-    E1 --&gt; O1
-    E2 --&gt; O2
-    E2 --&gt; O3</code></pre>
+<p><code>&lt;sql_bulk&gt;</code> uses dialect-aware bulk copy and batching. SQL Server native copy, HDFS-staged Hive/Impala loads, and parameterized prepared-statement inserts are used where supported.</p>
+<h3 id="key-value-and-distributed-stores">Key-value and distributed stores</h3>
+<p>The engine supports Redis/Valkey, etcd, <code>bbolt</code>, and <code>badger</code> for state, caching, distributed locks, and key-value streaming.</p>
+<h3 id="messaging-and-cluster-computing">Messaging and cluster computing</h3>
+<p>Kafka nodes support TLS/SASL, consumer offsets, JSON variables, and SQL-backed writes. Hadoop nodes support HDFS RPC, WebHDFS, Apache Knox, Livy Spark jobs, Hive/Impala/Spark SQL, Trino, and YARN applications.</p>
+<h2 id="scripts">Scripts</h2>
+<p><code>&lt;script&gt;</code> supports embedded and process-based runtimes:</p>
 <ul>
-<li>
-<p><strong>Configuration Inheritance:</strong> Variables and database configurations are merged hierarchically: Base XML (<code>scripts.xml</code>) &lt; Override XML (<code>-config</code>) &lt; CLI parameters (<code>-vars</code>). Connection string templates (e.g., <code>{{db_password}}</code>) are iteratively expanded up to 3 depth levels.</p>
-</li>
-<li>
-<p><strong>Pre-Execution Safety:</strong> <code>-validate</code> verifies both XSD structural compliance (using <code>xmllint</code>) and semantic AST validity (checking node linkages and database references) without touching data stores.</p>
-</li>
-<li>
-<p><strong>Live Observability:</strong> Using <code>-format stream</code>, execution progress is piped in real-time to stdout as RFC3339-timestamped CSV event streams alongside standard <code>DatabaseSink</code> persistence.</p>
-</li>
-<li>
-<p><strong>Visual Documentation Generation:</strong> Flow parses pipeline XML directly into Mermaid.js TD flowcharts, capturing variable tables, database connections, conditional branches, loops, and parallel join nodes. The XSLT 3.0 transformation engine (<code>helium</code>/<code>xslt3</code>) can merge this flowchart directly into transformed reports or automated documentation packages.</p>
-</li>
+<li>Embedded Go through Yaegi.</li>
+<li>Embedded Lua through Gopher-Lua.</li>
+<li>C# through <code>dotnet-script</code>.</li>
+<li>PowerShell and Windows PowerShell.</li>
+<li>Bash and other POSIX shells.</li>
+<li><code>cmd</code>, Git Bash, Zsh, Ksh, Csh, Tcsh, Dash, Fish, and supported shell variants.</li>
 </ul>
+<p>Script registries expose pipeline variables and named database handles to supported runtimes.</p>
+<h2 id="security">Security</h2>
+<p>Both binaries support:</p>
+<ul>
+<li>AES-256-GCM encryption with PBKDF2 key derivation using <code>FLOWENC:v1:</code> envelopes.</li>
+<li>Key resolution through <code>-key-file</code>, <code>-secure-key</code>, or <code>FLOW_SECURE_KEY</code>.</li>
+<li>RSA, ECDSA, Ed25519, PKCS#7/CMS, and OpenPGP verification.</li>
+<li>Self-contained <code>FLOWSIGNED:v1:</code> packages and <code>FLOWSIG:v1:</code> envelopes.</li>
+<li>Companion signature files with <code>.sig</code>, <code>.asc</code>, or <code>.p7s</code> extensions.</li>
+<li>Secret redaction in database node output.</li>
+</ul>
+<p>Encrypted and signed resources follow a verification-before-execution lifecycle. Automation should prefer <code>-key-file</code> or environment variables over process-visible <code>-secure-key</code> values.</p>
+<h2 id="observability-and-audit">Observability and Audit</h2>
+<p>When a <code>log_db</code> database connection is configured, execution events are sent to <code>DatabaseSink</code> and standard output. The primary tables are:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pipeline_runs</code></td>
+<td>Run-level status, timing, task count, identity, database session, and error summary.</td>
+</tr>
+<tr>
+<td><code>pipeline_events</code></td>
+<td>Step-level state, node kind and ID, row counts, database identity, error details, and optional node output.</td>
+</tr>
+</tbody>
+</table>
+<p>Optional <code>node_output</code> logging is enabled by <code>-node-output</code> and is limited to <code>node.finished</code> events with secret redaction and a 64 KB safety cap. Table names and schemas can be customized through <code>-tables-config</code> or <code>FLOW_TABLES_CONFIG</code>.</p>
+<p>Supported output sinks include database telemetry, JSON lines, console text, Prometheus/OpenTelemetry integration where configured, and live execution streams.</p>
+<h2 id="flow-api-automation-examples">Flow-API Automation Examples</h2>
+<p><code>Flow-API</code> can expose centralized pipeline management and remote execution to CI/CD systems and applications. API examples use <code>https://api1.example.com:8444</code>; replace it with your deployed API URL and trust/mTLS settings.</p>
+<h3 id="curl">curl</h3>
+<p>Login and obtain a short-lived Bearer token:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">API_URL</span><span class="o">=</span><span class="s2">"https://api1.example.com:8444"</span>
+<span class="nv">TLS_OPTS</span><span class="o">=</span><span class="s2">"--cacert /path/to/example-ca.crt"</span>
+<span class="c1"># Add --cert and --key when mTLS is required.</span>
+
+<span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/auth/login"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"etl_bot","password":"StrongLocalPassword!","provider":"local"}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="k">)</span>
+</code></pre></div>
+<p>List pipelines, validate and run one, follow live execution events, then inspect and revoke:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/artifacts/pipeline"</span>
+
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"file":"daily_etl","validate":true}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/validate"</span>
+
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"file":"daily_etl","format":"json","vars":{"RUN_DATE":"2026-12-18"},"node_output":true}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/execute"</span>
+
+curl<span class="w"> </span>-N<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"file":"daily_etl","format":"json","node_output":true}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/execute/stream"</span>
+
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/runs?status=failed&amp;limit=20"</span>
+
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/events?run_id=&lt;run-id&gt;&amp;limit=500"</span>
+
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/auth/logout"</span>
+</code></pre></div>
+<p>Upload pipeline XML directly:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-sS<span class="w"> </span><span class="nv">$TLS_OPTS</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/xml"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data-binary<span class="w"> </span>@daily_etl.xml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$API_URL</span><span class="s2">/api/v1/upload/pipeline?name=daily_etl&amp;description=Daily%20ETL&amp;group=operations"</span>
+</code></pre></div>
+<p>Windows AD credentials can use <code>provider:"ad"</code> and the same Bearer workflow. Passwordless Kerberos uses <code>curl --negotiate -u :</code>.</p>
+<h3 id="c-net-10">C# (.NET 10)</h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">System.Net.Http.Headers</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">System.Net.Http.Json</span><span class="p">;</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HttpClient</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">BaseAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Uri</span><span class="p">(</span><span class="s">"https://api1.example.com:8444"</span><span class="p">)</span>
+<span class="p">};</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">login</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">PostAsJsonAsync</span><span class="p">(</span><span class="s">"/api/v1/auth/login"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"etl_bot"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"StrongLocalPassword!"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"local"</span>
+<span class="p">});</span>
+<span class="n">login</span><span class="p">.</span><span class="n">EnsureSuccessStatusCode</span><span class="p">();</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">loginJson</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">login</span><span class="p">.</span><span class="n">Content</span><span class="p">.</span><span class="n">ReadFromJsonAsync</span><span class="o">&lt;</span><span class="n">LoginResult</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">http</span><span class="p">.</span><span class="n">DefaultRequestHeaders</span><span class="p">.</span><span class="n">Authorization</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">AuthenticationHeaderValue</span><span class="p">(</span><span class="s">"Bearer"</span><span class="p">,</span><span class="w"> </span><span class="n">loginJson</span><span class="o">!</span><span class="p">.</span><span class="n">token</span><span class="p">);</span>
+
+<span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">execution</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">PostAsJsonAsync</span><span class="p">(</span><span class="s">"/api/v1/execute"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"daily_etl"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"json"</span><span class="p">,</span>
+<span class="w">    </span><span class="n">vars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dictionary</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="na">["RUN_DATE"]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"2026-12-18"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="n">node_output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span>
+<span class="p">});</span>
+<span class="n">execution</span><span class="p">.</span><span class="n">EnsureSuccessStatusCode</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="n">execution</span><span class="p">.</span><span class="n">Content</span><span class="p">.</span><span class="n">ReadAsStringAsync</span><span class="p">());</span>
+
+<span class="k">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">PostAsync</span><span class="p">(</span><span class="s">"/api/v1/auth/logout"</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">);</span>
+
+<span class="k">record</span><span class="w"> </span><span class="nf">LoginResult</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">token</span><span class="p">);</span>
+</code></pre></div>
+<p>For Enterprise CA trust and optional mTLS, configure <code>SocketsHttpHandler.SslOptions</code>. For Windows Integrated SSO, set <code>UseDefaultCredentials = true</code> and <code>Credentials = CredentialCache.DefaultNetworkCredentials</code>.</p>
+<h3 id="go">Go</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">loginBody</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">bytes</span><span class="p">.</span><span class="nx">NewBufferString</span><span class="p">(</span><span class="s">`{</span>
+<span class="s">  "username":"etl_bot",</span>
+<span class="s">  "password":"StrongLocalPassword!",</span>
+<span class="s">  "provider":"local"</span>
+<span class="s">}`</span><span class="p">)</span>
+
+<span class="nx">login</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">Post</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"https://api1.example.com:8444/api/v1/auth/login"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"application/json"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">loginBody</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="k">defer</span><span class="w"> </span><span class="nx">login</span><span class="p">.</span><span class="nx">Body</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+
+<span class="kd">var</span><span class="w"> </span><span class="nx">auth</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">Token</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"token"`</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">NewDecoder</span><span class="p">(</span><span class="nx">login</span><span class="p">.</span><span class="nx">Body</span><span class="p">).</span><span class="nx">Decode</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">auth</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">executeBody</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">bytes</span><span class="p">.</span><span class="nx">NewBufferString</span><span class="p">(</span><span class="s">`{</span>
+<span class="s">  "file":"daily_etl",</span>
+<span class="s">  "format":"json",</span>
+<span class="s">  "vars":{"RUN_DATE":"2026-12-18"},</span>
+<span class="s">  "node_output":true</span>
+<span class="s">}`</span><span class="p">)</span>
+
+<span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">NewRequest</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">http</span><span class="p">.</span><span class="nx">MethodPost</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"https://api1.example.com:8444/api/v1/execute"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">executeBody</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nx">request</span><span class="p">.</span><span class="nx">Header</span><span class="p">.</span><span class="nx">Set</span><span class="p">(</span><span class="s">"Authorization"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bearer "</span><span class="o">+</span><span class="nx">auth</span><span class="p">.</span><span class="nx">Token</span><span class="p">)</span>
+<span class="nx">request</span><span class="p">.</span><span class="nx">Header</span><span class="p">.</span><span class="nx">Set</span><span class="p">(</span><span class="s">"Content-Type"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/json"</span><span class="p">)</span>
+
+<span class="nx">response</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">DefaultClient</span><span class="p">.</span><span class="nx">Do</span><span class="p">(</span><span class="nx">request</span><span class="p">)</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="k">defer</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">Body</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+<span class="nx">io</span><span class="p">.</span><span class="nx">Copy</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stdout</span><span class="p">,</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">Body</span><span class="p">)</span>
+</code></pre></div>
+<p>The complete Go example should use a TLS client that trusts the Enterprise CA and optionally presents an mTLS client certificate.</p>
+<h3 id="python">Python</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="n">api_url</span> <span class="o">=</span> <span class="s2">"https://api1.example.com:8444"</span>
+<span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+<span class="n">session</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="s2">"/path/to/example-ca.crt"</span>
+
+<span class="n">login</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">api_url</span><span class="si">}</span><span class="s2">/api/v1/auth/login"</span><span class="p">,</span>
+    <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"username"</span><span class="p">:</span> <span class="s2">"etl_bot"</span><span class="p">,</span>
+        <span class="s2">"password"</span><span class="p">:</span> <span class="s2">"StrongLocalPassword!"</span><span class="p">,</span>
+        <span class="s2">"provider"</span><span class="p">:</span> <span class="s2">"local"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">login</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"Authorization"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">login</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s1">'token'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="n">execution</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">api_url</span><span class="si">}</span><span class="s2">/api/v1/execute"</span><span class="p">,</span>
+    <span class="n">json</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"file"</span><span class="p">:</span> <span class="s2">"daily_etl"</span><span class="p">,</span>
+        <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
+        <span class="s2">"vars"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"RUN_DATE"</span><span class="p">:</span> <span class="s2">"2026-12-18"</span><span class="p">},</span>
+        <span class="s2">"node_output"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">execution</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">execution</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+
+<span class="n">stream</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">api_url</span><span class="si">}</span><span class="s2">/api/v1/execute/stream"</span><span class="p">,</span>
+    <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"daily_etl"</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span> <span class="s2">"node_output"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+    <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">stream</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stream</span><span class="o">.</span><span class="n">iter_lines</span><span class="p">(</span><span class="n">decode_unicode</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">line</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+<span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">api_url</span><span class="si">}</span><span class="s2">/api/v1/auth/logout"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+</code></pre></div>
+<p>Set <code>session.cert = ("client.crt", "client.key")</code> when <code>Flow-API</code> requires mTLS. The complete authentication, Kerberos, certificate, and troubleshooting examples are documented in <a href="../API_CLIENT_EXAMPLES/">API Client Examples</a>.</p>
+<h2 id="scheduled-execution-examples">Scheduled Execution Examples</h2>
+<p>Use <code>flow-cli.exe</code> for most unattended scheduling. <code>flow.exe</code> can also run unattended; it additionally supports <code>-builder</code>, while <code>flow-cli.exe</code> remains the smaller terminal-only choice.</p>
+<p>Scheduled jobs should normally use absolute paths, a dedicated service account, environment variables or <code>-key-file</code> for secrets, and log redirection. The examples use <code>-format json</code> or <code>-format csv</code> and return the executable's process exit status to the scheduler.</p>
+<h3 id="cron">Cron</h3>
+<p>Run a pipeline every day at 1:30 AM on Linux, macOS, FreeBSD, or OpenBSD:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># /etc/cron.d/daily-etl</span>
+<span class="nv">SHELL</span><span class="o">=</span>/bin/sh
+<span class="nv">PATH</span><span class="o">=</span>/usr/local/bin:/usr/bin:/bin
+
+<span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>flow-etl<span class="w"> </span>/opt/flow/bin/flow-cli<span class="w"> </span>-file<span class="w"> </span>/opt/flow/pipelines/daily_etl.xml<span class="w"> </span>-config<span class="w"> </span>/opt/flow/config/production.xml<span class="w"> </span>-vars<span class="w"> </span><span class="s2">"RUN_DATE=</span><span class="k">$(</span>date<span class="w"> </span>+<span class="se">\%</span>Y-<span class="se">\%</span>m-<span class="se">\%</span>d<span class="k">)</span><span class="s2">,TARGET_SCHEMA=dw"</span><span class="w"> </span>-format<span class="w"> </span>json<span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/flow/daily_etl.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</code></pre></div>
+<p>For a pipeline that has to run under a specific working directory, use a wrapper script:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/sh</span>
+<span class="nb">set</span><span class="w"> </span>-eu
+
+<span class="nb">cd</span><span class="w"> </span>/opt/flow
+<span class="nv">RUN_DATE</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%d<span class="k">)</span>
+
+/opt/flow/bin/flow-cli<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-file<span class="w"> </span>/opt/flow/pipelines/daily_etl.xml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-config<span class="w"> </span>/opt/flow/config/production.xml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-vars<span class="w"> </span><span class="s2">"RUN_DATE=</span><span class="nv">$RUN_DATE</span><span class="s2">,TARGET_SCHEMA=dw"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-format<span class="w"> </span>json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-node-output<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;&gt;<span class="w"> </span>/var/log/flow/daily_etl.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</code></pre></div>
+<p>Install the wrapper as a cron entry:</p>
+<div class="highlight"><pre><span></span><code>crontab<span class="w"> </span>-e
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>30 1 * * * /opt/flow/run-daily-etl.sh
+</code></pre></div>
+<p>The wrapper can pass a secret through <code>FLOW_SECURE_KEY</code> or <code>-key-file</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">FLOW_SECURE_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>/opt/flow/secrets/flow.key<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/opt/flow/bin/flow-cli<span class="w"> </span>-encrypted<span class="w"> </span>-file<span class="w"> </span>/opt/flow/pipelines/daily_etl.xml.enc<span class="w"> </span>-format<span class="w"> </span>json
+</code></pre></div>
+<p>Use <code>-key-file</code> instead whenever the secret should not be placed in an environment for child jobs:</p>
+<div class="highlight"><pre><span></span><code>/opt/flow/bin/flow-cli<span class="w"> </span>-encrypted<span class="w"> </span>-key-file<span class="w"> </span>/opt/flow/secrets/flow.key<span class="w"> </span>-file<span class="w"> </span>/opt/flow/pipelines/daily_etl.xml.enc
+</code></pre></div>
+<h3 id="windows-task-scheduler">Windows Task Scheduler</h3>
+<p>Create a wrapper batch file so Task Scheduler starts <code>flow-cli.exe</code> with a stable working directory and command-line quoting:</p>
+<div class="highlight"><pre><span></span><code><span class="p">@</span><span class="k">echo</span> off
+<span class="k">setlocal</span>
+
+<span class="k">set</span> <span class="s2">"FLOW_HOME=C:\Tools\Flow"</span>
+<span class="k">set</span> <span class="s2">"FLOW_PIPELINE=C:\Flow\pipelines\daily_etl.xml"</span>
+<span class="k">set</span> <span class="s2">"FLOW_CONFIG=C:\Flow\config\production.xml"</span>
+<span class="k">set</span> <span class="s2">"FLOW_LOG=C:\Flow\logs\daily_etl.log"</span>
+
+<span class="k">for</span> <span class="k">/f</span> <span class="s2">"tokens=* delims="</span> <span class="se">%%</span>D <span class="k">in</span> <span class="p">(</span><span class="s1">'powershell -NoProfile -Command "(Get-Date).ToString('yyyy-MM-dd'</span><span class="p">)</span><span class="s2">"') do set "</span>RUN_DATE=<span class="se">%%</span>D<span class="s2">"</span>
+
+cd /d <span class="s2">"</span><span class="nv">%FLOW_HOME%</span><span class="s2">"</span>
+flow-cli.exe <span class="se">^</span>
+<span class="se"> </span> -file <span class="s2">"</span><span class="nv">%FLOW_PIPELINE%</span><span class="s2">"</span> <span class="se">^</span>
+<span class="se"> </span> -config <span class="s2">"</span><span class="nv">%FLOW_CONFIG%</span><span class="s2">"</span> <span class="se">^</span>
+<span class="se"> </span> -vars <span class="s2">"RUN_DATE=</span><span class="nv">%RUN_DATE%</span><span class="s2">,TARGET_SCHEMA=dw"</span> <span class="se">^</span>
+<span class="se"> </span> -format json <span class="se">^</span>
+<span class="se"> </span> -node-output <span class="se">^</span>
+<span class="se"> </span> <span class="p">&gt;&gt;</span> <span class="s2">"</span><span class="nv">%FLOW_LOG%</span><span class="s2">"</span> <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
+
+exit /b <span class="nv">%ERRORLEVEL%</span>
+</code></pre></div>
+<p>Create a daily task for the wrapper with <code>schtasks.exe</code>:</p>
+<div class="highlight"><pre><span></span><code>schtasks.exe /Create <span class="se">^</span>
+<span class="se"> </span> /TN <span class="s2">"Flow Daily ETL"</span> <span class="se">^</span>
+<span class="se"> </span> /TR <span class="s2">"\"</span>C:\Tools\Flow\run-daily-etl.cmd\<span class="s2">""</span> <span class="se">^</span>
+<span class="se"> </span> /SC DAILY <span class="se">^</span>
+<span class="se"> </span> /ST 01:30 <span class="se">^</span>
+<span class="se"> </span> /RL LIMITED <span class="se">^</span>
+<span class="se"> </span> /RU <span class="s2">"DOMAIN\FlowService"</span>
+</code></pre></div>
+<p>The service account needs read access to the pipeline/config/secret files and write access to the log and any pipeline output directories. If <code>-secure-key</code> is required, prefer <code>FLOW_SECURE_KEY</code> or <code>-key-file</code>:</p>
+<div class="highlight"><pre><span></span><code>flow-cli.exe -encrypted -key-file <span class="s2">"C:\Flow\secrets\flow.key"</span> -file <span class="s2">"C:\Flow\pipelines\daily_etl.xml.enc"</span>
+</code></pre></div>
+<p>For <code>flow.exe</code>, replace <code>flow-cli.exe</code> in the wrapper when the visual builder runtime or its companion utilities are required:</p>
+<div class="highlight"><pre><span></span><code>flow.exe -file <span class="s2">"C:\Flow\pipelines\daily_etl.xml"</span> -config <span class="s2">"C:\Flow\config\production.xml"</span>
+</code></pre></div>
+<p>Task Scheduler can also run <code>flow.exe -validate</code> or <code>flow-cli.exe -validate</code> as a separate validation task before deployment.</p>
+<h3 id="autosys">AutoSys</h3>
+<p>Create a command job that calls <code>flow-cli.exe</code> through a wrapper script. Keep the JIL job independent of host-specific shell variables so the wrapper owns environment setup and logging.</p>
+<p>JIL example for Linux/Unix:</p>
+<div class="highlight"><pre><span></span><code>/* Daily Flow ETL */
+insert_job: daily_flow_etl
+job_type: c
+box_name: flow_nightly_etl
+command: /opt/flow/run-daily-etl.sh
+machine: flowbatch01
+owner: flow-etl
+std_out_file: /var/log/flow/daily_etl.out
+std_err_file: /var/log/flow/daily_etl.err
+start_times: "01:30"
+days_of_week: all
+date_conditions: 1
+alarm_if_fail: 1
+</code></pre></div>
+<p>The corresponding wrapper uses the pipeline and config paths, computes <code>RUN_DATE</code>, and verifies the executable's exit code:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/sh</span>
+<span class="nb">set</span><span class="w"> </span>-eu
+
+<span class="nv">RUN_DATE</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%d<span class="k">)</span>
+
+/opt/flow/bin/flow-cli<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-file<span class="w"> </span>/opt/flow/pipelines/daily_etl.xml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-config<span class="w"> </span>/opt/flow/config/production.xml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-vars<span class="w"> </span><span class="s2">"RUN_DATE=</span><span class="nv">$RUN_DATE</span><span class="s2">,TARGET_SCHEMA=dw"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-format<span class="w"> </span>json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="m">2</span>&gt;&gt;<span class="w"> </span>/var/log/flow/daily_etl.err
+</code></pre></div>
+<p>Create or update the job through <code>autorep</code>/<code>sendevent</code> according to your AutoSys environment:</p>
+<div class="highlight"><pre><span></span><code>jil<span class="w"> </span>&lt;<span class="w"> </span>daily_flow_etl.jil
+sendevent<span class="w"> </span>-E<span class="w"> </span>FORCE_STARTJOB<span class="w"> </span>-J<span class="w"> </span>daily_flow_etl
+autorep<span class="w"> </span>-J<span class="w"> </span>daily_flow_etl<span class="w"> </span>-q
+</code></pre></div>
+<p>For Windows AutoSys agents, use a <code>.cmd</code> wrapper and set <code>command</code> to its absolute path:</p>
+<div class="highlight"><pre><span></span><code>insert_job: daily_flow_etl_windows
+job_type: c
+box_name: flow_nightly_etl_windows
+command: C:\Tools\Flow\run-daily-etl.cmd
+machine: winflow01
+owner: DOMAIN\FlowService
+std_out_file: C:\Flow\logs\daily_etl.out
+std_err_file: C:\Flow\logs\daily_etl.err
+start_times: "01:30"
+days_of_week: all
+date_conditions: 1
+alarm_if_fail: 1
+</code></pre></div>
+<h2 id="validation-and-self-documentation">Validation and Self-Documentation</h2>
+<ul>
+<li><code>-validate</code> runs structural XSD and semantic AST validation without touching target data.</li>
+<li><code>-preflight</code> executes only readiness checks and prerequisite tasks.</li>
+<li><code>-format stream</code> emits live execution events during a run.</li>
+<li>Mermaid.js flowcharts describe pipeline structure, variables, databases, branches, loops, and parallel nodes.</li>
+<li>XSLT 3.0 transforms pipeline XML and generated diagrams into HTML, Markdown, CSV, or custom reports.</li>
+</ul>
+<p>The same pipeline XML and runtime behavior can therefore support local visual authoring in Flow, headless execution in Flow-CLI, CI/CD automation, scheduled batch jobs, and API-driven execution through the Flow platform.</p>
 
 
 

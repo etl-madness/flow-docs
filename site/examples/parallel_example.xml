@@ -29,7 +29,7 @@
     <!-- 3. PIPELINE EXECUTION ENGINE -->
     <flow>
         <!-- Step A: SQL Script checks condition and captures result in 'IsMasterDB' output variable -->
-        <sql id="CheckIfMaster" db="primary_db" output_var="IsMasterDB"
+        <sql id="CheckIfMaster" db="primary_db" output_variable="IsMasterDB"
             description="Check if the currently connected database is the master database">
             <![CDATA[
             SELECT CASE WHEN DB_NAME() = 'master' THEN 'true' ELSE 'false' END AS is_master;
@@ -37,7 +37,7 @@
         </sql>
 
         <!-- Step B: Conditional Execution Block -->
-        <if var="IsMasterDB" equals="true">
+        <if input_variable="IsMasterDB" equals="true">
             <then>
                 <!-- Log status via embedded Go script using host/vars module -->
                 <script id="LogMasterStatus"
@@ -97,7 +97,7 @@
                 <!-- Step D: Foreach Loop executing per row returned by GetDatabasesQuery -->
                 <foreach id="IterateDatabases" language="sql" db="primary_db"
                     description="Iterate over each database returned by GetDatabasesQuery"
-                    var="GetDatabasesQuery">
+                    input_variable="GetDatabasesQuery">
                     <group id="DatabaseProcessGroup"
                         description="Group of tasks processing each database in the iteration">
 

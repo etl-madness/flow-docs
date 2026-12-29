@@ -1,5 +1,5 @@
 # =============================================================================
-# Combination 4: FlowUI Windows Container (Windows Integrated Authentication)
+# Combination 4: Flow-UI Windows Container (Windows Integrated Authentication)
 # Requires Docker Desktop in Windows containers mode or Windows Server host.
 #
 # Usage:
@@ -7,12 +7,12 @@
 # =============================================================================
 
 services:
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: Dockerfile.windows
-    image: FlowUI:windows
-    container_name: FlowUI-Windows
+    image: Flow-UI:windows
+    container_name: Flow-UI-Windows
     restart: unless-stopped
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"

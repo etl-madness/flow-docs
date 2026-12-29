@@ -24,7 +24,7 @@
 
     <flow>
         <!-- Loop continues while JobStatus == "RUNNING" up to 20 times -->
-        <while id="poll_mssql_job" var="JobStatus" equals="RUNNING" max_iterations="20"
+        <while id="poll_mssql_job" input_variable="JobStatus" equals="RUNNING" max_iterations="20"
             description="Poll the MSSQL job status until it is no longer RUNNING or until max iterations are reached">
 
             <!-- Step 1: Wait 2 seconds between polls -->
@@ -37,7 +37,7 @@
             </script>
 
             <!-- Step 2: Query MSSQL using T-SQL syntax and capture single value into JobStatus -->
-            <sql id="check_job_status" db="primary_db" output_var="JobStatus"
+            <sql id="check_job_status" db="primary_db" output_variable="JobStatus"
                 description="Query SQL Server to fetch the current status of the target job">
                 SELECT TOP 1 [status]
                 FROM dbo.async_tasks WITH (NOLOCK)
@@ -62,7 +62,7 @@
         </while>
 
         <!-- Step 4: Handle completion or failure -->
-        <if var="JobStatus" equals="COMPLETED"
+        <if input_variable="JobStatus" equals="COMPLETED"
             description="Check if the MSSQL job has completed successfully">
             <then>
                 <script id="on_success" language="go"

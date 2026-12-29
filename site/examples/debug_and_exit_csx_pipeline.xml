@@ -37,7 +37,7 @@
                 WHERE salary >= {{MinSalary}}
                 ORDER BY id;
             ]]>
-            <template id="FormatEmployeeRow" output_var="FormattedRow">
+            <template id="FormatEmployeeRow" output_variable="FormattedRow">
                 ==================================================
                 Employee ID: {{.id}}
                 Name:        {{.name}}

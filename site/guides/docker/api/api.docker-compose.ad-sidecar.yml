@@ -1,11 +1,11 @@
 # Docker Compose with Active Directory (EXAMPLE) Kerberos (klist) Sidecar
 # Usage:
-#   docker exec -it go-flow-api klist -f
+#   docker exec -it flow-api klist -f
 
 services:
   krb5-sidecar:
     image: alpine:3.21
-    container_name: go-flow-krb5-sidecar
+    container_name: flow-krb5-sidecar
     restart: unless-stopped
     environment:
       AD_DOMAIN: "${AD_DOMAIN:-EXAMPLE}"
@@ -41,12 +41,14 @@ services:
       retries: 6
       start_period: 5s
 
-  go-flow-api:
+  flow-api:
     build:
       context: .
       dockerfile: Dockerfile
-    image: go-flow-api:latest
-    container_name: go-flow-api
+      args:
+        FLOW_EXTRA_LDFLAGS: "${FLOW_EXTRA_LDFLAGS:-}"
+    image: flow-api:latest
+    container_name: flow-api
     restart: unless-stopped
     depends_on:
       krb5-sidecar:
@@ -74,7 +76,7 @@ services:
       - flow_api_data:/data
 
 volumes:
-  # In-memory tmpfs volume shared between krb5-sidecar and go-flow-api
+  # In-memory tmpfs volume shared between krb5-sidecar and flow-api
   krb5_cache:
     driver: local
     driver_opts:

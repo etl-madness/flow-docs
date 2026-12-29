@@ -94,9 +94,9 @@ exec := flow.NewExecutor(reg)
 exec.SetEventSinks(promSink, otelSink, jsonSink)
 ```
 
-### 3. Sharing Across Concurrent Runs / API Servers (`go-flowAPI`)
+### 3. Sharing Across Concurrent Runs / API Servers (`Flow-API`)
 
-`PrometheusSink` is concurrency-safe (`sync.Mutex`). In a long-lived service (such as `go-flowAPI`), instantiate **one** `flow.NewPrometheusSink()` at server startup, mount it at `GET /metrics`, and pass that same instance to every per-request `flow.Executor`:
+`PrometheusSink` is concurrency-safe (`sync.Mutex`). In a long-lived service (such as `Flow-API`), instantiate **one** `flow.NewPrometheusSink()` at server startup, mount it at `GET /metrics`, and pass that same instance to every per-request `flow.Executor`:
 
 ```go
 // At server startup:

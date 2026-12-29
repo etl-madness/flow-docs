@@ -1,15 +1,15 @@
 ---
-title: go-flowAPI Complete Endpoints & RBAC Reference
-description: Comprehensive overview of all go-flowAPI REST and Server-Sent Events (SSE) endpoints, RBAC & granular pipeline ACL permissions, request/response schemas, and telemetry behavior
+title: Flow-API Complete Endpoints & RBAC Reference
+description: Comprehensive overview of all Flow-API REST and Server-Sent Events (SSE) endpoints, RBAC & granular pipeline ACL permissions, request/response schemas, and telemetry behavior
 ---
 
-# `go-flowAPI` — Complete API Endpoints, RBAC & Granular ACL Reference (`v1.5.0`)
+# `Flow-API` — Complete API Endpoints, RBAC & Granular ACL Reference (`v1.5.0`)
 
 > **Version:** `1.5.0` | **Unified REST & Server-Sent Events (SSE) API Reference**  
 > **OpenAPI 3.0.3 Spec:** `/api/v1/openapi.json` | **Interactive Swagger UI:** `/swagger/` (or `/docs`)  
 > **Authentication & Authorization:** Database-Backed HTTP BasicAuth, Windows/AD Group Resolution (`dbo.flow_api_users`), API User Groups (`dbo.flow_api_groups`), Pipeline Groups (`dbo.flow_pipeline_groups`), and Default-Strict Granular Pipeline ACLs (`dbo.flow_pipeline_acl`, `-strict-acl=true` by default)
 
-This document provides a complete architectural and operational overview of every endpoint exposed by **`go-flowAPI`**, including global Role-Based Access Control (RBAC), granular user/group pipeline CRUD & execution ACLs (`allow` / `deny`), artifact addressing (by unique `name` or database `id`), synchronous and live SSE pipeline execution, cryptographic utilities, and per-node database session telemetry.
+This document provides a complete architectural and operational overview of every endpoint exposed by **`Flow-API`**, including global Role-Based Access Control (RBAC), granular user/group pipeline CRUD & execution ACLs (`allow` / `deny`), artifact addressing (by unique `name` or database `id`), synchronous and live SSE pipeline execution, cryptographic utilities, and per-node database session telemetry.
 
 ---
 
@@ -34,7 +34,7 @@ Every incoming HTTP request passes through security headers middleware, authenti
 
 ```mermaid
 flowchart TD
-    CLIENT["HTTP Client / flowUI / CI-CD Runner"] --> MW["Security Middleware<br/>(X-Content-Type-Options: nosniff, X-Frame-Options: DENY)"]
+    CLIENT["HTTP Client / Flow-UI / CI-CD Runner"] --> MW["Security Middleware<br/>(X-Content-Type-Options: nosniff, X-Frame-Options: DENY)"]
 
     MW --> PUBLIC{"Public Route?<br/>(/swagger/*, /docs/*,<br/>/api/v1/openapi.json,<br/>/api/v1/health)"}
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## 2. Authentication, Global Roles & Granular ACL Matrix
 
-`go-flowAPI` authenticates requests against `TableAPIUsers` (`dbo.flow_api_users`) and resolves group memberships from both `TableAPIUserGroups` (`dbo.flow_api_user_groups`) and **Windows / Active Directory headers** (`X-Flow-Windows-User`, `X-Flow-Windows-Groups` Base64 JSON array of `DOMAIN\Group` names).
+`Flow-API` authenticates requests against `TableAPIUsers` (`dbo.flow_api_users`) and resolves group memberships from both `TableAPIUserGroups` (`dbo.flow_api_user_groups`) and **Windows / Active Directory headers** (`X-Flow-Windows-User`, `X-Flow-Windows-Groups` Base64 JSON array of `DOMAIN\Group` names).
 
 Password hashes support **bcrypt** (`$2a$` / `$2b$`), **`sha256:<hex>`**, or constant-time digest comparison. Global permissions can be configured as a single role or comma-separated roles (e.g., `"read-only,execution-only"`):
 
@@ -179,7 +179,7 @@ curl -u alice:AlicePass! http://localhost:8080/api/v1/health
 ```
 ```json
 {
-  "application_name": "go-flowAPI",
+  "application_name": "Flow-API",
   "authenticated_as": "alice",
   "db_spid": 58,
   "db_user": "dbo",
@@ -288,11 +288,11 @@ curl -u runner_svc:RunPass123! \
 
 ### 6.1 Execution Lifecycle, ACL Gate & Per-Node Database Session Identity
 
-When `go-flowAPI` executes or validates a pipeline, it resolves the target pipeline name/ID, verifies the caller's granular **`execute` permission** (`AuthorizePipelineAction`), merges the configuration hierarchy, verifies signatures/encryption, registers all AST nodes with `DatabaseSink`, and logs per-node telemetry to `dbo.pipeline_events`:
+When `Flow-API` executes or validates a pipeline, it resolves the target pipeline name/ID, verifies the caller's granular **`execute` permission** (`AuthorizePipelineAction`), merges the configuration hierarchy, verifies signatures/encryption, registers all AST nodes with `DatabaseSink`, and logs per-node telemetry to `dbo.pipeline_events`:
 
 - **Stored Pipeline Execution (`file: "db:<name>"`, `"<name>"`, `pipeline_id`, or `/execute/pipeline/{id}`)**: Evaluates `execute` permission for that specific pipeline across user/group ACLs (`pipeline`, matching `pipeline_group` memberships & `name_pattern` globs, and `*`) and global role.
 - **Inline / Ad-Hoc XML Execution (`file_xml` without a stored pipeline reference)**: Requires global `execution-only` / `all` (when `-strict-acl` is false) or an explicit wildcard (`target_type: "*"`) `execute` `allow` ACL rule with no wildcard `deny`.
-- **Per-Job Sandboxed Workspace (`-data-dir` / `FLOW_API_DATA_DIR`)**: When configured on the server, each execution automatically creates `<data-dir>/<user_login>/<pid>-<run_id>` for the duration of the job, confines all command working directories and file inputs/outputs strictly inside that directory and its subdirectories (rejecting `..` traversal or external absolute paths), and cleans it up immediately upon job completion.
+- **Per-Job Sandboxed Workspace (`FLOW_API_DATA_DIR` / `--data-dir`)**: Mandatory on `Flow-API` (defaults to `/var/lib/Flow-api/jobs`, overridden via `--data-dir` / `-data-dir`). Each execution automatically creates `<data-dir>/<user_login>/<pid>-<run_id>` for the duration of the job, confines all command working directories, temporary files, per-run `.NET` / NuGet caches (`language="csx"`), and file inputs/outputs strictly inside that directory and its subdirectories (rejecting `..` traversal or external absolute paths), and cleans it up immediately upon job completion.
 
 ```mermaid
 flowchart TD
@@ -355,7 +355,7 @@ flowchart TD
 | `verify_signature` | — | `bool` | Enforces digital signature verification before execution. |
 | `public_key` / `cert` / `ca_cert` / `keyring` / `signature` | — | `string` | Inline PEM/armored key material or confined local file path for signature verification. |
 
-> **Security Note — Local File Path Confinement (`v1.3.2+`):** Whenever a local filesystem path is supplied to `/api/v1/execute`, `/api/v1/execute/stream`, `/api/v1/validate`, or `/api/v1/crypto/*` (`file`, `options`, `config`, `xsd`, `xslt`, `out`, `key_file`, `public_key`, `cert`, `ca_cert`, `keyring`, `signature`), `go-flowAPI` sanitizes the path via `resolveSafeLocalPath`. Any path containing `..` traversal segments, null/control characters, or resolving outside the server's working directory (`os.Getwd()`) or system temporary directory (`os.TempDir()`) is rejected.
+> **Security Note — Local File Path Confinement (`v1.3.2+`):** Whenever a local filesystem path is supplied to `/api/v1/execute`, `/api/v1/execute/stream`, `/api/v1/validate`, or `/api/v1/crypto/*` (`file`, `options`, `config`, `xsd`, `xslt`, `out`, `key_file`, `public_key`, `cert`, `ca_cert`, `keyring`, `signature`), `Flow-API` sanitizes the path via `resolveSafeLocalPath`. Any path containing `..` traversal segments, null/control characters, or resolving outside the server's working directory (`os.Getwd()`) or system temporary directory (`os.TempDir()`) is rejected.
 
 **Example Synchronous Execution Request:**
 ```bash
@@ -388,8 +388,8 @@ curl -u runner_svc:RunPass123! \
 
 ```mermaid
 sequenceDiagram
-    participant Client as Client / flowUI
-    participant API as go-flowAPI (/api/v1/execute/stream)
+    participant Client as Client / Flow-UI
+    participant API as Flow-API (/api/v1/execute/stream)
     participant Engine as flow Executor
     participant DB as Audit DB (pipeline_runs / pipeline_events)
 
@@ -783,4 +783,4 @@ curl -u admin:Admin123! \
 - [**Database Schema Reference (`12 Tables`)**](API_DATABASE_SCHEMA.md)
 - [**Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
 - [**Detailed Docker & Docker Compose Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
-- [**FlowUI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)
+- [**Flow-UI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)

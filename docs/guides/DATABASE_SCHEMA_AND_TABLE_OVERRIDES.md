@@ -1,13 +1,13 @@
 ---
 title: Database Schema & Table Name Overrides Guide
-description: Complete guide to customizing database schema and table names at build time (-ldflags) and at runtime (-tables-config / FLOW_TABLES_CONFIG) across flow, go-flow, go-flowAPI, FlowUI, and OS packages.
+description: Complete guide to customizing database schema and table names at build time (-ldflags) and at runtime (-tables-config / FLOW_TABLES_CONFIG) across flow, Flow, Flow-API, Flow-UI, and OS packages.
 ---
 
 # Database Schema & Table Name Overrides Guide
 
-The ETL Madness Flow ecosystem uses up to **14 database tables** across artifact storage, execution telemetry, API audit logging, authentication, and granular RBAC/ACLs. By default, tables use the `dbo` schema on SQL Server, PostgreSQL, and Oracle (and unqualified names on SQLite and MySQL).
+The Flow ETL Platform ecosystem uses up to **14 database tables** across artifact storage, execution telemetry, API audit logging, authentication, and granular RBAC/ACLs. By default, tables use the `dbo` schema on SQL Server, PostgreSQL, and Oracle (and unqualified names on SQLite and MySQL).
 
-All schema and table definitions are centralized in **`github.com/etl-madness/flow` (`tables.go`)** so **`go-flow`** (CLI, `builder`, `db_importer`) and **`go-flowAPI`** stay 100% consistent. **`FlowUI`** communicates exclusively with `go-flowAPI` over HTTP and requires **zero database configuration changes**.
+All schema and table definitions are centralized in **`github.com/etl-madness/flow` (`tables.go`)** so **`Flow`** (CLI, `builder`, `db_importer`) and **`Flow-API`** stay 100% consistent. **`Flow-UI`** communicates exclusively with `Flow-API` over HTTP and requires **zero database configuration changes**.
 
 You can customize schema and table names in two ways — at build time and at runtime.
 
@@ -22,40 +22,40 @@ You can customize schema and table names in two ways — at build time and at ru
 | Logical JSON / YAML Key | Build-Time `-ldflags` Symbol (`github.com/etl-madness/flow.*`) | Default Value | Used By | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
 | `schema` | `DefaultSchema` | `"dbo"` | All | Default schema prefix (`""` for unqualified names) |
-| `pipeline_content` | `DefaultTablePipelineContent` | `"flow_pipeline_content"` | `go-flow`, `db_importer`, `go-flowAPI` | Stored pipeline XML definitions |
-| `options_content` | `DefaultTableOptionsContent` | `"flow_options_content"` | `go-flow`, `db_importer`, `go-flowAPI` | Stored CLI/execution options XML |
-| `config_content` | `DefaultTableConfigContent` | `"flow_config_content"` | `go-flow`, `db_importer`, `go-flowAPI` | Stored `<Configuration>` XML profiles |
-| `pipeline_runs` | `DefaultTablePipelineRuns` | `"pipeline_runs"` | `go-flow`, `builder`, `go-flowAPI` | High-level pipeline run summaries |
-| `pipeline_events` | `DefaultTablePipelineEvents` | `"pipeline_events"` | `go-flow`, `builder`, `go-flowAPI` | Per-node execution events & `node_output` |
-| `api_events` | `DefaultTableAPIAuditEvents` | `"flow_api_events"` | `go-flowAPI` | HTTP/API audit logs |
-| `api_users` | `DefaultTableAPIUsers` | `"flow_api_users"` | `go-flowAPI` | BasicAuth & Windows/AD user accounts |
-| `api_groups` | `DefaultTableAPIGroups` | `"flow_api_groups"` | `go-flowAPI` | Logical API user groups |
-| `api_user_groups` | `DefaultTableAPIUserGroups` | `"flow_api_user_groups"` | `go-flowAPI` | User-to-group memberships |
-| `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | `go-flowAPI` | Logical pipeline groups & glob patterns |
-| `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | `go-flowAPI` | Pipeline-to-group memberships |
-| `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | `go-flowAPI` | Granular user/group `allow`/`deny` ACLs |
-| `locks` | `DefaultTableLocks` | `"flow_locks"` | `flow`, `go-flow`, `go-flowAPI` | Distributed `<lock>` lease table (`sqlite` / `oracle` & custom lock stores) |
-| *(API-only)* | `main.DefaultTableTemplateContent` *(in `go-flowAPI`)* | `"flow_template_content"` | `go-flowAPI` | Reusable non-runnable `pipeline`, `options`, and `config` templates with authorship (`CreatedBy`, `UpdatedBy`) and timestamps |
+| `pipeline_content` | `DefaultTablePipelineContent` | `"flow_pipeline_content"` | `Flow`, `db_importer`, `Flow-API` | Stored pipeline XML definitions |
+| `options_content` | `DefaultTableOptionsContent` | `"flow_options_content"` | `Flow`, `db_importer`, `Flow-API` | Stored CLI/execution options XML |
+| `config_content` | `DefaultTableConfigContent` | `"flow_config_content"` | `Flow`, `db_importer`, `Flow-API` | Stored `<Configuration>` XML profiles |
+| `pipeline_runs` | `DefaultTablePipelineRuns` | `"pipeline_runs"` | `Flow`, `builder`, `Flow-API` | High-level pipeline run summaries |
+| `pipeline_events` | `DefaultTablePipelineEvents` | `"pipeline_events"` | `Flow`, `builder`, `Flow-API` | Per-node execution events & `node_output` |
+| `api_events` | `DefaultTableAPIAuditEvents` | `"flow_api_events"` | `Flow-API` | HTTP/API audit logs |
+| `api_users` | `DefaultTableAPIUsers` | `"flow_api_users"` | `Flow-API` | BasicAuth & Windows/AD user accounts |
+| `api_groups` | `DefaultTableAPIGroups` | `"flow_api_groups"` | `Flow-API` | Logical API user groups |
+| `api_user_groups` | `DefaultTableAPIUserGroups` | `"flow_api_user_groups"` | `Flow-API` | User-to-group memberships |
+| `pipeline_groups` | `DefaultTablePipelineGroups` | `"flow_pipeline_groups"` | `Flow-API` | Logical pipeline groups & glob patterns |
+| `pipeline_group_members` | `DefaultTablePipelineGroupMembers` | `"flow_pipeline_group_members"` | `Flow-API` | Pipeline-to-group memberships |
+| `pipeline_acl` | `DefaultTablePipelineACL` | `"flow_pipeline_acl"` | `Flow-API` | Granular user/group `allow`/`deny` ACLs |
+| `locks` | `DefaultTableLocks` | `"flow_locks"` | `flow`, `Flow`, `Flow-API` | Distributed `<lock>` lease table (`sqlite` / `oracle` & custom lock stores) |
+| *(API-only)* | `main.DefaultTableTemplateContent` *(in `Flow-API`)* | `"flow_template_content"` | `Flow-API` | Reusable non-runnable `pipeline`, `options`, and `config` templates with authorship (`CreatedBy`, `UpdatedBy`) and timestamps |
 
-### 1.1 Component Usage Matrix (`go-flowAPI`, `go-flow`, `db_importer`, `builder`, `FlowUI`)
+### 1.1 Component Usage Matrix (`Flow-API`, `Flow`, `db_importer`, `builder`, `Flow-UI`)
 
-| Table (JSON / YAML Key) | Default Name | `go-flowAPI` | `go-flow` CLI | `go-flow` `builder` | `db_importer` | `FlowUI` |
+| Table (JSON / YAML Key) | Default Name | `Flow-API` | `Flow` CLI | `Flow` `builder` | `db_importer` | `Flow-UI` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `schema` | `dbo` | ✅ All 14 tables | ✅ All 6 tables | ✅ Telemetry tables | ✅ All 3 artifact tables | *(via `go-flowAPI` HTTP)* |
-| `pipeline_content` | `flow_pipeline_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
-| `options_content` | `flow_options_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
-| `config_content` | `flow_config_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `go-flowAPI` HTTP)* |
-| `pipeline_runs` | `pipeline_runs` | ✅ Run logging & `/api/v1/runs` | ✅ Run summary logging (`log_db`) | ✅ Run log viewer | — | *(via `go-flowAPI` HTTP)* |
-| `pipeline_events` | `pipeline_events` | ✅ Event logging & `/api/v1/events` | ✅ Step event logging (`log_db`) | ✅ Step event viewer | — | *(via `go-flowAPI` HTTP)* |
-| `api_events` | `flow_api_events` | ✅ Audit logging & `/api/v1/audit` | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `api_users` | `flow_api_users` | ✅ Auth & `/api/v1/users` | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `api_groups` | `flow_api_groups` | ✅ `/api/v1/groups` | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `api_user_groups` | `flow_api_user_groups` | ✅ User-to-group memberships | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `pipeline_groups` | `flow_pipeline_groups` | ✅ `/api/v1/pipeline-groups` | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `pipeline_group_members` | `flow_pipeline_group_members` | ✅ Pipeline-to-group memberships | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `pipeline_acl` | `flow_pipeline_acl` | ✅ `/api/v1/acls` & RBAC enforcement | — | — | — | *(via `go-flowAPI` HTTP)* |
-| `locks` | `flow_locks` | ✅ Distributed `<lock>` & `/api/v1/health` | ✅ Distributed `<lock>` | ✅ Distributed `<lock>` | — | *(via `go-flowAPI` HTTP)* |
-| *(API-only)* | `flow_template_content` | ✅ `/api/v1/templates` CRUD & instantiate (`go-flowAPI v1.4.1+`) | — | — | — | *(via `go-flowAPI` HTTP)* |
+| `schema` | `dbo` | ✅ All 14 tables | ✅ All 6 tables | ✅ Telemetry tables | ✅ All 3 artifact tables | *(via `Flow-API` HTTP)* |
+| `pipeline_content` | `flow_pipeline_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `Flow-API` HTTP)* |
+| `options_content` | `flow_options_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `Flow-API` HTTP)* |
+| `config_content` | `flow_config_content` | ✅ CRUD, upload, execute | ✅ `-import-file`, `-export`, `resource_loader` | — | ✅ Import / export | *(via `Flow-API` HTTP)* |
+| `pipeline_runs` | `pipeline_runs` | ✅ Run logging & `/api/v1/runs` | ✅ Run summary logging (`log_db`) | ✅ Run log viewer | — | *(via `Flow-API` HTTP)* |
+| `pipeline_events` | `pipeline_events` | ✅ Event logging & `/api/v1/events` | ✅ Step event logging (`log_db`) | ✅ Step event viewer | — | *(via `Flow-API` HTTP)* |
+| `api_events` | `flow_api_events` | ✅ Audit logging & `/api/v1/audit` | — | — | — | *(via `Flow-API` HTTP)* |
+| `api_users` | `flow_api_users` | ✅ Auth & `/api/v1/users` | — | — | — | *(via `Flow-API` HTTP)* |
+| `api_groups` | `flow_api_groups` | ✅ `/api/v1/groups` | — | — | — | *(via `Flow-API` HTTP)* |
+| `api_user_groups` | `flow_api_user_groups` | ✅ User-to-group memberships | — | — | — | *(via `Flow-API` HTTP)* |
+| `pipeline_groups` | `flow_pipeline_groups` | ✅ `/api/v1/pipeline-groups` | — | — | — | *(via `Flow-API` HTTP)* |
+| `pipeline_group_members` | `flow_pipeline_group_members` | ✅ Pipeline-to-group memberships | — | — | — | *(via `Flow-API` HTTP)* |
+| `pipeline_acl` | `flow_pipeline_acl` | ✅ `/api/v1/acls` & RBAC enforcement | — | — | — | *(via `Flow-API` HTTP)* |
+| `locks` | `flow_locks` | ✅ Distributed `<lock>` & `/api/v1/health` | ✅ Distributed `<lock>` | ✅ Distributed `<lock>` | — | *(via `Flow-API` HTTP)* |
+| *(API-only)* | `flow_template_content` | ✅ `/api/v1/templates` CRUD & instantiate (`Flow-API v1.4.1+`) | — | — | — | *(via `Flow-API` HTTP)* |
 
 ---
 
@@ -63,7 +63,7 @@ You can customize schema and table names in two ways — at build time and at ru
 
 Because all 14 defaults (`DefaultSchema` + 13 `DefaultTable*` symbols) in `github.com/etl-madness/flow` are package-level `var` strings, you can override any of them at compile time using Go's `-ldflags "-X ..."` flag—with **no source code edits required**.
 
-### 2.1 Compiling `go-flowAPI` with a Custom Schema & Table Names
+### 2.1 Compiling `Flow-API` with a Custom Schema & Table Names
 
 **Linux / FreeBSD / OpenBSD / macOS (POSIX `sh` / `bash`):**
 ```sh
@@ -71,16 +71,16 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w \
   -X github.com/etl-madness/flow.DefaultSchema=etl_flow \
   -X github.com/etl-madness/flow.DefaultTablePipelineRuns=etl_runs \
   -X github.com/etl-madness/flow.DefaultTablePipelineEvents=etl_events" \
-  -o go-flowAPI .
+  -o Flow-API .
 ```
 
 **Windows (PowerShell):**
 ```powershell
 $env:CGO_ENABLED = "0"
-go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl_flow -X github.com/etl-madness/flow.DefaultTablePipelineRuns=etl_runs" -o go-flowAPI.exe .
+go build -trimpath -ldflags="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl_flow -X github.com/etl-madness/flow.DefaultTablePipelineRuns=etl_runs" -o Flow-API.exe .
 ```
 
-### 2.2 Compiling `go-flow` CLI & `db_importer` with Matching Defaults
+### 2.2 Compiling `Flow` CLI & `db_importer` with Matching Defaults
 
 ```sh
 LDFLAGS="-s -w -X github.com/etl-madness/flow.DefaultSchema=etl_flow"
@@ -90,7 +90,7 @@ CGO_ENABLED=0 go build -trimpath -ldflags="$LDFLAGS" -o db_importer ./db_importe
 
 ### 2.3 Baking Custom Defaults into OS Packages (`.deb`, `.rpm`, `.pkg`, `.tgz`, Windows)
 
-All Unix package build scripts in `go-flowAPI/packaging/scripts/` honor `FLOW_EXTRA_LDFLAGS`. Be sure to either **`export FLOW_EXTRA_LDFLAGS`** or pass it **inline on the same command line** (setting `FLOW_EXTRA_LDFLAGS=...` on a separate line without `export` will not be inherited by child `sh` scripts):
+All Unix package build scripts in `Flow-API/packaging/scripts/` honor `FLOW_EXTRA_LDFLAGS`. Be sure to either **`export FLOW_EXTRA_LDFLAGS`** or pass it **inline on the same command line** (setting `FLOW_EXTRA_LDFLAGS=...` on a separate line without `export` will not be inherited by child `sh` scripts):
 
 ```sh
 # Option A: Export first so subsequent build commands inherit it
@@ -108,15 +108,15 @@ $env:FLOW_EXTRA_LDFLAGS = "-X github.com/etl-madness/flow.DefaultSchema=etl_flow
 .\packaging\scripts\Build-Packages.ps1 -Target windows -Arch amd64
 ```
 
-### 2.4 Baking Custom Defaults into `go-flowAPI` Docker Images
+### 2.4 Baking Custom Defaults into `Flow-API` Docker Images
 
-`go-flowAPI/Dockerfile` accepts `ARG FLOW_EXTRA_LDFLAGS=""`, and all `docker-compose*.yml` files forward `FLOW_EXTRA_LDFLAGS` under `build.args`:
+`Flow-API/Dockerfile` accepts `ARG FLOW_EXTRA_LDFLAGS=""`, and all `docker-compose*.yml` files forward `FLOW_EXTRA_LDFLAGS` under `build.args`:
 
 ```sh
 # Standalone docker build
 docker build \
   --build-arg FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl_flow" \
-  -t go-flow-api:latest .
+  -t Flow-api:latest .
 
 # Docker Compose (Bash / Linux / macOS / FreeBSD)
 FLOW_EXTRA_LDFLAGS="-X github.com/etl-madness/flow.DefaultSchema=etl_flow" \
@@ -131,10 +131,10 @@ docker compose up -d --build
 
 Generate matching SQL DDL directly from the built container image:
 ```sh
-docker run --rm --entrypoint /app/go-flowAPI go-flow-api:latest -print-ddl sqlserver > init-etl.sql
+docker run --rm --entrypoint /app/Flow-API Flow-api:latest -print-ddl sqlserver > init-etl.sql
 ```
 
-*(For SQLite containers, `docker/docker-entrypoint.sh` automatically runs `/app/go-flowAPI -print-ddl sqlite` at startup, so build-time table overrides are applied automatically.)*
+*(For SQLite containers, `docker/docker-entrypoint.sh` automatically runs `/app/Flow-API -print-ddl sqlite` at startup, so build-time table overrides are applied automatically.)*
 
 ---
 
@@ -195,47 +195,47 @@ pipeline_acl: flow_pipeline_acl
 
 **CLI Flag (`-tables-config`):**
 ```sh
-# go-flowAPI
-go-flowAPI -tables-config /etc/go-flow-api/tables.json -addr :5180
+# Flow-API
+Flow-API -tables-config /etc/Flow-api/tables.json -addr :5180
 
-# go-flow CLI
-go-flow -tables-config /etc/go-flow-api/tables.json -file my_pipeline.xml
+# Flow CLI
+Flow -tables-config /etc/Flow-api/tables.json -file my_pipeline.xml
 
 # db_importer
-db_importer -tables-config /etc/go-flow-api/tables.json -dsn "..." -file my_pipeline.xml -name my_pipeline
+db_importer -tables-config /etc/Flow-api/tables.json -dsn "..." -file my_pipeline.xml -name my_pipeline
 ```
 
-**Environment Variable / OS Service (`go-flow-api.env`):**
-Add `FLOW_TABLES_CONFIG` to `/etc/go-flow-api/go-flow-api.env` (Linux/OpenBSD), `/usr/local/etc/go-flow-api/go-flow-api.env` (FreeBSD), `/opt/flow-api/etc/go-flow-api.env` (macOS), or `C:\ProgramData\ETL Madness\Flow API\go-flow-api.env` (Windows):
+**Environment Variable / OS Service (`Flow-api.env`):**
+Add `FLOW_TABLES_CONFIG` to `/etc/Flow-api/Flow-api.env` (Linux/OpenBSD), `/usr/local/etc/Flow-api/Flow-api.env` (FreeBSD), `/opt/flow-api/etc/Flow-api.env` (macOS), or `C:\ProgramData\Flow\Flow API\Flow-api.env` (Windows):
 
 ```dotenv
-FLOW_TABLES_CONFIG="/etc/go-flow-api/tables.json"
+FLOW_TABLES_CONFIG="/etc/Flow-api/tables.json"
 ```
 
-*(In Docker deployments targeting SQLite, `docker-entrypoint.sh` automatically detects `FLOW_TABLES_CONFIG` and runs `go-flowAPI -tables-config "$FLOW_TABLES_CONFIG" -print-ddl sqlite` to initialize the custom tables.)*
+*(In Docker deployments targeting SQLite, `docker-entrypoint.sh` automatically detects `FLOW_TABLES_CONFIG` and runs `Flow-API -tables-config "$FLOW_TABLES_CONFIG" -print-ddl sqlite` to initialize the custom tables.)*
 
 ---
 
 ## 4. Generating Custom DDL (`-print-ddl <dialect>`)
 
-Both `go-flowAPI` and `go-flow` include `-print-ddl <dialect>` (`sqlserver`, `postgres`, `mysql`, `sqlite`, or `oracle`), which prints complete `CREATE SCHEMA`, `CREATE TABLE`, and `CREATE INDEX` statements using your active build-time or `-tables-config` configuration and exits:
+Both `Flow-API` and `Flow` include `-print-ddl <dialect>` (`sqlserver`, `postgres`, `mysql`, `sqlite`, or `oracle`), which prints complete `CREATE SCHEMA`, `CREATE TABLE`, and `CREATE INDEX` statements using your active build-time or `-tables-config` configuration and exits:
 
 ```sh
 # Generate SQL Server DDL for custom schema & tables
-go-flowAPI -tables-config tables.json -print-ddl sqlserver > init-sqlserver.sql
+Flow-API -tables-config tables.json -print-ddl sqlserver > init-sqlserver.sql
 
 # Generate PostgreSQL DDL
-go-flowAPI -tables-config tables.json -print-ddl postgres > init-postgres.sql
+Flow-API -tables-config tables.json -print-ddl postgres > init-postgres.sql
 
 # Initialize a SQLite database directly
-go-flowAPI -tables-config tables.json -print-ddl sqlite | sqlite3 /var/db/go-flow-api/flow_api.db
+Flow-API -tables-config tables.json -print-ddl sqlite | sqlite3 /var/db/Flow-api/flow_api.db
 
 # Generate DDL using build-time -ldflags defaults (no config file needed)
-./go-flowAPI -print-ddl oracle > init-oracle.sql
+./Flow-API -print-ddl oracle > init-oracle.sql
 ```
 
 ### Verifying Active Table Names at Runtime
-Query the public health endpoint on `go-flowAPI` to confirm the exact active table names loaded by the server:
+Query the public health endpoint on `Flow-API` to confirm the exact active table names loaded by the server:
 ```sh
 curl -s http://localhost:5180/api/v1/health
 ```
@@ -251,8 +251,8 @@ Use this JSON Schema (Draft 2020-12) to validate your `-tables-config` mapping f
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://etl-madness.github.io/flow-docs/schemas/tables-config.schema.json",
-  "title": "ETL Madness Flow TableConfig",
-  "description": "Schema and table name override mapping for flow, go-flow, db_importer, builder, and go-flowAPI.",
+  "title": "Flow ETL Platform TableConfig",
+  "description": "Schema and table name override mapping for flow, Flow, db_importer, builder, and Flow-API.",
   "type": "object",
   "additionalProperties": false,
   "$defs": {
@@ -363,12 +363,12 @@ Regardless of the custom schema or table names you configure, each table must pr
 
 ## 7. Complete SQL CREATE TABLE DDL for All Supported Databases
 
-The SQL scripts below are generated directly by `go-flowAPI -print-ddl <dialect>` using the default `dbo` schema and table names. To generate identical scripts with your own custom schema or table names, run `go-flowAPI -tables-config tables.json -print-ddl <dialect>`.
+The SQL scripts below are generated directly by `Flow-API -print-ddl <dialect>` using the default `dbo` schema and table names. To generate identical scripts with your own custom schema or table names, run `Flow-API -tables-config tables.json -print-ddl <dialect>`.
 
 ### 7.1 Microsoft SQL Server / Azure SQL (sqlserver)
 
 ```sql
--- SQL Server DDL generated by ETL Madness Flow
+-- SQL Server DDL generated by Flow ETL Platform
 IF OBJECT_ID('dbo.flow_pipeline_content', 'U') IS NULL
 CREATE TABLE dbo.flow_pipeline_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -558,7 +558,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_flow_pipeline_acl_prin
 CREATE NONCLUSTERED INDEX IX_flow_pipeline_acl_principal ON dbo.flow_pipeline_acl (principal_type, principal_name);
 GO
 
--- 13. Reusable Pipeline / Options / Config Templates Table (go-flowAPI v1.4.1+)
+-- 13. Reusable Pipeline / Options / Config Templates Table (Flow-API v1.4.1+)
 IF OBJECT_ID('dbo.flow_template_content', 'U') IS NULL
 CREATE TABLE dbo.flow_template_content (
     ID          INT IDENTITY(1,1) PRIMARY KEY,
@@ -581,7 +581,7 @@ GO
 ### 7.2 PostgreSQL (postgres)
 
 ```sql
--- PostgreSQL DDL generated by ETL Madness Flow
+-- PostgreSQL DDL generated by Flow ETL Platform
 CREATE SCHEMA IF NOT EXISTS dbo;
 
 CREATE TABLE IF NOT EXISTS dbo.flow_pipeline_content (
@@ -752,7 +752,7 @@ CREATE INDEX IF NOT EXISTS ix_flow_template_content_owner ON dbo.flow_template_c
 ### 7.3 MySQL / MariaDB (mysql)
 
 ```sql
--- MySQL / MariaDB DDL generated by ETL Madness Flow
+-- MySQL / MariaDB DDL generated by Flow ETL Platform
 CREATE TABLE IF NOT EXISTS flow_pipeline_content (
     ID          INT AUTO_INCREMENT PRIMARY KEY,
     Name        VARCHAR(255) NOT NULL UNIQUE,
@@ -921,7 +921,7 @@ CREATE TABLE IF NOT EXISTS flow_template_content (
 ### 7.4 SQLite (sqlite)
 
 ```sql
--- SQLite DDL generated by ETL Madness Flow
+-- SQLite DDL generated by Flow ETL Platform
 CREATE TABLE IF NOT EXISTS flow_pipeline_content (
     ID          INTEGER PRIMARY KEY AUTOINCREMENT,
     Name        TEXT NOT NULL UNIQUE,
@@ -1090,7 +1090,7 @@ CREATE INDEX IF NOT EXISTS ix_flow_template_content_owner ON flow_template_conte
 ### 7.5 Oracle Database (oracle)
 
 ```sql
--- Oracle DDL generated by ETL Madness Flow
+-- Oracle DDL generated by Flow ETL Platform
 CREATE TABLE dbo.flow_pipeline_content (
     ID          NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     Name        VARCHAR2(255) NOT NULL UNIQUE,

@@ -20,7 +20,7 @@
 
     <flow>
         <!-- 2. Foreach loop uses 'var' attribute to execute code stored in 'GetActiveRegionsQuery' -->
-        <foreach id="RegionLoop" language="sql" db="primary_db" var="GetActiveRegionsQuery">
+        <foreach id="RegionLoop" language="sql" db="primary_db" input_variable="GetActiveRegionsQuery">
 
             <!-- Group executed once per row -->
             <group id="ProcessRegionGroup">

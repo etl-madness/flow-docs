@@ -4,7 +4,7 @@
     <flow>
         <!-- 1. SCRIPT TASK: Dynamically creates a value and captures stdout to 'GeneratedToken' -->
         <script id="GenerateAuthToken" language="go"
-            description="Dynamically generates an authentication token" output_var="GeneratedToken">
+            description="Dynamically generates an authentication token" output_variable="GeneratedToken">
             package main
 
             import "fmt"
@@ -21,7 +21,7 @@
             description="Performs an HTTP POST request using the dynamically generated token"
             uri="http://localhost:8080/api/log?session=9982" method="POST"
             content_type="application/json" headers="Authorization: {{GeneratedToken}}"
-            output_var="PostResponseBody" status_code_var="HttpPostStatus2">
+            output_variable="PostResponseBody" status_code_var="HttpPostStatus2">
             {
                 "auth_header": "{{GeneratedToken}}",
                 "payload": "Data sent using pipeline dynamic variable"
@@ -47,20 +47,20 @@
         <http_client id="HttpGetTest"
             description="Performs an HTTP GET request to retrieve log data"
             uri="http://localhost:8080/api/log" method="GET" timeout="5s"
-            output_var="GetResponseBody" status_code_var="HttpGetStatus" />
+            output_variable="GetResponseBody" status_code_var="HttpGetStatus" />
 
         <!-- 5. POST Request -->
         <http_client id="HttpPostTest"
             description="Performs a standard HTTP POST request with test data"
             uri="http://localhost:8080/api/log" method="POST" content_type="application/json"
-            data='{"event": "test_record", "status": "active"}' output_var="PostResponseBody"
+            data='{"event": "test_record", "status": "active"}' output_variable="PostResponseBody"
             status_code_var="HttpPostStatus" />
 
         <!-- 6. PUT Request -->
         <http_client id="HttpPutTest"
             description="Performs an HTTP PUT request to update log data for a specific release"
             uri="http://localhost:8080/api/log?release=101" method="PUT"
-            content_type="application/json" output_var="PutResponseBody"
+            content_type="application/json" output_variable="PutResponseBody"
             status_code_var="HttpPutStatus">
             {
             "id": 101,
@@ -73,13 +73,13 @@
             description="Performs an HTTP PATCH request to partially modify log data for a specific release"
             uri="http://localhost:8080/api/log?release=101" method="PATCH"
             content_type="application/json" data='{"status": "partially_modified"}'
-            output_var="PatchResponseBody" status_code_var="HttpPatchStatus" />
+            output_variable="PatchResponseBody" status_code_var="HttpPatchStatus" />
 
         <!-- 8. DELETE Request -->
         <http_client id="HttpDeleteTest"
             description="Performs an HTTP DELETE request to remove log data for a specific release"
             uri="http://localhost:8080/api/log?release=101" method="DELETE"
-            output_var="DeleteResponseBody" status_code_var="HttpDeleteStatus" />
+            output_variable="DeleteResponseBody" status_code_var="HttpDeleteStatus" />
 
 
     </flow>

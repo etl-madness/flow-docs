@@ -28,7 +28,7 @@
         <!-- 1. Fetch ProcessDate (today's date in format YYYY-MM-DD) and set to ProcessDate
         variable -->
 
-        <script id="GetProcessDate" language="go" output_var="ProcessDate">
+        <script id="GetProcessDate" language="go" output_variable="ProcessDate">
             <![CDATA[
             package main
                 import (
@@ -44,7 +44,7 @@
         <!-- Diagnostic Script: Show rows in mapping table to help debug dates and values -->
 
         <!-- 2. Iterate through each source/destination mapping from [table_xfr_map] -->
-        <foreach id="TableLoop" language="sql" db="PROD" var="GetTablesQuery">
+        <foreach id="TableLoop" language="sql" db="PROD" input_variable="GetTablesQuery">
             <group id="TransferTableGroup">
                 <!-- Log the transfer details -->
                 <script id="LOG_TableLoop_Each_IDX" language="go">

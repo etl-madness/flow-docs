@@ -53,7 +53,7 @@
         <!-- Step 2: Fetch GitHub Billing JSON via Go Script and output JSON payload -->
         <script id="GET_GITHUB_BILLING" language="go"
             description="Fetch GitHub AI credit usage via Go script"
-            output_var="GITHUB_BILLING_JSON">
+            output_variable="GITHUB_BILLING_JSON">
             <![CDATA[
                 package main
 

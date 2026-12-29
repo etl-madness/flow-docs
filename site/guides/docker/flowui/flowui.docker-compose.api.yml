@@ -1,20 +1,20 @@
 # =============================================================================
-# Combination 2: FlowUI + go-flowAPI (Linux Containers)
-# FlowUI connects only to go-flowAPI; go-flowAPI connects to an external DB.
+# Combination 2: Flow-UI + Flow-API (Linux Containers)
+# Flow-UI connects only to Flow-API; Flow-API connects to an external DB.
 #
 # Usage:
 #   docker compose -f docker-compose.api.yml up -d --build
 # =============================================================================
 
 services:
-  go-flow-api:
+  flow-api:
     build:
-      context: ../go-flowAPI
+      context: ../Flow-API
       dockerfile: Dockerfile
       additional_contexts:
-        go-flow: ../go-flow
-    image: go-flow-api:latest
-    container_name: go-flow-api
+        flow: ../flow
+    image: flow-api:latest
+    container_name: flow-api
     restart: unless-stopped
     ports:
       - "${FLOW_API_PORT:-8080}:8080"
@@ -29,15 +29,15 @@ services:
       FLOW_SECURE_KEY: "${FLOW_SECURE_KEY:-}"
       FLOW_API_DEBUG: "${FLOW_API_DEBUG:-false}"
 
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: ${FLOW_UI_DOCKERFILE:-Dockerfile}
-    image: FlowUI:latest
-    container_name: FlowUI
+    image: Flow-UI:latest
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      - go-flow-api
+      - flow-api
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
     extra_hosts:
@@ -46,6 +46,6 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://flow-api"
       FLOW_API_PORT: "8080"
       FLOW_UI_AUTH_MODE: "${FLOW_UI_AUTH_MODE:-ApiBasic}"

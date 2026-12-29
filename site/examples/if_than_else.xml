@@ -21,7 +21,7 @@
 
     <flow>
         <!-- Step 1: Script A runs and stores its output ('true' or 'false') into 'ScriptAResult' -->
-        <sql id="ScriptA" db="primary_db" output_var="ScriptAResult"
+        <sql id="ScriptA" db="primary_db" output_variable="ScriptAResult"
             description="Query system databases to check if count is greater than zero">
             <![CDATA[
             SELECT CASE WHEN COUNT(*) > 0 THEN 'true' ELSE 'false' END FROM sys.databases;
@@ -29,7 +29,7 @@
         </sql>
 
         <!-- Option 1: Explicit <if> / <then> / <else> branching -->
-        <if var="ScriptAResult" equals="true">
+        <if input_variable="ScriptAResult" equals="true">
             <then>
                 <group id="GroupA">
                     <sql id="GroupA_Step1" db="primary_db"
@@ -56,7 +56,7 @@
         </if>
 
         <!-- Option 2: Conditional attributes directly on <group> -->
-        <group id="GroupA_Alternative" if_var="ScriptAResult" if_equals="true">
+        <group id="GroupA_Alternative" input_variable="ScriptAResult" if_equals="true">
             <sql id="GroupA_Alt_Step1" db="primary_db"
                 description="Execute direct Group A alternative step status query">
                 <![CDATA[ SELECT 'Direct Group A Executed' AS status; ]]>

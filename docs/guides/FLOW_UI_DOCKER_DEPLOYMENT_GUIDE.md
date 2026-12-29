@@ -1,33 +1,33 @@
-# FlowUI Docker & Docker Compose Guide (`v1.3.1`)
+# Flow-UI Docker & Docker Compose Guide (`v1.3.1`)
 
-> **Version:** `1.3.1` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `go-flowAPI v1.3.2`
+> **Version:** `1.3.1` | **Target Runtime:** `.NET 10.0` (`net10.0`) | **Companion Backend:** `Flow-API v1.3.2`
 
-This guide explains how to build, configure, and run **FlowUI** in Docker using either **Linux containers** (default) or **Windows containers**, across all supported deployment topologies.
+This guide explains how to build, configure, and run **Flow-UI** in Docker using either **Linux containers** (default) or **Windows containers**, across all supported deployment topologies.
 
-> **Architecture Note:** `FlowUI` communicates **strictly via `go-flowAPI`** (`FlowApiClient`) to load, save, upload, delete, and execute pipelines, configs, and options. `FlowUI` has **no direct database connection** and **no internal database**.
+> **Architecture Note:** `Flow-UI` communicates **strictly via `Flow-API`** (`FlowApiClient`) to load, save, upload, delete, and execute pipelines, configs, and options. `Flow-UI` has **no direct database connection** and **no internal database**.
 
 ---
 
 ## 1. Overview of Docker Files
 
-All FlowUI Docker, Docker Compose, environment, and SQL initialization files are stored with a unique `flowui.*` prefix under `docs/guides/docker/flowui/` so they remain completely distinct from the `go-flowAPI` container files (`docs/guides/docker/api/api.*` in the [API Docker Deployment Guide](API_DOCKER_DEPLOYMENT_GUIDE.md)).
+All Flow-UI Docker, Docker Compose, environment, and SQL initialization files are stored with a unique `flowui.*` prefix under `docs/guides/docker/flowui/` so they remain completely distinct from the `Flow-API` container files (`docs/guides/docker/api/api.*` in the [API Docker Deployment Guide](API_DOCKER_DEPLOYMENT_GUIDE.md)).
 
-| Repository File (`flowUI/`) | Unique Reference File in `flow-docs` | Target OS | Services Included | Description |
+| Repository File (`Flow-UI/`) | Unique Reference File in `flow-docs` | Target OS | Services Included | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `Dockerfile` | [`flowui.Dockerfile`](docker/flowui/flowui.Dockerfile) | **Linux** (Default) | `FlowUI` | Multi-stage build using `mcr.microsoft.com/dotnet/sdk:10.0` and `mcr.microsoft.com/dotnet/aspnet:10.0` (runs as non-root `$APP_UID`). |
-| `Dockerfile.windows` | [`flowui.Dockerfile.windows`](docker/flowui/flowui.Dockerfile.windows) | **Windows** (`ltsc2022`) | `FlowUI` | Multi-stage build using `windowsservercore-ltsc2022` for Windows Integrated Authentication (`FLOW_UI_AUTH_MODE=Windows`). |
-| `docker-compose.yml` | [`flowui.docker-compose.yml`](docker/flowui/flowui.docker-compose.yml) | Linux (or Windows via env) | `FlowUI` | **Combination 1 (Default)**: Runs `FlowUI` only; connects to an existing external `go-flowAPI`. |
-| `docker-compose.api.yml` | [`flowui.docker-compose.api.yml`](docker/flowui/flowui.docker-compose.api.yml) | Linux | `FlowUI` + `go-flow-api` | **Combination 2**: Builds and runs both `FlowUI` and `../go-flowAPI` (with `../go-flow` build context); `go-flow-api` connects to an external SQL Server. |
-| `docker-compose.full.yml` | [`flowui.docker-compose.full.yml`](docker/flowui/flowui.docker-compose.full.yml) | Linux | `FlowUI` + `go-flow-api` + `sqlserver` + `sqlserver-init` | **Combination 3 (Full Stack)**: Self-contained stack with SQL Server 2022, automatic `EXAMPLE_DB` database & table initialization for `go-flowAPI`, `go-flowAPI`, and `FlowUI`. |
-| `docker-compose.windows.yml` | [`flowui.docker-compose.windows.yml`](docker/flowui/flowui.docker-compose.windows.yml) | Windows | `FlowUI` | **Windows Container Mode**: Builds `Dockerfile.windows` with `FLOW_UI_AUTH_MODE=Windows`. |
-| `docker/init/sqlserver-init.sql` | [`flowui.sqlserver-init.sql`](docker/flowui/flowui.sqlserver-init.sql) | SQL Server | `sqlserver-init` | Idempotent SQL script that creates the `EXAMPLE_DB` database and all 12 `dbo.*` (`flow_*` / `pipeline_*` / ACL) tables for `go-flowAPI v1.3.1` on startup. |
+| `Dockerfile` | [`flowui.Dockerfile`](docker/flowui/flowui.Dockerfile) | **Linux** (Default) | `Flow-UI` | Multi-stage build using `mcr.microsoft.com/dotnet/sdk:10.0` and `mcr.microsoft.com/dotnet/aspnet:10.0` (runs as non-root `$APP_UID`). |
+| `Dockerfile.windows` | [`flowui.Dockerfile.windows`](docker/flowui/flowui.Dockerfile.windows) | **Windows** (`ltsc2022`) | `Flow-UI` | Multi-stage build using `windowsservercore-ltsc2022` for Windows Integrated Authentication (`FLOW_UI_AUTH_MODE=Windows`). |
+| `docker-compose.yml` | [`flowui.docker-compose.yml`](docker/flowui/flowui.docker-compose.yml) | Linux (or Windows via env) | `Flow-UI` | **Combination 1 (Default)**: Runs `Flow-UI` only; connects to an existing external `Flow-API`. |
+| `docker-compose.api.yml` | [`flowui.docker-compose.api.yml`](docker/flowui/flowui.docker-compose.api.yml) | Linux | `Flow-UI` + `Flow-API` | **Combination 2**: Builds and runs both `Flow-UI` and `../Flow-API` (with `../Flow` build context); `Flow-API` connects to an external SQL Server. |
+| `docker-compose.full.yml` | [`flowui.docker-compose.full.yml`](docker/flowui/flowui.docker-compose.full.yml) | Linux | `Flow-UI` + `Flow-API` + `sqlserver` + `sqlserver-init` | **Combination 3 (Full Stack)**: Self-contained stack with SQL Server 2022, automatic `EXAMPLE_DB` database & table initialization for `Flow-API`, `Flow-API`, and `Flow-UI`. |
+| `docker-compose.windows.yml` | [`flowui.docker-compose.windows.yml`](docker/flowui/flowui.docker-compose.windows.yml) | Windows | `Flow-UI` | **Windows Container Mode**: Builds `Dockerfile.windows` with `FLOW_UI_AUTH_MODE=Windows`. |
+| `docker/init/sqlserver-init.sql` | [`flowui.sqlserver-init.sql`](docker/flowui/flowui.sqlserver-init.sql) | SQL Server | `sqlserver-init` | Idempotent SQL script that creates the `EXAMPLE_DB` database and all 12 `dbo.*` (`flow_*` / `pipeline_*` / ACL) tables for `Flow-API v1.3.1` on startup. |
 | `.env.example` | [`flowui.env.example`](docker/flowui/flowui.env.example) | Both | All | Template environment variables file for Docker Compose. |
 
 ---
 
 ## 2. Environment Variables Reference
 
-Copy `.env.example` ([`flowui.env.example`](docker/flowui/flowui.env.example)) to `.env` in the `flowUI` repository root before running `docker compose` to customize ports and API settings:
+Copy `.env.example` ([`flowui.env.example`](docker/flowui/flowui.env.example)) to `.env` in the `Flow-UI` repository root before running `docker compose` to customize ports and API settings:
 
 ```powershell
 Copy-Item .env.example .env
@@ -37,7 +37,7 @@ Copy-Item .env.example .env
 
 ```ini
 # =============================================================================
-# FlowUI Docker Compose Environment Configuration (.env)
+# Flow-UI Docker Compose Environment Configuration (.env)
 # Copy this file to .env and adjust values for your environment:
 #   cp .env.example .env
 # =============================================================================
@@ -51,15 +51,15 @@ FLOW_UI_PORT=5185
 FLOW_API_PORT=8080
 MSSQL_HOST_PORT=1433
 
-# --- FlowUI Authentication ---
+# --- Flow-UI Authentication ---
 # Options: ApiBasic, Windows
 FLOW_UI_AUTH_MODE=ApiBasic
 
-# --- go-flowAPI Connection ---
+# --- Flow-API Connection ---
 FLOW_API_HOST=http://host.docker.internal
 FLOW_API_PORT=8080
 
-# --- go-flowAPI Bootstrap User & SQL Server Settings (used only in api/full compose files) ---
+# --- Flow-API Bootstrap User & SQL Server Settings (used only in api/full compose files) ---
 FLOW_UI_ADMIN_USER=admin
 FLOW_UI_ADMIN_PASSWORD=Admin123!
 FLOW_DB_SERVER=dbserver.example.com
@@ -68,52 +68,52 @@ FLOW_DB_USER=sa
 FLOW_DB_PASSWORD=YourStrong!Passw0rd
 ```
 
-### `FlowUI` Environment Variables
+### `Flow-UI` Environment Variables
 
 | Variable | Default in Compose | Description |
 | :--- | :--- | :--- |
-| `FLOW_UI_PORT` | `5185` | Host and container port for `FlowUI`. |
+| `FLOW_UI_PORT` | `5185` | Host and container port for `Flow-UI`. |
 | `FLOW_UI_SCHEME` | `https` (`http` when `ASPNETCORE_URLS=http://+:5185`) | URL scheme used when binding via `FLOW_UI_PORT` if `ASPNETCORE_URLS` is not explicitly set. |
-| `FLOW_API_HOST` | `http://host.docker.internal` | Base scheme + hostname for `go-flowAPI` (`http://go-flow-api` in `api`/`full` compose files). |
-| `FLOW_API_PORT` | `8080` (`5180` in default compose) | Port for `go-flowAPI`. |
-| `FLOW_API_URL` | *(optional)* | Full URL override for `go-flowAPI` (overrides `FLOW_API_HOST` + `FLOW_API_PORT` if set). |
+| `FLOW_API_HOST` | `http://host.docker.internal` | Base scheme + hostname for `Flow-API` (`http://Flow-API` in `api`/`full` compose files). |
+| `FLOW_API_PORT` | `8080` (`5180` in default compose) | Port for `Flow-API`. |
+| `FLOW_API_URL` | *(optional)* | Full URL override for `Flow-API` (overrides `FLOW_API_HOST` + `FLOW_API_PORT` if set). |
 | `FLOW_UI_AUTH_MODE` | `ApiBasic` | Default authentication provider (`ApiBasic` or `Windows`). In `ApiBasic` mode, API requests use the credentials entered by the user at login. |
 
-### `go-flowAPI` & `sqlserver` Variables (Used in `docker-compose.api.yml` & `docker-compose.full.yml`)
+### `Flow-API` & `sqlserver` Variables (Used in `docker-compose.api.yml` & `docker-compose.full.yml`)
 
 | Variable           | Default in Compose     | Description                                                                |
 | :----------------- | :--------------------- | :------------------------------------------------------------------------- |
-| `FLOW_DB_SERVER`   | `host.docker.internal` | SQL Server hostname for `go-flowAPI` DSN in `docker-compose.api.yml`.      |
-| `FLOW_DB_NAME`     | `EXAMPLE_DB`           | Target SQL Server database name for `go-flowAPI`.                          |
-| `FLOW_DB_PASSWORD` | `YourStrong!Passw0rd`  | SQL Server password used by `go-flowAPI` and `sqlserver` container.        |
+| `FLOW_DB_SERVER`   | `host.docker.internal` | SQL Server hostname for `Flow-API` DSN in `docker-compose.api.yml`.      |
+| `FLOW_DB_NAME`     | `EXAMPLE_DB`           | Target SQL Server database name for `Flow-API`.                          |
+| `FLOW_DB_PASSWORD` | `YourStrong!Passw0rd`  | SQL Server password used by `Flow-API` and `sqlserver` container.        |
 | `MSSQL_HOST_PORT`  | `1433`                 | Host port mapped to the SQL Server container in `docker-compose.full.yml`. |
 
 ---
 
 ## 3. Usage & Examples by Deployment Scenario
 
-### Scenario 1: `FlowUI` Only (Default — External `go-flowAPI`)
+### Scenario 1: `Flow-UI` Only (Default — External `Flow-API`)
 
-Use `docker-compose.yml` ([`flowui.docker-compose.yml`](docker/flowui/flowui.docker-compose.yml)) when `go-flowAPI` is already running on your host machine or another server on your network.
+Use `docker-compose.yml` ([`flowui.docker-compose.yml`](docker/flowui/flowui.docker-compose.yml)) when `Flow-API` is already running on your host machine or another server on your network.
 
 #### `docker-compose.yml` ([`flowui.docker-compose.yml`](docker/flowui/flowui.docker-compose.yml))
 
 ```yaml
 # =============================================================================
-# Combination 1 (Default): FlowUI Only (Linux Container)
-# Connects strictly to an existing external go-flowAPI (no direct DB connection).
+# Combination 1 (Default): Flow-UI Only (Linux Container)
+# Connects strictly to an existing external Flow-API (no direct DB connection).
 #
 # Usage:
 #   docker compose up -d --build
 # =============================================================================
 
 services:
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: ${FLOW_UI_DOCKERFILE:-Dockerfile}
-    image: FlowUI:latest
-    container_name: FlowUI
+    image: Flow-UI:latest
+    container_name: Flow-UI
     restart: unless-stopped
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -132,7 +132,7 @@ services:
       HOST_USERNAME: "${USERNAME:-USERNAME}"
 ```
 
-#### Example: Connect to `go-flowAPI` on port `8085` on the host machine
+#### Example: Connect to `Flow-API` on port `8085` on the host machine
 
 ```powershell
 # PowerShell
@@ -147,32 +147,32 @@ Open **`http://localhost:5185`** in your browser.
 
 ---
 
-### Scenario 2: `FlowUI` + `go-flowAPI` (External SQL Server)
+### Scenario 2: `Flow-UI` + `Flow-API` (External SQL Server)
 
-Use `docker-compose.api.yml` ([`flowui.docker-compose.api.yml`](docker/flowui/flowui.docker-compose.api.yml)) to containerize both the Blazor UI (`FlowUI`) and the Go backend (`go-flow-api`) while `go-flow-api` connects to an existing SQL Server instance.
+Use `docker-compose.api.yml` ([`flowui.docker-compose.api.yml`](docker/flowui/flowui.docker-compose.api.yml)) to containerize both the Blazor UI (`Flow-UI`) and the Go backend (`Flow-API`) while `Flow-API` connects to an existing SQL Server instance.
 
-> **Note:** Expects the sibling repositories `../go-flowAPI` and `../go-flow` to exist alongside `FlowUI` (`etl-madness/go-flowAPI` and `etl-madness/go-flow`).
+> **Note:** Expects the sibling repositories `../Flow-API` and `../Flow` to exist alongside `Flow-UI` (`etl-madness/Flow-API` and `etl-madness/Flow`).
 
 #### `docker-compose.api.yml` ([`flowui.docker-compose.api.yml`](docker/flowui/flowui.docker-compose.api.yml))
 
 ```yaml
 # =============================================================================
-# Combination 2: FlowUI + go-flowAPI (Linux Containers)
-# FlowUI connects only to go-flowAPI; go-flowAPI connects to an external DB.
+# Combination 2: Flow-UI + Flow-API (Linux Containers)
+# Flow-UI connects only to Flow-API; Flow-API connects to an external DB.
 #
 # Usage:
 #   docker compose -f docker-compose.api.yml up -d --build
 # =============================================================================
 
 services:
-  go-flow-api:
+  Flow-API:
     build:
-      context: ../go-flowAPI
+      context: ../Flow-API
       dockerfile: Dockerfile
       additional_contexts:
-        go-flow: ../go-flow
-    image: go-flow-api:latest
-    container_name: go-flow-api
+        Flow: ../Flow
+    image: Flow-API:latest
+    container_name: flow-api
     restart: unless-stopped
     ports:
       - "${FLOW_API_PORT:-8080}:8080"
@@ -187,15 +187,15 @@ services:
       FLOW_SECURE_KEY: "${FLOW_SECURE_KEY:-}"
       FLOW_API_DEBUG: "${FLOW_API_DEBUG:-false}"
 
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: ${FLOW_UI_DOCKERFILE:-Dockerfile}
-    image: FlowUI:latest
-    container_name: FlowUI
+    image: Flow-UI:latest
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      - go-flow-api
+      - Flow-API
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
     extra_hosts:
@@ -204,7 +204,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://Flow-API"
       FLOW_API_PORT: "8080"
       FLOW_UI_AUTH_MODE: "${FLOW_UI_AUTH_MODE:-ApiBasic}"
 ```
@@ -222,28 +222,28 @@ $env:FLOW_UI_ADMIN_PASSWORD = "Admin123!"
 docker compose -f docker-compose.api.yml up -d --build
 ```
 
-- **FlowUI Studio:** `http://localhost:5185`
-- **go-flowAPI Endpoint:** `http://localhost:8080/api/v1/health`
+- **Flow-UI Studio:** `http://localhost:5185`
+- **Flow-API Endpoint:** `http://localhost:8080/api/v1/health`
 
 ---
 
-### Scenario 3: Full Stack (`FlowUI` + `go-flowAPI` + SQL Server 2022)
+### Scenario 3: Full Stack (`Flow-UI` + `Flow-API` + SQL Server 2022)
 
 Use `docker-compose.full.yml` ([`flowui.docker-compose.full.yml`](docker/flowui/flowui.docker-compose.full.yml)) to spin up a complete, self-contained environment from scratch:
 
 1. **`sqlserver`** starts Microsoft SQL Server 2022 Developer Edition and waits until healthy.
-2. **`sqlserver-init`** executes `docker/init/sqlserver-init.sql` ([`flowui.sqlserver-init.sql`](docker/flowui/flowui.sqlserver-init.sql)) to create the `EXAMPLE_DB` database and all `flow_*` / `pipeline_*` tables for `go-flowAPI`.
-3. **`go-flow-api`** starts on port `8080` connected to `sqlserver` and bootstraps the admin API user.
-4. **`FlowUI`** starts on port `5185` and connects exclusively to `go-flow-api`.
+2. **`sqlserver-init`** executes `docker/init/sqlserver-init.sql` ([`flowui.sqlserver-init.sql`](docker/flowui/flowui.sqlserver-init.sql)) to create the `EXAMPLE_DB` database and all `flow_*` / `pipeline_*` tables for `Flow-API`.
+3. **`Flow-API`** starts on port `8080` connected to `sqlserver` and bootstraps the admin API user.
+4. **`Flow-UI`** starts on port `5185` and connects exclusively to `Flow-API`.
 
 #### `docker-compose.full.yml` ([`flowui.docker-compose.full.yml`](docker/flowui/flowui.docker-compose.full.yml))
 
 ```yaml
 # =============================================================================
-# Combination 3: Full Stack (FlowUI + go-flowAPI + SQL Server 2022)
+# Combination 3: Full Stack (Flow-UI + Flow-API + SQL Server 2022)
 # Automatically provisions SQL Server 2022, initializes the EXAMPLE_DB database
-# schema for go-flowAPI, starts go-flowAPI, and launches FlowUI connected
-# exclusively to go-flowAPI.
+# schema for Flow-API, starts Flow-API, and launches Flow-UI connected
+# exclusively to Flow-API.
 #
 # Usage:
 #   docker compose -f docker-compose.full.yml up -d --build
@@ -296,14 +296,14 @@ services:
         echo "[sqlserver-init] Schema initialization complete."
     restart: "no"
 
-  go-flow-api:
+  Flow-API:
     build:
-      context: ../go-flowAPI
+      context: ../Flow-API
       dockerfile: Dockerfile
       additional_contexts:
-        go-flow: ../go-flow
-    image: go-flow-api:latest
-    container_name: go-flow-api
+        Flow: ../Flow
+    image: Flow-API:latest
+    container_name: flow-api
     restart: unless-stopped
     depends_on:
       sqlserver-init:
@@ -319,15 +319,15 @@ services:
       FLOW_SECURE_KEY: "${FLOW_SECURE_KEY:-}"
       FLOW_API_DEBUG: "${FLOW_API_DEBUG:-false}"
 
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: ${FLOW_UI_DOCKERFILE:-Dockerfile}
-    image: FlowUI:latest
-    container_name: FlowUI
+    image: Flow-UI:latest
+    container_name: Flow-UI
     restart: unless-stopped
     depends_on:
-      go-flow-api:
+      Flow-API:
         condition: service_started
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -335,7 +335,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: "http://+:5185"
       FLOW_UI_PORT: "5185"
-      FLOW_API_HOST: "http://go-flow-api"
+      FLOW_API_HOST: "http://Flow-API"
       FLOW_API_PORT: "8080"
       FLOW_UI_AUTH_MODE: "${FLOW_UI_AUTH_MODE:-ApiBasic}"
 
@@ -354,12 +354,12 @@ Check container status and initialization logs:
 
 ```powershell
 docker compose -f docker-compose.full.yml ps
-docker compose -f docker-compose.full.yml logs -f FlowUI go-flow-api
+docker compose -f docker-compose.full.yml logs -f Flow-UI Flow-API
 ```
 
 Access the stack:
-- **FlowUI Web UI:** `http://localhost:5185` (Login via `ApiBasic` with `admin` / `Admin123!`)
-- **go-flowAPI Health:** `http://localhost:8080/api/v1/health`
+- **Flow-UI Web UI:** `http://localhost:5185` (Login via `ApiBasic` with `admin` / `Admin123!`)
+- **Flow-API Health:** `http://localhost:8080/api/v1/health`
 
 ---
 
@@ -371,7 +371,7 @@ Use `Dockerfile.windows` ([`flowui.Dockerfile.windows`](docker/flowui/flowui.Doc
 
 ```yaml
 # =============================================================================
-# Combination 4: FlowUI Windows Container (Windows Integrated Authentication)
+# Combination 4: Flow-UI Windows Container (Windows Integrated Authentication)
 # Requires Docker Desktop in Windows containers mode or Windows Server host.
 #
 # Usage:
@@ -379,12 +379,12 @@ Use `Dockerfile.windows` ([`flowui.Dockerfile.windows`](docker/flowui/flowui.Doc
 # =============================================================================
 
 services:
-  FlowUI:
+  Flow-UI:
     build:
       context: .
       dockerfile: Dockerfile.windows
-    image: FlowUI:windows
-    container_name: FlowUI-Windows
+    image: Flow-UI:windows
+    container_name: Flow-UI-Windows
     restart: unless-stopped
     ports:
       - "${FLOW_UI_PORT:-5185}:5185"
@@ -416,10 +416,10 @@ docker compose -f docker-compose.windows.yml up -d --build
 ```dockerfile
 # syntax=docker/dockerfile:1
 # =============================================================================
-# FlowUI - Linux Container Dockerfile (Default)
+# Flow-UI - Linux Container Dockerfile (Default)
 # Target Framework: .NET 10.0 (ASP.NET Core Interactive Server Blazor)
 # Build from repository root:
-#   docker build -t FlowUI:latest -f Dockerfile .
+#   docker build -t Flow-UI:latest -f Dockerfile .
 # =============================================================================
 
 ARG DOTNET_VERSION=10.0
@@ -429,12 +429,12 @@ FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-COPY ["FlowUI/FlowUI.csproj", "FlowUI/"]
-RUN dotnet restore "FlowUI/FlowUI.csproj"
+COPY ["Flow-UI/Flow-UI.csproj", "Flow-UI/"]
+RUN dotnet restore "Flow-UI/Flow-UI.csproj"
 
-COPY ["FlowUI/", "FlowUI/"]
-WORKDIR "/src/FlowUI"
-RUN dotnet publish "FlowUI.csproj" \
+COPY ["Flow-UI/", "Flow-UI/"]
+WORKDIR "/src/Flow-UI"
+RUN dotnet publish "Flow-UI.csproj" \
     -c ${BUILD_CONFIGURATION} \
     -o /app/publish \
     /p:UseAppHost=false
@@ -457,7 +457,7 @@ EXPOSE 5185
 COPY --from=build /app/publish .
 
 USER $APP_UID
-ENTRYPOINT ["dotnet", "FlowUI.dll"]
+ENTRYPOINT ["dotnet", "Flow-UI.dll"]
 ```
 
 ### Windows `Dockerfile.windows` ([`flowui.Dockerfile.windows`](docker/flowui/flowui.Dockerfile.windows))
@@ -465,11 +465,11 @@ ENTRYPOINT ["dotnet", "FlowUI.dll"]
 ```dockerfile
 # escape=`
 # =============================================================================
-# FlowUI - Windows Container Dockerfile
+# Flow-UI - Windows Container Dockerfile
 # Supports Windows Integrated Authentication (SSPI / Active Directory / gMSA)
 # and Trusted_Connection=True against SQL Server.
 # Build from repository root (requires Docker Desktop in Windows containers mode):
-#   docker build -t FlowUI:windows -f Dockerfile.windows .
+#   docker build -t Flow-UI:windows -f Dockerfile.windows .
 # =============================================================================
 
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0-windowsservercore-ltsc2022
@@ -480,12 +480,12 @@ FROM ${SDK_IMAGE} AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR C:\src
 
-COPY ["FlowUI/FlowUI.csproj", "FlowUI/"]
-RUN dotnet restore "FlowUI/FlowUI.csproj"
+COPY ["Flow-UI/Flow-UI.csproj", "Flow-UI/"]
+RUN dotnet restore "Flow-UI/Flow-UI.csproj"
 
-COPY ["FlowUI/", "FlowUI/"]
-WORKDIR C:\src\FlowUI
-RUN dotnet publish "FlowUI.csproj" `
+COPY ["Flow-UI/", "Flow-UI/"]
+WORKDIR C:\src\Flow-UI
+RUN dotnet publish "Flow-UI.csproj" `
     -c %BUILD_CONFIGURATION% `
     -o C:\app\publish `
     /p:UseAppHost=false
@@ -504,7 +504,7 @@ EXPOSE 5185
 
 COPY --from=build C:\app\publish .
 
-ENTRYPOINT ["dotnet", "FlowUI.dll"]
+ENTRYPOINT ["dotnet", "Flow-UI.dll"]
 ```
 
 ### SQL Server Schema Initialization ([`flowui.sqlserver-init.sql`](docker/flowui/flowui.sqlserver-init.sql))
@@ -521,26 +521,26 @@ If you prefer running `docker` directly without Docker Compose:
 
 ```powershell
 # 1. Build the image
-docker build -t FlowUI:latest -f Dockerfile .
+docker build -t Flow-UI:latest -f Dockerfile .
 
-# 2. Run the container connected to go-flowAPI
-docker run -d --name FlowUI `
+# 2. Run the container connected to Flow-API
+docker run -d --name Flow-UI `
   -p 5185:5185 `
   --add-host=host.docker.internal:host-gateway `
   -e FLOW_API_HOST="http://host.docker.internal" `
   -e FLOW_API_PORT="8080" `
   -e FLOW_UI_AUTH_MODE="ApiBasic" `
-  FlowUI:latest
+  Flow-UI:latest
 ```
 
 ### Build & Run Linux Container with Explicit `FLOW_API_URL`
 
 ```bash
-docker run -d --name FlowUI \
+docker run -d --name Flow-UI \
   -p 5185:5185 \
   -e FLOW_API_URL="http://10.0.0.25:8080" \
   -e FLOW_UI_AUTH_MODE="ApiBasic" \
-  FlowUI:latest
+  Flow-UI:latest
 ```
 
 ---
@@ -551,7 +551,7 @@ docker run -d --name FlowUI \
 
 ```powershell
 # Default compose
-docker compose logs -f FlowUI
+docker compose logs -f Flow-UI
 
 # Full stack
 docker compose -f docker-compose.full.yml logs -f
@@ -571,8 +571,8 @@ docker compose -f docker-compose.full.yml down -v
 
 ## Related Documentation
 
-- [**FlowUI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)
-- [**go-flowAPI Docker & Container Deployment Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
+- [**Flow-UI Compilation & Build Guide**](FLOW_UI_COMPILATION_AND_BUILD_GUIDE.md)
+- [**Flow-API Docker & Container Deployment Guide**](API_DOCKER_DEPLOYMENT_GUIDE.md)
 - [**Database Schema Reference (`12 Tables`)**](API_DATABASE_SCHEMA.md)
-- [**go-flowAPI Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
+- [**Flow-API Cross-Platform Compilation & Build Guide**](API_COMPILATION_AND_BUILD_GUIDE.md)
 - [**Complete API Endpoints & RBAC Reference**](API_ENDPOINTS_REFERENCE.md)
